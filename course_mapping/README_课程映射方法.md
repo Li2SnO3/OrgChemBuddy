@@ -91,7 +91,7 @@ PKU 课程的 13 章里，只有 9 章有反应模板（1 绪论、3 立体化�
 ### Step 3 一键转成映射文件
 
 ```powershell
-cd C:\Users\李阳熙\Documents\deepseek-harness\default-workspace\Retro-Learn
+cd C:\path\to\Retro-Learn
 .\.venv\Scripts\python.exe course_mapping\worksheet_to_mapping.py `
   --worksheet course_mapping\反应族对照表_填写模板.csv `
   --out-dir  course_mapping\filled

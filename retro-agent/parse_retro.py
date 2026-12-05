@@ -2,7 +2,7 @@ import json
 import sys
 
 def main():
-    json_path = r"C:\Users\13558\Desktop\retro_result.json"
+json_path = r"retro_result.json"
     with open(json_path, 'r', encoding='utf-8') as f:
         data = json.load(f)
     
