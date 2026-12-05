@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>我的学习报告 · OrgChemBuddy</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Microsoft YaHei", sans-serif; background: #f5f7fa; color: #1a202c; }
+  header { background: #1a365d; color: #fff; padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { font-size: 18px; margin: 0; }
+  header a { color: #bee3f8; font-size: 13px; text-decoration: none; }
+  .wrap { max-width: 1500px; margin: 18px auto; padding: 0 20px 40px; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 20px; margin-bottom: 14px; }
+  .card h2 { font-size: 15px; color: #2a4a7f; margin: 0 0 12px; border-left: 4px solid #3182ce; padding-left: 8px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .stat { flex: 1; min-width: 130px; background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; }
+  .stat .num { font-size: 24px; font-weight: 700; color: #1a365d; }
+  .stat .lbl { font-size: 12px; color: #718096; margin-top: 2px; }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin: 5px 0; font-size: 12.5px; }
+  .bar-label { width: 150px; color: #4a5568; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar { flex: 1; height: 14px; background: #edf2f7; border-radius: 7px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #38a169, #2f9e8f); }
+  .bar-num { width: 40px; color: #718096; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { border: 1px solid #e2e8f0; padding: 6px 8px; text-align: left; }
+  th { background: #ebf8ff; color: #2a4a7f; }
+  .summary { font-size: 13.5px; line-height: 1.9; color: #2d3748; background: #f0fff4; border: 1px solid #c6f6d5; border-radius: 10px; padding: 12px 16px; }
+  .buttons { margin: 12px 0 20px; display: flex; gap: 10px; }
+  button { padding: 9px 18px; border: none; border-radius: 8px; cursor: pointer; font-size: 13.5px; }
+  .primary { background: #1a365d; color: #fff; font-weight: 600; }
+  .outline { background: #fff; border: 1px solid #3182ce; color: #3182ce; }
+  .muted { font-size: 11.5px; color: #a0aec0; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; background: #ebf8ff; color: #2a4a7f; }
+  @media print {
+    body { background: #fff; }
+    header, .buttons, .muted { display: none !important; }
+    .wrap { max-width: none; margin: 0; padding: 0; }
+    .card { break-inside: avoid; border: 1px solid #ccc; }
+  }
+</style>
+<link rel="icon" type="image/png" href="/static/icon.png">
+</head>
+<body>
+<header>
+  <h1>📊 我的学习报告 · OrgChemBuddy</h1>
+  <a href="/static/index_CN.html">← 返回主界面</a>
+</header>
+<div class="wrap">
+  <div class="card" id="empty-banner" style="display:none;border-color:#f6e05e;background:#fffff0;">
+    <b>当前还没有学习记录。</b>
+    <div class="muted" style="margin-top:6px">回到主界面生成一条路线后，这里就会有数据。</div>
+  </div>
+
+  <div class="card">
+    <h2>总体统计</h2>
+    <div class="row" id="stats-row"></div>
+  </div>
+
+  <div class="card">
+    <h2>🤖 AI 学习轨迹总结</h2>
+    <div class="summary" id="ai-summary">生成中…</div>
+    <div class="muted" style="margin-top:6px">AI 生成内容，仅供参考；统计口径为本机保存的对话与版本记录。</div>
+  </div>
+
+  <div class="card">
+    <h2>Top 目标分子</h2>
+    <div id="top-targets"></div>
+  </div>
+
+  <div class="card">
+    <h2>用到的反应类型</h2>
+    <div id="reactions"></div>
+  </div>
+
+  <div class="card">
+    <h2>按天使用分布</h2>
+    <div id="by-day"></div>
+  </div>
+
+  <div class="card">
+    <h2>最近对话</h2>
+    <div id="recent"></div>
+  </div>
+
+  <div class="buttons">
+    <button class="primary" onclick="window.print()">🖨 打印 / 导出 PDF</button>
+    <button class="outline" onclick="exportJSON()">⬇ 导出 JSON（教师汇总用）</button>
+    <a class="outline" href="/settings" style="text-decoration:none;display:inline-block;padding:9px 18px;border:1px solid #3182ce;border-radius:8px;color:#3182ce;font-size:13.5px;">⚙ 打开设置</a>
+  </div>
+  <div class="muted">本报告仅包含本机学习数据（查询记录、版本与安全提示统计），不含 API Key；不上传任何服务器。</div>
+</div>
+<script>
+let REPORT = null;
+
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function bars(items, labelKey, numKey, maxWidth) {
+  const max = Math.max(1, ...items.map(x => x[numKey] || 0));
+  return items.map(x => {
+    const pct = Math.round(100 * (x[numKey] || 0) / max);
+    return `<div class="bar-row"><div class="bar-label">${esc(x[labelKey])}</div>
+      <div class="bar"><i style="width:${pct}%"></i></div><div class="bar-num">${x[numKey]}</div></div>`;
+  }).join('') || '<div class="muted">暂无数据</div>';
+}
+
+async function load() {
+  try {
+    const r = await fetch('/api/profile/report');
+    const d = await r.json();
+    REPORT = d;
+
+    document.getElementById('stats-row').innerHTML = [
+      ['查询次数', d.queries || 0], ['对话数', d.conversations || 0],
+      ['改路线次数', d.edits || 0], ['🔴 高风险提示', d.red_issues || 0], ['🟡 需注意提示', d.yellow_issues || 0],
+    ].map(([l, n]) => `<div class="stat"><div class="num">${n}</div><div class="lbl">${l}</div></div>`).join('');
+
+    const empty = !(d.queries || 0) && !(d.conversations || 0);
+    document.getElementById('empty-banner').style.display = empty ? 'block' : 'none';
+    document.getElementById('ai-summary').textContent = d.ai_summary || '暂无总结。';
+    document.getElementById('top-targets').innerHTML = (d.top_targets || []).length
+      ? '<table><tr><th>目标分子</th><th>SMILES</th><th>次数</th></tr>' + d.top_targets.map(t =>
+          `<tr><td>${esc(t.name)}</td><td><code>${esc(t.smiles || '')}</code></td><td>${t.count}</td></tr>`).join('') + '</table>'
+      : '<div class="muted">暂无数据</div>';
+    document.getElementById('reactions').innerHTML = bars((d.reactions || []).map(x => ({name: x.name, count: x.count})), 'name', 'count');
+    document.getElementById('by-day').innerHTML = bars((d.by_day || []).map(x => ({date: x.date, count: x.count})), 'date', 'count');
+    document.getElementById('recent').innerHTML = (d.recent_conversations || []).length
+      ? '<table><tr><th>目标</th><th>更新</th><th>版本</th><th>查询</th><th>最后改动</th></tr>' + d.recent_conversations.map(c =>
+          `<tr><td>${esc(c.target)}</td><td>${esc(c.updated_at)}</td><td>${c.versions}</td><td>${c.queries}</td><td>${esc(c.last_note || '')}</td></tr>`).join('') + '</table>'
+      : '<div class="muted">暂无对话记录</div>';
+  } catch (e) {
+    document.getElementById('ai-summary').textContent = '报告加载失败：' + e.message;
+  }
+}
+
+function exportJSON() {
+  if (!REPORT) return;
+  const blob = new Blob([JSON.stringify(REPORT, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `学习报告_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,482 @@
+﻿# -*- coding: utf-8 -*-
+"""OrgChemBuddy · 机理匹配版后端。
+
+只保留：机理库检索、路线文字/图片/PDF 解析、结构绘制渲染、设置。
+逆合成路径生成/规划/版本追问等逻辑已移除。
+"""
+from pathlib import Path
+
+from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+import match_cache
+import mechanism_lib
+import mechanism_match_service
+from settings_api import router as settings_router
+
+PROJECT_ROOT = Path(__file__).resolve().parent
+STATIC_DIR = PROJECT_ROOT / "static"
+MECHANISM_IMAGES = PROJECT_ROOT / "mechanism_library" / "images"
+
+app = FastAPI(
+    title="OrgChemBuddy · 机理匹配",
+    description="路线 → 反应机理图库检索",
+    version="3.1.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(settings_router)
+
+
+@app.middleware("http")
+async def disable_html_cache(request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path in ("/", "/settings", "/mechanisms", "/mechanism-match") or path.endswith(".html"):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+    return response
+
+
+@app.get("/health")
+def healthcheck() -> dict:
+    return {"status": "ok", "mode": "mechanism-only", "version": "3.1.0"}
+
+
+@app.get("/api/structure")
+def structure_image(smiles: str):
+    """SMILES → SVG，用于画结构预览与路线图。"""
+    try:
+        from rdkit import Chem
+        from rdkit.Chem import AllChem, Draw
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="RDKit 不可用") from exc
+    mol = Chem.MolFromSmiles(smiles or "")
+    if mol is None:
+        raise HTTPException(status_code=400, detail="SMILES 无法解析")
+    mol = Chem.RemoveHs(mol)
+    AllChem.Compute2DCoords(mol)
+    try:
+        svg = Draw.MolsToGridImage([mol], molsPerRow=1, subImgSize=(320, 240), useSVG=True)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"结构渲染失败：{exc}") from exc
+    if not svg:
+        raise HTTPException(status_code=500, detail="结构渲染为空")
+    return Response(
+        content=svg,
+        media_type="image/svg+xml",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
+
+
+class MatchRouteRequest(BaseModel):
+    text: str = ""
+
+
+class QuickDesignRequest(BaseModel):
+    text: str = ""
+
+
+class FollowUpRequest(BaseModel):
+    question: str = ""
+    route_text: str = ""
+    steps: list = []
+    history: list = []
+
+
+class CompleteRouteRequest(BaseModel):
+    text: str = ""
+
+
+class ConditionsRequest(BaseModel):
+    steps: list[dict] = []
+
+
+class LabManualRequest(BaseModel):
+    steps: list[dict] = []
+
+
+@app.post("/api/mechanism/match-route")
+def mechanism_match_route(request: MatchRouteRequest) -> dict:
+    return mechanism_match_service.analyze_route(request.text or "")
+
+
+@app.post("/api/mechanism/quick-design")
+def mechanism_quick_design(request: QuickDesignRequest) -> dict:
+    return mechanism_match_service.quick_design(request.text or "")
+
+
+@app.post("/api/mechanism/follow-up")
+def mechanism_follow_up(request: FollowUpRequest) -> dict:
+    return mechanism_match_service.answer_follow_up(
+        request.question or "", request.route_text or "",
+        request.steps or [], request.history or [],
+    )
+
+
+@app.post("/api/mechanism/conditions")
+def mechanism_conditions(request: ConditionsRequest) -> dict:
+    """根据已匹配的步骤生成实验条件参数表（复用旧版 experiment_design）。"""
+    import experiment_design
+
+    parsed = []
+    for s in (request.steps or [])[:12]:
+        if not isinstance(s, dict):
+            continue
+        sa = str(s.get("from_smiles") or s.get("from") or "").strip()
+        sb = str(s.get("to_smiles") or s.get("to") or "").strip()
+        if not sa or not sb:
+            continue
+        parsed.append({
+            "from_smiles": sa,
+            "to_smiles": sb,
+            "reaction_type": str(s.get("reaction_type") or ""),
+            "conditions": s.get("conditions") or [],
+        })
+    if not parsed:
+        return {"ok": False, "error": "没有可用的步骤，无法生成条件表。"}
+
+    # experiment_design 的 steps_history 是逆推顺序；这里由正向步骤反向构造。
+    steps_history = []
+    for i, p in enumerate(reversed(parsed)):
+        steps_history.append({
+            "step_number": len(parsed) - i,
+            "target_smiles": p["to_smiles"],
+            "expanded_smiles": p["from_smiles"],
+            "reaction_type": p["reaction_type"],
+            "reaction_condition": p["conditions"],
+            "reaction_template": "",
+        })
+
+    synthetic = {
+        "parsed_request": {"target_name": parsed[-1].get("to_smiles") or ""},
+        "planning_result": {"data": {
+            "mode": "multi_step",
+            "target_molecule": {"smiles": parsed[-1].get("to_smiles") or ""},
+            "all_routes": [{
+                "route_rank": 1,
+                "source": "mechanism-match",
+                "steps_history": steps_history,
+            }],
+        }},
+    }
+    try:
+        design = experiment_design.build_experiment_design(synthetic)
+    except Exception as exc:
+        return {"ok": False, "error": f"条件表生成失败：{exc}"}
+    return {"ok": True, "design": design}
+
+
+def _steps_to_synthetic(steps: list) -> tuple[list, dict]:
+    parsed = []
+    for s in (steps or [])[:12]:
+        if not isinstance(s, dict):
+            continue
+        sa = str(s.get("from_smiles") or s.get("from") or "").strip()
+        sb = str(s.get("to_smiles") or s.get("to") or "").strip()
+        if not sa or not sb:
+            continue
+        parsed.append({
+            "from_smiles": sa,
+            "to_smiles": sb,
+            "reaction_type": str(s.get("reaction_type") or ""),
+            "conditions": s.get("conditions") or [],
+        })
+    steps_history = []
+    for i, p in enumerate(reversed(parsed)):
+        steps_history.append({
+            "step_number": len(parsed) - i,
+            "target_smiles": p["to_smiles"],
+            "expanded_smiles": p["from_smiles"],
+            "reaction_type": p["reaction_type"],
+            "reaction_condition": p["conditions"],
+            "reaction_template": "",
+        })
+    synthetic = {
+        "parsed_request": {"target_name": parsed[-1].get("to_smiles") if parsed else ""},
+        "planning_result": {"data": {
+            "mode": "multi_step",
+            "target_molecule": {"smiles": parsed[-1].get("to_smiles") if parsed else ""},
+            "all_routes": [{
+                "route_rank": 1,
+                "source": "mechanism-match",
+                "steps_history": steps_history,
+            }],
+        }},
+    }
+    return parsed, synthetic
+
+
+@app.post("/api/mechanism/lab-manual")
+def mechanism_lab_manual(request: LabManualRequest) -> dict:
+    """根据已匹配步骤生成可打印的实验预习报告（HTML）。"""
+    from pathlib import Path as _Path
+    import re as _re
+    from datetime import datetime
+
+    import experiment_design
+    import lab_manual
+    from config_store import get_lab_profile
+
+    parsed, synthetic = _steps_to_synthetic(request.steps or [])
+    if not parsed:
+        return {"ok": False, "error": "没有可用的步骤，无法生成实验报告。"}
+    try:
+        design = experiment_design.build_experiment_design(synthetic)
+        target = parsed[-1].get("to_smiles") or ""
+        try:
+            from rdkit import Chem
+            from rdkit.Chem import Descriptors
+            mol = Chem.MolFromSmiles(target)
+            if mol is not None:
+                synthetic["planning_result"]["data"]["target_molecule"]["molecular_weight"] = round(Descriptors.MolWt(mol), 2)
+        except Exception:
+            pass
+        design_route = ((design.get("routes") or [{}])[0]) if design else {}
+        structures = {}
+        try:
+            import base64
+            from rdkit import Chem
+            from rdkit.Chem import Draw
+            values = [target]
+            for row in design_route.get("steps") or []:
+                values.append(row.get("substrate_smiles") or "")
+                values.append(row.get("product_smiles") or "")
+                for reagent in row.get("reagents") or []:
+                    values.append(reagent.get("name") or "")
+            for smi in values:
+                smi = str(smi or "").strip()
+                if not smi or smi in structures:
+                    continue
+                mol = Chem.MolFromSmiles(smi)
+                if mol is None:
+                    continue
+                svg = Draw.MolsToGridImage([mol], molsPerRow=1, subImgSize=(360, 260), useSVG=True)
+                if svg:
+                    structures[smi] = "data:image/svg+xml;base64," + base64.b64encode(svg.encode("utf-8")).decode("ascii")
+        except Exception:
+            structures = {}
+        questions = {"questions": [
+            f"第 {len(parsed)} 步的关键中间体是什么？为什么？",
+            "这条路线中哪一步最可能是决速步？你会如何用实验现象判断？",
+            "如果某一步产率偏低，优先排查原料、溶剂、温度、后处理中的哪一项？",
+        ]}
+        out_dir = PROJECT_ROOT / "user_output" / "lab_manuals"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        out_path = out_dir / f"lab_manual_{stamp}.html"
+        path = lab_manual.generate_lab_manual(
+            synthetic,
+            safety_report={"routes": []},
+            experiment_design=design,
+            teaching_questions=questions,
+            output_path=out_path,
+            lab=get_lab_profile(),
+            structures=structures,
+        )
+        if not path:
+            return {"ok": False, "error": "实验报告生成失败。"}
+        return {"ok": True, "url": f"/lab-manual/{path.name}", "filename": path.name}
+    except Exception as exc:
+        return {"ok": False, "error": f"实验报告生成失败：{exc}"}
+
+
+@app.get("/lab-manual/{filename}")
+def lab_manual_file(filename: str):
+    import re as _re
+    from fastapi.responses import FileResponse
+
+    if not _re.fullmatch(r"lab_manual_[0-9_]+\.html", filename or ""):
+        raise HTTPException(status_code=404, detail="not found")
+    path = PROJECT_ROOT / "user_output" / "lab_manuals" / filename
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="not found")
+    return FileResponse(path, media_type="text/html")
+
+
+@app.post("/api/route/complete")
+def complete_route(request: CompleteRouteRequest) -> dict:
+    """可选功能：把「起点 + 目标」先补全成 2–5 步路线，再交给机理匹配。"""
+    import re
+
+    text = (request.text or "").strip()
+    if not text:
+        return {"ok": False, "error": "请先输入起点和目标分子。"}
+    if "→" in text or ">>" in text:
+        return {"ok": False, "error": "输入里已经有步骤箭头；请直接点「快速设计」，不需要补全。"}
+
+    prompt = re.sub(r"为起点", "为原料", text)
+    if "步" not in prompt:
+        prompt += "，请补全为 2-5 步完整路线"
+
+    try:
+        import pipeline
+        result = pipeline.run_query(prompt, lang="zh")
+    except Exception as exc:
+        return {"ok": False, "error": f"路线补全失败：{exc}"}
+
+    data = ((result or {}).get("planning_result") or {}).get("data") or {}
+    routes = data.get("all_routes") or []
+    route = None
+    # 优先使用模板引擎路线；只有没有引擎路线时才用 LLM 补充路线
+    for r in routes:
+        if (r or {}).get("source") != "llm":
+            route = r
+            break
+    if route is None and routes:
+        route = routes[0]
+    if route is None:
+        route = data.get("recommended_route")
+    if not isinstance(route, dict):
+        return {"ok": False, "error": "没有生成可用路线，请换一种起点/目标描述再试。"}
+
+    history = route.get("steps_history") or []
+    if not isinstance(history, list) or not history:
+        return {"ok": False, "error": "路线补全结果为空，请换一种描述再试。"}
+
+    forward = list(reversed(history))
+    parsed = []
+    route_lines = []
+    for step in forward[:8]:
+        if not isinstance(step, dict):
+            continue
+        from_smi = str(step.get("expanded_smiles") or "").strip()
+        to_smi = str(step.get("target_smiles") or "").strip()
+        if not from_smi or not to_smi:
+            continue
+        route_lines.append(f"{from_smi} >> {to_smi}")
+        parsed.append({
+            "substrate_name": from_smi,
+            "product_name": to_smi,
+            "substrate_smiles": from_smi,
+            "product_smiles": to_smi,
+            "reaction_type": str(step.get("reaction_type") or ""),
+            "mechanism_keywords": [],
+        })
+    if not parsed:
+        return {"ok": False, "error": "路线补全结果缺少有效步骤。"}
+
+    matched = mechanism_match_service._match_parsed(parsed)
+    route_text = "\n".join(route_lines)
+
+    # 补全路线也写入匹配缓存，这样左侧历史会立即出现，点开还能秒回结果。
+    if matched.get("ok"):
+        def _query_label(q: str) -> str:
+            s = re.sub(r"\s+", " ", (q or "").strip().strip("。；;，, "))
+            m = re.search(r"(?:以)?\s*(.+?)\s*为(?:起点|原料).*?(?:合成|制备|得到)\s*(.+)$", s)
+            if m:
+                a = m.group(1).strip("，,。 ;；")
+                b = m.group(2).strip("，,。 ;；")
+                if a and b:
+                    return f"{a}→{b}"
+            m = re.search(r"(.+?)(?:→|>>)(.+)$", s)
+            if m:
+                return f"{m.group(1).strip()}→{m.group(2).strip()}"
+            return s[:48]
+
+        cached_result = dict(matched)
+        cached_result["cached"] = False
+        cached_result["elapsed_ms"] = 0
+        match_cache.put(route_text, cached_result, label=_query_label(text))
+
+    return {
+        "ok": bool(matched.get("ok")),
+        "route_text": route_text,
+        "source": route.get("source") or "unknown",
+        "n_steps": len(parsed),
+        "steps": matched.get("steps") or [],
+        "error": matched.get("error") or "",
+    }
+
+
+@app.post("/api/mechanism/extract")
+async def mechanism_extract(file: UploadFile = File(...)) -> dict:
+    import tempfile
+    from pathlib import Path as _P
+
+    name = file.filename or "upload"
+    suffix = _P(name).suffix.lower()
+    data = await file.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="文件为空。")
+    tmp = _P(tempfile.mkstemp(suffix=suffix or ".bin")[1])
+    try:
+        tmp.write_bytes(data)
+        if suffix == ".pdf":
+            text = mechanism_match_service.extract_pdf_text(tmp)
+        else:
+            text = mechanism_match_service.extract_image_text(tmp)
+        if not (text or "").strip():
+            raise HTTPException(status_code=400, detail="没有提取到文字；扫描版 PDF 请转成图片再上传。")
+        return {"ok": True, "text": text.strip(), "chars": len(text.strip())}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"提取失败：{exc}") from exc
+    finally:
+        try:
+            tmp.unlink()
+        except Exception:
+            pass
+
+
+@app.get("/api/mechanism/library")
+def mechanism_library_api(q: str = "", group: str = "") -> dict:
+    return mechanism_lib.library(q, group)
+
+
+@app.get("/api/mechanism/cache")
+def mechanism_cache_stats() -> dict:
+    return match_cache.stats()
+
+
+@app.get("/api/mechanism/history")
+def mechanism_history(limit: int = 40) -> dict:
+    return match_cache.history(limit)
+
+
+@app.delete("/api/mechanism/history/{entry_id}")
+def mechanism_history_delete(entry_id: str) -> dict:
+    return {"ok": bool(match_cache.delete_entry(entry_id))}
+
+
+@app.delete("/api/mechanism/cache")
+def mechanism_cache_clear() -> dict:
+    return {"ok": True, "deleted": match_cache.clear()}
+
+
+MECHANISM_IMAGES.mkdir(parents=True, exist_ok=True)
+app.mount("/mechanism-images", StaticFiles(directory=str(MECHANISM_IMAGES)), name="mechanism_images")
+
+
+@app.get("/")
+def serve_frontend():
+    return FileResponse(str(STATIC_DIR / "mechanism_match.html"))
+
+
+@app.get("/mechanism-match")
+def serve_match():
+    return FileResponse(str(STATIC_DIR / "mechanism_match.html"))
+
+
+@app.get("/mechanisms")
+def mechanisms_page():
+    return FileResponse(str(STATIC_DIR / "mechanisms.html"))
+
+
+@app.get("/settings")
+def serve_settings():
+    return FileResponse(str(STATIC_DIR / "settings.html"))
+
+
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")

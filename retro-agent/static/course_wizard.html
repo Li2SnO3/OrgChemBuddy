@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>课程库向导 · OrgChemBuddy</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Microsoft YaHei",sans-serif; background:#f5f7fa; color:#1a202c; }
+  header { background:#1a365d; color:#fff; padding:14px 22px; display:flex; justify-content:space-between; align-items:center; }
+  header h1 { font-size:18px; margin:0; }
+  header a { color:#bee3f8; font-size:13px; text-decoration:none; }
+  .wrap { max-width:1720px; margin:18px auto; padding:0 26px 60px; }
+  .card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px 20px; margin-bottom:16px; }
+  .card h2 { font-size:15px; color:#2a4a7f; margin:0 0 10px; border-left:4px solid #3182ce; padding-left:8px; }
+  .hint { font-size:12.5px; color:#718096; line-height:1.8; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:10px 0; }
+  input[type=text], input[type=file] { padding:8px 10px; border:1px solid #cbd5e0; border-radius:8px; font-family:inherit; font-size:13px; }
+  button { padding:8px 16px; border:none; border-radius:8px; cursor:pointer; font-size:13.5px; }
+  .primary { background:#3182ce; color:#fff; font-weight:600; }
+  .ok { background:#38a169; color:#fff; font-weight:600; }
+  .outline { background:#fff; border:1px solid #3182ce; color:#3182ce; }
+  button:disabled { opacity:.55; cursor:not-allowed; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px; }
+  th, td { border:1px solid #e2e8f0; padding:5px 7px; text-align:left; vertical-align:top; }
+  th { background:#ebf8ff; color:#2a4a7f; }
+  .scroll { max-height:380px; overflow:auto; }
+  .warn { background:#fffff0; border:1px solid #f6e05e; color:#975a16; padding:8px 12px; border-radius:8px; font-size:12.5px; margin:8px 0; }
+  .err { background:#fff5f5; border:1px solid #feb2b2; color:#c53030; padding:8px 12px; border-radius:8px; font-size:12.5px; margin:8px 0; }
+  .status { font-size:13px; color:#2f855a; margin-top:8px; white-space:pre-wrap; }
+  .hidden { display:none; }
+</style>
+<link rel="icon" type="image/png" href="/static/icon.png">
+</head>
+<body>
+<header>
+  <h1>🧭 课程库向导 · 从大纲生成本校课程库（自动命名：XXX本土化教学）</h1>
+  <a href="/static/index_CN.html">← 返回主界面</a>
+</header>
+<div class="wrap">
+
+  <div class="card">
+    <h2>① 上传大纲 / 教材目录</h2>
+    <div class="hint">支持 Word（.docx）、PDF 文字版、TXT；扫描件请先转为文字版。系统会识别「第X章」结构，并给出 82 个反应族的章节初稿，供教师审核。</div>
+    <div class="row">
+      <input type="file" id="file" accept=".docx,.pdf,.txt,.md">
+      <input type="text" id="university" value="示例大学" placeholder="学校名称（如：示例大学）" style="width:240px">
+      <span class="hint" id="lib-name-preview">生成名称：本校教学</span>
+      <button class="primary" id="parse-btn">解析并生成初稿</button>
+    </div>
+    <div id="parse-status" class="status"></div>
+    <div id="parse-warn"></div>
+  </div>
+
+  <div class="card hidden" id="chapters-card">
+    <h2>② 审核章节（可修改章名，学时可选填）</h2>
+    <div class="scroll"><table id="chapters-table"></table></div>
+  </div>
+
+  <div class="card hidden" id="families-card">
+    <h2>③ 审核反应族映射（82 族；取消勾选 = 本校不教，将被剔除）</h2>
+    <div class="hint">「建议章节」由系统按大纲位置给出；请教师按本校实际教学顺序调整下拉框。</div>
+    <div class="scroll"><table id="families-table"></table></div>
+    <div class="row">
+      <input type="text" id="reviewer" placeholder="审核人（教师姓名）" style="width:200px">
+      <button class="ok" id="gen-btn">✅ 生成并启用课程库</button>
+      <button class="outline" id="export-btn" disabled>⬇ 导出课程库包</button>
+    </div>
+    <div id="gen-status" class="status"></div>
+  </div>
+
+</div>
+<script>
+let state = { chapters: [], families: [] };
+
+function esc(v){ return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function renderChapters(){
+  const t = document.getElementById('chapters-table');
+  let html = '<tr><th style="width:80px">章号</th><th>章名（可改）</th><th style="width:120px">学时（可选）</th></tr>';
+  state.chapters.forEach((c, i) => {
+    html += `<tr><td>${esc(c.chapter)}</td>
+      <td><input type="text" data-ci="${i}" class="chapter-title" value="${esc(c.title||'')}" style="width:100%"></td>
+      <td><input type="text" data-ci="${i}" class="chapter-hours" value="${esc(c.hours||'')}" style="width:100%"></td></tr>`;
+  });
+  t.innerHTML = html;
+  t.querySelectorAll('.chapter-title').forEach(el => el.addEventListener('input', e => {
+    state.chapters[+e.target.dataset.ci].title = e.target.value;
+  }));
+  t.querySelectorAll('.chapter-hours').forEach(el => el.addEventListener('input', e => {
+    state.chapters[+e.target.dataset.ci].hours = e.target.value || null;
+  }));
+}
+
+function renderFamilies(){
+  const t = document.getElementById('families-table');
+  let html = '<tr><th style="width:52px">收录</th><th>反应族</th><th style="width:90px">模板数</th><th style="width:150px">建议章节</th><th style="width:120px">掌握程度</th></tr>';
+  state.families.forEach((f, i) => {
+    const opts = state.chapters.map(c => `<option value="${c.chapter}" ${String(c.chapter)===String(f.chapter)?'selected':''}>第${c.chapter}章 ${esc((c.title||'').slice(0,12))}</option>`).join('');
+    html += `<tr><td style="text-align:center"><input type="checkbox" data-fi="${i}" class="fam-inc" ${f.include!==false?'checked':''}></td>
+      <td>${esc(f.reaction_family)}</td><td>${esc(f.template_count||0)}</td>
+      <td><select data-fi="${i}" class="fam-chapter" style="width:100%">${opts}</select></td>
+      <td><select data-fi="${i}" class="fam-mastery" style="width:100%">
+        <option ${f.mastery==='掌握'?'selected':''}>掌握</option><option ${f.mastery==='理解'||!f.mastery?'selected':''}>理解</option><option ${f.mastery==='了解'?'selected':''}>了解</option></select></td></tr>`;
+  });
+  t.innerHTML = html;
+  t.querySelectorAll('.fam-inc').forEach(el => el.addEventListener('change', e => { state.families[+e.target.dataset.fi].include = e.target.checked; }));
+  t.querySelectorAll('.fam-chapter').forEach(el => el.addEventListener('change', e => { state.families[+e.target.dataset.fi].chapter = +e.target.value; }));
+  t.querySelectorAll('.fam-mastery').forEach(el => el.addEventListener('change', e => { state.families[+e.target.dataset.fi].mastery = e.target.value; }));
+}
+
+
+function _shortSchool(name){
+  name = (name || '').trim();
+  if (!name) return '本校';
+  if (name.includes('示例大学')) return 'OCB';
+  return name;
+}
+function _updateLibNamePreview(){
+  const el = document.getElementById('lib-name-preview');
+  const uni = document.getElementById('university');
+  if (!el || !uni) return;
+  el.textContent = '生成名称：' + _shortSchool(uni.value) + '本土化教学';
+}
+const _uniInput = document.getElementById('university');
+if (_uniInput) { _uniInput.addEventListener('input', _updateLibNamePreview); _updateLibNamePreview(); }
+
+async function parseFile(){
+  const file = document.getElementById('file').files[0];
+  if (!file) { alert('请先选择大纲文件'); return; }
+  const btn = document.getElementById('parse-btn'); btn.disabled = true;
+  document.getElementById('parse-status').textContent = '解析中…';
+  document.getElementById('parse-warn').innerHTML = '';
+  const fd = new FormData(); fd.append('file', file);
+  try {
+    const r = await fetch('/api/course-wizard/parse', { method:'POST', body: fd });
+    const d = await r.json();
+    if (!r.ok || d.error) throw new Error(d.error || ('HTTP ' + r.status));
+    state.chapters = d.chapters; state.families = d.families;
+    renderChapters(); renderFamilies();
+    document.getElementById('chapters-card').classList.remove('hidden');
+    document.getElementById('families-card').classList.remove('hidden');
+    document.getElementById('parse-status').textContent =
+      `解析成功：识别 ${d.chapters.length} 章、${d.families.length} 个反应族（共 ${d.character_count} 字）`;
+    if (d.warnings && d.warnings.length) {
+      document.getElementById('parse-warn').innerHTML = d.warnings.map(w => `<div class="warn">⚠ ${esc(w)}</div>`).join('');
+    }
+    window._source = d.source_filename;
+  } catch (err) {
+    document.getElementById('parse-status').textContent = '';
+    document.getElementById('parse-warn').innerHTML = `<div class="err">解析失败：${esc(err.message)}</div>`;
+  } finally { btn.disabled = false; }
+}
+
+async function generate(){
+  const btn = document.getElementById('gen-btn'); btn.disabled = true;
+  document.getElementById('gen-status').textContent = '正在生成课程库（约 20–60 秒）…';
+  try {
+    const payload = {
+      chapters: state.chapters,
+      families: state.families,
+      university: document.getElementById('university').value,
+      course: '有机化学',
+      reviewer: document.getElementById('reviewer').value,
+      source_filename: window._source || ''
+    };
+    const r = await fetch('/api/course-wizard/generate', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const d = await r.json();
+    if (!r.ok || !d.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    document.getElementById('gen-status').textContent =
+      `✅ 课程库已生成并启用\n章节：${d.chapters} 章；模板：${d.kept_templates} 个；剔除反应族：${d.families_excluded} 个\n库文件：${d.library}\n报告：${d.report_md}`;
+    document.getElementById('export-btn').disabled = false;
+    document.getElementById('export-btn').onclick = () => { window.open('/api/course-wizard/export', '_blank'); };
+  } catch (err) {
+    document.getElementById('gen-status').textContent = '❌ 生成失败：' + err.message;
+  } finally { btn.disabled = false; }
+}
+
+document.getElementById('parse-btn').addEventListener('click', parseFile);
+document.getElementById('gen-btn').addEventListener('click', generate);
+</script>
+</body>
+</html>

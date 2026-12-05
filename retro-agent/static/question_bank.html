@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教材习题库 · OrgChemBuddy</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#f0f4f8;--surface:#fff;--primary:#1e3a5f;--accent:#3182ce;
+    --text:#1a202c;--text-sec:#4a5568;--muted:#718096;--border:#e2e8f0;
+    --green:#38a169;--green-bg:#f0fff4;--red:#e53e3e;--red-bg:#fff5f5;
+    --shadow:0 4px 14px rgba(15,23,42,.08);--radius:12px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",sans-serif;
+  }
+  body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.65;min-height:100vh}
+  .header{background:linear-gradient(90deg,#0d2440 0%,#143055 55%,#1b3d69 100%);color:#fff;padding:18px 34px;display:flex;align-items:center;gap:18px;box-shadow:0 3px 12px rgba(0,0,0,.18)}
+  .header img.logo{width:64px;height:64px;object-fit:contain;flex:0 0 64px}
+  .header .txt h1{font-size:1.5rem;letter-spacing:.5px}
+  .header .txt p{font-size:.82rem;color:#cbd5e0;margin-top:2px}
+  .header .right{margin-left:auto;display:flex;align-items:center;gap:14px}
+  .header a{color:#8be9c0;text-decoration:none;font-size:.86rem;border:1px solid rgba(139,233,192,.45);padding:6px 12px;border-radius:999px}
+  .header a:hover{background:rgba(139,233,192,.12)}
+  .container{max-width:1080px;margin:24px auto 60px;padding:0 18px}
+  .panel{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;margin-bottom:18px}
+  .panel h2{font-size:1.05rem;color:var(--primary);margin-bottom:12px}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+  .field{display:flex;flex-direction:column;gap:4px}
+  .field label{font-size:.78rem;color:var(--muted)}
+  .field select,.field input{padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:.9rem;min-width:150px}
+  .btn{padding:9px 16px;border-radius:8px;border:none;cursor:pointer;font-size:.9rem;font-weight:600}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:disabled{opacity:.55;cursor:not-allowed}
+  .btn-ghost{background:#edf2f7;color:var(--text-sec)}
+  .status{font-size:.85rem;color:var(--muted);margin-top:10px}
+  .status.err{color:var(--red)}
+  .q-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:14px}
+  .q-head{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:6px}
+  .q-text{font-weight:600;margin-bottom:10px;font-size:.96rem}
+  .opt{display:flex;gap:9px;align-items:flex-start;padding:7px 9px;border:1px solid transparent;border-radius:8px;cursor:pointer;font-size:.9rem}
+  .opt:hover{background:#f7fafc}
+  .opt input{margin-top:5px}
+  .q-card.ok{border-left:5px solid var(--green)}
+  .q-card.bad{border-left:5px solid var(--red)}
+  .explain{margin-top:10px;padding:9px 12px;border-radius:8px;background:#f7fafc;font-size:.85rem;color:var(--text-sec)}
+  .explain.ok{background:var(--green-bg);color:#22543d}
+  .explain.bad{background:var(--red-bg);color:#822727}
+  .hidden{display:none!important}
+  .result{font-size:1rem;font-weight:700;color:var(--primary);margin:12px 0}
+  .sources{font-size:.78rem;color:var(--muted);margin-top:8px}
+  .empty{text-align:center;color:var(--muted);padding:30px 10px}
+
+  .qb-mascot{position:fixed;right:22px;bottom:22px;z-index:900;display:flex;align-items:flex-end;gap:10px;font-family:var(--font)}
+  .qb-bubble{max-width:240px;background:#fff;border:1px solid var(--border);border-left:4px solid #3182ce;border-radius:10px;padding:9px 12px;box-shadow:0 8px 24px rgba(15,23,42,.16)}
+  .qb-bubble b{display:block;font-size:13px;color:#1a202c}
+  .qb-bubble span{display:block;font-size:11.5px;color:#4a5568;line-height:1.45;margin-top:2px}
+  .qb-avatar{position:relative;width:86px;height:86px;flex:0 0 86px}
+  .qb-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;border:3px solid #3182ce;box-shadow:0 10px 24px rgba(15,23,42,.28);background:#0b1c33}
+  .qb-mascot.laugh .qb-bubble{border-left-color:#319795}
+  .qb-mascot.laugh .qb-avatar img{border-color:#319795;animation:qbBounce .75s ease-out 2}
+  .qb-mascot.think .qb-bubble{border-left-color:#3182ce}
+  .qb-mascot.think .qb-avatar img{border-color:#3182ce;animation:qbPulse 1.8s ease-in-out infinite}
+  @keyframes qbPulse{0%,100%{box-shadow:0 0 0 0 rgba(49,130,206,.45),0 10px 24px rgba(15,23,42,.28)}50%{box-shadow:0 0 0 12px rgba(49,130,206,0),0 10px 24px rgba(15,23,42,.28)}}
+  @keyframes qbBounce{0%{transform:translateY(0)}40%{transform:translateY(-10px)}70%{transform:translateY(3px)}100%{transform:translateY(0)}}
+  @media(max-width:900px){.qb-bubble{display:none}.qb-avatar{width:62px;height:62px;flex-basis:62px}}
+
+</style>
+</head>
+<body>
+<div class="header">
+  <img class="logo" src="/static/logo_notext.png" alt="资环奶蛙">
+  <div class="txt">
+    <h1>教材习题库</h1>
+    <p>从本机教材库检索章节片段，由 AI 现场出题；题题有出处、有解析</p>
+  </div>
+  <div class="right">
+    <a href="/">← 返回主界面</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="panel">
+    <h2>① 选择题库范围</h2>
+    <div class="controls">
+      <div class="field">
+        <label>章节</label>
+        <select id="chapter"><option value="">加载中…</option></select>
+      </div>
+      <div class="field">
+        <label>题量</label>
+        <select id="count">
+          <option value="5" selected>5 题</option>
+          <option value="8">8 题</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" id="gen">📚 让 AI 从教材出题</button>
+      <button class="btn btn-ghost" id="clear">清空</button>
+    </div>
+    <div class="status" id="status">正在检查教材库…</div>
+    <div class="sources" id="sources"></div>
+  </div>
+
+  <div id="quiz"></div>
+  <div class="result hidden" id="result"></div>
+</div>
+
+<script>
+const API='/api/question_bank';
+const $=id=>document.getElementById(id);
+function esc(s){const d=document.createElement('div');d.appendChild(document.createTextNode(s==null?'':String(s)));return d.innerHTML}
+let ITEMS=[];
+
+async function loadChapters(){
+  const st=$('status');
+  try{
+    const r=await fetch(API+'/chapters');
+    const d=await r.json();
+    const sel=$('chapter');
+    sel.innerHTML='';
+    (d.chapters||[]).forEach(ch=>{
+      const o=document.createElement('option');
+      o.value=ch.chapter; o.textContent=`第 ${ch.chapter} 章 · ${ch.title}`;
+      sel.appendChild(o);
+    });
+    const kb=d.kb||{};
+    if(kb.available){
+      st.textContent=`教材库已就绪：${kb.books||0} 本书 · ${kb.chunks||0} 个片段。选题后点“让 AI 从教材出题”。`;
+    }else{
+      st.className='status err';
+      st.textContent='教材库未建立：请先在设置页导入教材并建库，再回来出题。';
+    }
+    // 默认选第 5 章（芳香烃），没有就用第一章
+    const prefer=[5,4,11,13];
+    for(const p of prefer){ if([...sel.options].some(o=>o.value==String(p))){ sel.value=String(p); break; } }
+  }catch(e){
+    st.className='status err'; st.textContent='加载章节失败：'+e.message;
+  }
+}
+
+async function generate(){
+  const chapter=$('chapter').value;
+  if(!chapter){ alert('请先选择章节'); return; }
+  const btn=$('gen'); btn.disabled=true;
+  const st=$('status'); st.className='status'; st.textContent='正在检索教材并出题…（约 20–60 秒）';
+  $('quiz').innerHTML=''; $('result').classList.add('hidden'); $('sources').textContent='';
+  setQbMascot('think','新题来了，先想一想');
+  try{
+    const r=await fetch(API+'/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chapter:parseInt(chapter,10),count:parseInt($('count').value,10)})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.detail||('HTTP '+r.status));
+    ITEMS=d.items||[];
+    if(!ITEMS.length) throw new Error('没有生成题目');
+    render(d);
+    st.textContent=`已生成 ${ITEMS.length} 题（${d.chapter||''}），可作答后提交。`;
+    if((d.sources||[]).length){
+      $('sources').textContent='依据：'+d.sources.map(s=>`《${s.title}》第 ${s.page} 页`).join('；');
+    }
+  }catch(e){
+    st.className='status err'; st.textContent='出题失败：'+e.message;
+  }finally{ btn.disabled=false; }
+}
+
+function render(d){
+  $('quiz').innerHTML=ITEMS.map((it,i)=>`<div class="q-card" data-answer="${it.answer}" data-i="${i}">
+    <div class="q-head"><span>第 ${i+1} 题</span><span>单选</span></div>
+    <div class="q-text">${esc(it.question)}</div>
+    ${it.options.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span>${String.fromCharCode(65+j)}. ${esc(o)}</span></label>`).join('')}
+    <div class="explain hidden"></div>
+  </div>`).join('')+`<button class="btn btn-primary" id="submit">提交答案</button>`;
+  $('submit').onclick=submit;
+}
+
+function submit(){
+  let correct=0;
+  document.querySelectorAll('.q-card').forEach(card=>{
+    const ans=parseInt(card.dataset.answer,10);
+    const sel=card.querySelector('input:checked');
+    const ex=card.querySelector('.explain');
+    card.classList.remove('ok','bad');
+    ex.classList.remove('hidden','ok','bad');
+    if(!sel){
+      card.classList.add('bad'); ex.classList.add('bad'); ex.textContent='未作答。';
+      return;
+    }
+    const val=parseInt(sel.value,10);
+    const item=ITEMS[parseInt(card.dataset.i,10)];
+    ex.textContent=(val===ans?'✅ ':'❌ ')+(item.explain||'');
+    if(val===ans){ card.classList.add('ok'); ex.classList.add('ok'); correct++; }
+    else{ card.classList.add('bad'); ex.classList.add('bad'); }
+  });
+  const res=$('result'); res.classList.remove('hidden');
+  res.textContent=`得分：${correct} / ${ITEMS.length}`;
+  if(correct===ITEMS.length){
+    res.textContent+='　🎉 全对！';
+    setQbMascot('laugh','全部答对，奶蛙大笑');
+  }else{
+    setQbMascot('think',`还有 ${ITEMS.length-correct} 题不对，再想想`);
+  }
+}
+
+$('gen').onclick=generate;
+$('clear').onclick=()=>{ $('quiz').innerHTML=''; $('result').classList.add('hidden'); $('sources').textContent=''; $('status').className='status'; $('status').textContent='已清空，可重新出题。'; };
+document.addEventListener('DOMContentLoaded',function(){
+  try{
+    const _m=new URLSearchParams(location.search).get('mascot');
+    if(_m==='laugh') setQbMascot('laugh','演示：全部答对');
+    else setQbMascot('think','先做题，奶蛙等你的答案');
+  }catch(e){}
+});
+loadChapters();
+</script>
+
+<div id="qb-mascot" class="qb-mascot think" data-state="think">
+  <div class="qb-bubble"><b id="qb-title">思考</b><span id="qb-text">先做题，奶蛙等你的答案</span></div>
+  <div class="qb-avatar"><img id="qb-img" src="/static/mascot/mascot_think.png" alt="奶蛙思考"></div>
+</div>
+
+<script>
+const QB_MASCOT={
+  think:{img:'/static/mascot/mascot_think.png',title:'思考'},
+  laugh:{img:'/static/mascot/mascot_laugh.png',title:'大笑'}
+};
+function setQbMascot(state,text){
+  const cfg=QB_MASCOT[state]||QB_MASCOT.think;
+  const box=document.getElementById('qb-mascot');
+  if(!box) return;
+  box.classList.remove('think','laugh');
+  box.classList.add(state);
+  box.dataset.state=state;
+  const img=document.getElementById('qb-img');
+  if(img){ img.src=cfg.img; img.alt='奶蛙'+cfg.title; }
+  document.getElementById('qb-title').textContent=cfg.title;
+  document.getElementById('qb-text').textContent=text||'';
+}
+
+</script>
+</body>
+</html>

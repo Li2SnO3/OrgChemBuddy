@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>画结构 → 自动生成 SMILES</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Microsoft YaHei", sans-serif; background: #f7fafc; display: flex; flex-direction: column; height: 100vh; }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: #1a365d; color: #fff; gap: 10px; flex-wrap: wrap; }
+  .top h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  .top .hint { font-size: 12px; opacity: .85; }
+  .top .btns { display: flex; gap: 8px; }
+  button { padding: 7px 16px; border-radius: 8px; border: none; cursor: pointer; font-size: 14px; }
+  .ok { background: #38a169; color: #fff; font-weight: 600; }
+  .cancel { background: #e2e8f0; color: #2d3748; }
+  #jsmeContainer { flex: 1; position: relative; min-height: 320px; background: #fff; margin: 10px; border-radius: 10px; overflow: hidden; }
+  .smilesbar { display: flex; gap: 8px; align-items: center; padding: 0 16px 10px; }
+  .smilesbar input { flex: 1; padding: 8px 12px; border: 1px solid #cbd5e0; border-radius: 8px; font-family: Consolas, monospace; font-size: 13px; }
+  .smilesbar span { font-size: 12px; color: #718096; }
+  .fgbar { display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 14px;background:#fffbea;border-top:1px solid #f6e05e;border-bottom:1px solid #f6e05e;font-size:12.5px;color:#744210 }
+  .fgbar .fg-title { font-weight:700;color:#975a16 }
+  .fgbtn { padding:5px 10px;border:1px solid #f6ad55;background:#fff;color:#9c4221;border-radius:7px;font-size:12px;cursor:pointer;font-family:inherit }
+  .fgbtn:hover { background:#fffaf0 }
+  .fgbar kbd { display:inline-block;padding:0 5px;border:1px solid #cbd5e0;border-bottom-width:2px;border-radius:4px;background:#fff;font-family:Consolas,monospace;font-size:11px;color:#2d3748 }
+  .fgbar .fg-tip { color:#975a16 }
+</style>
+<link rel="icon" type="image/png" href="/static/icon.png">
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1>✏️ 画结构（JSME 开源编辑器）</h1>
+    <div class="hint">画完后点「确定」→ 插入到输入框当前光标处；可以连续画多个结构，用自然语言连接。加硝基：按 <b>Y</b> 再点要连接的原子。</div>
+  </div>
+  <div class="btns">
+    <button class="cancel" onclick="cancelDraw()">取消</button>
+    <button class="ok" onclick="confirmDraw()">确定 → 填入 SMILES</button>
+  </div>
+</div>
+<div class="fgbar">
+  <span class="fg-title">常用基团：</span>
+  <button class="fgbtn" type="button" onclick="chooseGroup('y','硝基 —NO₂')">＋ 硝基</button>
+  <button class="fgbtn" type="button" onclick="loadNitrobenzene()">硝基苯模板</button>
+  <span class="fg-tip">也可以按 <kbd>Y</kbd> 后点原子；<kbd>A</kbd> 羧基、<kbd>Z</kbd> 磺酸基。</span>
+  <span id="fgTip" style="color:#2f855a;font-weight:600"></span>
+</div>
+<div id="jsmeContainer"></div>
+<div class="smilesbar">
+  <span>SMILES：</span>
+  <input id="smilesInput" placeholder="可粘贴 SMILES 后点「载入」">
+  <button class="cancel" onclick="loadSmiles()">载入结构</button>
+</div>
+<script type="text/javascript" src="/static/jsme/jsme.nocache.js"></script>
+<script>
+var jsmeApplet = null;
+function jsmeOnLoad() {
+  try {
+    var el = document.getElementById("jsmeContainer");
+    var w = Math.max(320, (el && el.clientWidth) || 900) + "px";
+    var h = Math.max(300, (el && el.clientHeight) || 520) + "px";
+    // JSME 2024 版必须用 JSApplet.JSME 构造器（旧写法 new JSME 会得到空白画布）
+    if (window.JSApplet && JSApplet.JSME) {
+      jsmeApplet = new JSApplet.JSME("jsmeContainer", w, h);
+    } else if (window.JSME) {
+      jsmeApplet = new JSME("jsmeContainer", w, h);
+    } else {
+      console.error("JSME 脚本未加载");
+    }
+  } catch (e) { console.error("JSME 初始化失败", e); }
+  var params = new URLSearchParams(location.search);
+  window._role = params.get('role') || 'target';
+  var initial = params.get("smiles") || "";
+  if (initial && jsmeApplet) {
+    document.getElementById("smilesInput").value = initial;
+    try { jsmeApplet.readGenericMolecularInput(initial); } catch (e) {}
+  }
+}
+function currentSmiles() {
+  try { return (jsmeApplet && jsmeApplet.smiles()) || ""; } catch (e) { return ""; }
+}
+function loadSmiles() {
+  var v = document.getElementById("smilesInput").value.trim();
+  if (!v) return;
+  try { jsmeApplet.readGenericMolecularInput(v); } catch (e) { alert("SMILES 解析失败：" + v); }
+}
+function loadNitrobenzene() {
+  try {
+    var s = "O=[N+]([O-])c1ccccc1";
+    document.getElementById("smilesInput").value = s;
+    jsmeApplet.readGenericMolecularInput(s);
+    document.getElementById("fgTip").textContent = "已载入硝基苯模板，可直接改苯环上的取代基";
+  } catch (e) { alert("模板载入失败：" + e); }
+}
+function chooseGroup(key, label) {
+  var el = document.getElementById("jsmeContainer");
+  try { if (el) el.focus(); } catch (e) {}
+  var code = "Key" + String(key).toUpperCase();
+  var keyCode = String(key).toUpperCase().charCodeAt(0);
+  [document, window, el].forEach(function (target) {
+    if (!target) return;
+    ["keydown", "keypress", "keyup"].forEach(function (type) {
+      try {
+        target.dispatchEvent(new KeyboardEvent(type, {
+          key: key, code: code, keyCode: keyCode, which: keyCode,
+          bubbles: true, cancelable: true
+        }));
+      } catch (e) {}
+    });
+  });
+  var tip = document.getElementById("fgTip");
+  if (tip) tip.textContent = "已选择「" + label + "」：请点要连接的原子";
+}
+function confirmDraw() {
+  var s = currentSmiles();
+  if (!s) { alert("画布还是空的，请先画一个结构"); return; }
+  document.getElementById("smilesInput").value = s;
+  try {
+    window.parent.postMessage({ type: "jsme-smiles", smiles: s, role: window._role }, "*");
+  } catch (e) { alert("无法回传结果：" + e); }
+}
+function cancelDraw() {
+  try { window.parent.postMessage({ type: "jsme-close" }, "*"); } catch (e) {}
+}
+</script>
+</body>
+</html>

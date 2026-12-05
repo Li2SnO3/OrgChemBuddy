@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OrgChemBuddy 设置</title>
+<style>
+  :root{
+    --primary:#1a365d; --primary-lt:#2a4a7f; --accent:#3182ce;
+    --text:#1a202c; --text-sec:#4a5568; --text-muted:#718096;
+    --border:#e2e8f0; --bg:#f5f7fa; --surface:#fff; --radius:12px;
+    --error:#c53030; --ok:#2f855a; --warn:#975a16;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+  header.settings-header{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-lt) 100%);color:#fff;padding:26px 20px 20px;text-align:center}
+  header.settings-header h1{margin:0 0 6px;font-size:1.55rem}
+  header.settings-header p{margin:0;opacity:.8;font-size:.92rem}
+  header.settings-header a{color:#bee3f8}
+  .container{max-width:1720px;width:100%;margin:0 auto;padding:20px 26px 56px}
+  .container>.card{margin-bottom:20px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;margin-bottom:20px;box-shadow:0 4px 14px rgba(26,54,93,.06)}
+  .card h2{margin:0 0 4px;font-size:1.15rem;color:var(--primary)}
+  .card .sub{color:var(--text-muted);font-size:.88rem;margin-bottom:16px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .row label{flex:0 0 150px;font-weight:600;font-size:.92rem;color:var(--text-sec)}
+  .row input[type=text],.row input[type=password]{flex:1 1 320px;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:.95rem;font-family:inherit}
+  .row input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(49,130,206,.15)}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;font-size:.94rem;font-weight:600;cursor:pointer;border:none;font-family:inherit}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:#2b6cb0}
+  .btn-outline{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+  .btn-outline:hover{background:rgba(49,130,206,.06)}
+  .btn-danger{background:transparent;color:var(--error);border:1.5px solid var(--error)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .status{margin-top:10px;font-size:.92rem;min-height:22px;line-height:1.6}
+  .status.ok{color:var(--ok)} .status.err{color:var(--error)} .status.info{color:var(--text-sec)} .status.warn{color:var(--warn)}
+  .kb-active{background:#ebf8ff;border:1px solid #bee3f8;border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:.95rem}
+  .kb-active b{color:var(--primary)}
+  .kb-list{display:flex;flex-direction:column;gap:10px}
+  .kb-item{border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer;transition:all .12s;display:flex;gap:12px;align-items:flex-start}
+  .kb-item:hover{border-color:var(--accent);background:#f7fbff}
+  .kb-item.selected{border-color:var(--accent);background:#ebf8ff}
+  .kb-item input{margin-top:4px}
+  .kb-name{font-weight:700;font-size:.98rem;color:var(--primary);margin-bottom:2px}
+  .kb-meta{font-size:.85rem;color:var(--text-muted);line-height:1.6}
+  .badge{display:inline-block;border-radius:99px;padding:1px 9px;font-size:.75rem;font-weight:700;margin-left:6px}
+  .badge-default{background:#e2e8f0;color:#4a5568}
+  .badge-active{background:#c6f6d5;color:#276749}
+  .badge-course{background:#bee3f8;color:#2a4a7f}
+  .badge-teaching{background:#fefcbf;color:#975a16}
+  .badge-imported{background:#e9d8fd;color:#553c9a}
+  .hint{font-size:.86rem;color:var(--text-muted);line-height:1.8;margin-top:10px}
+  .footer-note{text-align:center;color:var(--text-muted);font-size:.85rem;margin-top:26px;line-height:1.9}
+  details{margin-top:10px}
+  summary{cursor:pointer;color:var(--accent);font-size:.88rem}
+  code{background:#edf2f7;border-radius:4px;padding:1px 6px;font-size:.85rem}
+  .preset-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+  .preset-label{font-size:.85rem;color:var(--text-muted)}
+  .preset-btn{font-size:.8rem;padding:5px 12px;border-radius:99px;border:1.5px solid var(--border);background:#fff;color:var(--text-sec);cursor:pointer;font-family:inherit}
+  .preset-btn:hover{border-color:var(--accent);color:var(--accent);background:#f5f9ff}
+  .preset-btn.active{border-color:var(--accent);color:var(--accent);background:#ebf8ff;font-weight:600}
+  .preset-hint{font-size:.75rem;color:var(--text-muted)}
+</style>
+<link rel="icon" type="image/png" href="/static/icon.png">
+</head>
+<body>
+<header class="settings-header">
+  <h1>⚙ OrgChemBuddy 设置</h1>
+  <p>配置大模型 API Key &nbsp;|&nbsp; <a href="/static/index_CN.html">← 返回主界面</a></p>
+</header>
+
+<div class="container">
+
+  <!-- 1. 大模型配置 -->
+  <div class="card">
+    <h2>① 大模型 / API Key</h2>
+    <div class="sub">程序用大模型把自然语言解析成合成请求、生成路线解释。支持 DeepSeek 官方、火山方舟及任意 OpenAI 兼容接口；Key 只保存在本机，不会上传。</div>
+    <div class="preset-row">
+      <span class="preset-label">服务商预设</span>
+      <button class="preset-btn" type="button" data-provider="deepseek">DeepSeek 官方</button>
+      <button class="preset-btn" type="button" data-provider="ark">火山方舟</button>
+      <button class="preset-btn" type="button" data-provider="custom">自定义</button>
+      <span class="preset-hint">选预设自动填接口地址与模型；Key 请填写自己的</span>
+    </div>
+    <div class="row">
+      <label>API Key</label>
+      <input type="password" id="api-key" placeholder="sk-...（留空 = 不修改已保存的 Key）" autocomplete="off">
+    </div>
+    <div class="row">
+      <label>接口地址</label>
+      <input type="text" id="base-url" placeholder="https://api.deepseek.com/v1">
+    </div>
+    <div class="row">
+      <label>模型名称</label>
+      <input type="text" id="model" placeholder="deepseek-v4-pro">
+    </div>
+    <div class="row" style="margin-top:6px">
+      <button class="btn btn-primary" id="save-llm">保存配置</button>
+      <button class="btn btn-outline" id="test-llm">测试连接</button>
+      <button class="btn btn-outline" id="clear-key">清除已保存的 Key</button>
+    </div>
+    <div class="status info" id="llm-status">正在加载…</div>
+    <div class="status info" id="llm-test"></div>
+    <details id="llm-help-details">
+      <summary>怎么配置 API Key / 接口地址 / 模型名称？</summary>
+      <div class="hint">
+        <b style="color:#975a16">注意：</b>程序不内置任何 Key，请使用你自己的 API Key；Key 只保存在本机，不会上传。<br>
+        1）先选上方「服务商预设」，接口地址与模型名会自动填好：<br>
+        &nbsp;&nbsp;· <b>DeepSeek 官方</b>：<code>https://api.deepseek.com/v1</code> · <code>deepseek-chat</code><br>
+        &nbsp;&nbsp;· <b>火山方舟</b>：<code>https://ark.cn-beijing.volces.com/api/v3</code> · <code>deepseek-v4-1-flash-261017</code><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;（模型名以火山方舟控制台「推理接入点 / Endpoint ID」为准，不同账号可能不同）<br>
+        &nbsp;&nbsp;· <b>自定义</b>：任意 OpenAI 兼容接口，填写其 /v1 地址与模型名<br>
+        2）把对应平台申请的 API Key 粘贴到「API Key」→ 点「保存配置」（立即生效）→ 点「测试连接」验证；<br>
+        3）更换 Key：直接输入新 Key 后保存；「清除已保存的 Key」只删除本机保存的 Key；<br>
+        4）常见失败原因：Key 无效/过期、接口地址或模型名与服务商不匹配、账户余额不足、网络无法访问该接口。<br>
+        <a href="/static/api_key_help.html" target="_blank" style="color:var(--accent);font-weight:600">📖 查看完整配置说明（API Key 帮助页）</a>
+        &nbsp;|&nbsp; 安装目录下 <code>首次使用说明.txt</code>
+      </div>
+    </details>
+  </div>
+
+  <!-- 3. 实验室档案 -->
+  <div class="card">
+    <h2>② 实验室档案（本校实验室条件）</h2>
+    <div class="sub">教师在此登记本校可用试剂、仪器设备与溶剂。生成实验条件表/报告时用于核对“试剂有没有、设备够不够”，并给出采购/替代建议。数据只保存在本机。</div>
+    <div class="row">
+      <label>学校</label><input type="text" id="lab-university" placeholder="示例大学">
+      <label style="flex:0 0 80px">课程</label><input type="text" id="lab-course" placeholder="有机化学实验">
+    </div>
+    <div class="row" style="align-items:flex-start">
+      <label>试剂清单</label>
+      <textarea id="lab-reagents" rows="7" placeholder="每行：名称,状态(有/需采购/禁用),备注&#10;例：&#10;对硝基甲苯,有&#10;正丁基锂,禁用,无无水无氧条件"></textarea>
+    </div>
+    <div class="row" style="align-items:flex-start">
+      <label>仪器清单</label>
+      <textarea id="lab-equipment" rows="7" placeholder="每行：名称,可用/不可用,备注&#10;例：&#10;熔点仪,可用&#10;高压氢化釜,不可用,需审批&#10;低温反应浴(-78°C),不可用"></textarea>
+    </div>
+    <div class="row" style="align-items:flex-start">
+      <label>常用溶剂库</label>
+      <textarea id="lab-solvents" rows="4" placeholder="每行一个溶剂，例：&#10;乙醇&#10;乙酸乙酯&#10;二氯甲烷"></textarea>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary" id="save-lab">保存实验室档案</button>
+      <button class="btn btn-outline" id="load-lab-sample">载入示例</button>
+      <button class="btn btn-outline" id="export-lab">导出 JSON</button>
+    </div>
+    <div class="status info" id="lab-status"></div>
+    <div class="hint">
+      说明：① 试剂状态填「有 / 需采购 / 禁用」；② 仪器状态填「可用 / 不可用」。保存后即时生效。
+    </div>
+  </div>
+
+
+  <div class="footer-note">
+    Retro-Learn 便携版 · 设置保存在 <code>retro-agent/config/settings.json</code><br>
+    修改后立即生效，无需重启服务。API Key 请勿分享给他人。
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function setStatus(el, cls, text) {
+  el.className = 'status ' + cls;
+  el.textContent = text || '';
+}
+
+async function api(url, options) {
+  const resp = await fetch(url, options);
+  let data = {};
+  try { data = await resp.json(); } catch (e) { data = {}; }
+  if (!resp.ok) {
+    const msg = data.detail || data.message || ('HTTP ' + resp.status);
+    throw new Error(typeof msg === 'string' ? msg : JSON.stringify(msg));
+  }
+  return data;
+}
+
+let selectedKbPath = null;
+
+async function loadSettings() {
+  try {
+    const data = await api('/api/settings');
+    $('base-url').value = data.llm.base_url || '';
+    $('model').value = data.llm.model || '';
+    const masked = data.llm.api_key_masked;
+    setStatus($('llm-status'), 'info', data.llm.api_key_set
+      ? ('已保存 API Key：' + masked + '（如需更换，直接输入新 Key 后保存）')
+      : '尚未配置 API Key —— 配置后才能使用自然语言解析与路线解释。');
+  } catch (err) {
+    setStatus($('llm-status'), 'err', '加载配置失败：' + err.message);
+  }
+}
+
+async function saveLlm() {
+  const key = $('api-key').value.trim();
+  const payload = { base_url: $('base-url').value.trim(), model: $('model').value.trim() };
+  if (key) payload.api_key = key;
+  try {
+    $('save-llm').disabled = true;
+    await api('/api/settings', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+    });
+    $('api-key').value = '';
+    setStatus($('llm-status'), 'ok', '✅ 已保存（立即生效，无需重启）');
+    loadSettings();
+  } catch (err) {
+    setStatus($('llm-status'), 'err', '保存失败：' + err.message);
+  } finally {
+    $('save-llm').disabled = false;
+  }
+}
+
+async function testLlm() {
+  setStatus($('llm-test'), 'info', '正在测试连接…');
+  $('test-llm').disabled = true;
+  try {
+    const data = await api('/api/settings/test', { method: 'POST' });
+    if (data.ok) {
+      setStatus($('llm-test'), 'ok', `✅ 连接成功（模型 ${data.model || '?'}，耗时 ${data.latency_ms} ms）`);
+    } else {
+      setStatus($('llm-test'), 'err', '❌ 连接失败：' + (data.message || '未知错误'));
+    }
+  } catch (err) {
+    setStatus($('llm-test'), 'err', '❌ 请求失败：' + err.message);
+  } finally {
+    $('test-llm').disabled = false;
+  }
+}
+
+async function clearKey() {
+  if (!confirm('确定清除本机保存的 API Key 吗？清除后将无法使用自然语言功能。')) return;
+  try {
+    await api('/api/settings', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ api_key: '__CLEAR__' })
+    });
+    setStatus($('llm-status'), 'ok', '已清除 API Key');
+    loadSettings();
+  } catch (err) {
+    setStatus($('llm-status'), 'err', '清除失败：' + err.message);
+  }
+}
+
+const KIND_LABEL = { default: '论文原版', course: '课程库', teaching: '教学补丁', imported: '导入', external: '外部' };
+const KIND_BADGE = { default: 'badge-default', course: 'badge-course', teaching: 'badge-teaching', imported: 'badge-imported', external: 'badge-default' };
+
+function fmtSize(bytes) {
+  if (!bytes) return '';
+  if (bytes > 1024 * 1024) return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+  return Math.round(bytes / 1024) + ' KB';
+}
+
+async function loadKnowledgeBases() {
+  try {
+    const data = await api('/api/knowledge-bases');
+    const active = data.active || '';
+    const allItems = data.items || [];
+    // 只显示 2 个常用库：论文原版（PKU）与本校本土化教学库；其余为同内容映射变体
+    const items = allItems.filter(it => {
+      const n = it.name || '';
+      return n.includes('本土化教学')
+          || (n.includes('论文原版') && !n.includes('教学补丁'));
+    });
+    const activeItem = allItems.find(x => x.is_active);
+    $('kb-active').innerHTML = activeItem
+      ? `当前生效：<b>${escapeHtml(activeItem.name)}</b> · ${activeItem.unique_templates} 个模板 / ${activeItem.template_instances} 个实例 · 章节 ${activeItem.chapters.join('、')}`
+      : `当前生效：<b>${escapeHtml(active)}</b>`;
+
+    selectedKbPath = activeItem ? activeItem.path : active;
+    const list = $('kb-list');
+    list.innerHTML = '';
+    items.forEach(item => {
+      const div = document.createElement('label');
+      div.className = 'kb-item' + (item.path === active ? ' selected' : '');
+      div.innerHTML = `
+        <input type="radio" name="kb" value="${escapeAttr(item.path)}" ${item.path === active ? 'checked' : ''}>
+        <div>
+          <div class="kb-name">${escapeHtml(item.name)}
+            <span class="badge ${KIND_BADGE[item.kind] || 'badge-default'}">${KIND_LABEL[item.kind] || item.kind}</span>
+            ${item.is_active ? '<span class="badge badge-active">生效中</span>' : ''}
+          </div>
+          <div class="kb-meta">
+            ${item.unique_templates} 个模板 / ${item.template_instances} 个实例 · 章节 ${item.chapters.join('、')} · ${fmtSize(item.size_bytes)}
+            ${item.course && item.course.university ? ' · ' + escapeHtml(item.course.university) : ''}
+          </div>
+          ${(item.name || '').includes('本土化教学') ? '<div class="kb-meta" style="color:#975a16;margin-top:4px">= 论文原版库 1005 条 + 按本校《有机化学》课程教学大纲（96 学时）映射 + 4 条教学补丁（芳环侧链氧化 / 酯化 / Cannizzaro 歧化×2）</div>' : ''}
+        </div>`;
+      div.querySelector('input').addEventListener('change', () => {
+        selectedKbPath = item.path;
+        list.querySelectorAll('.kb-item').forEach(el => el.classList.remove('selected'));
+        div.classList.add('selected');
+      });
+      list.appendChild(div);
+    });
+    if (!items.length) list.innerHTML = '<div class="hint">没有找到知识库文件。</div>';
+  } catch (err) {
+    setStatus($('kb-status'), 'err', '加载知识库列表失败：' + err.message);
+  }
+}
+
+async function activateKb() {
+  if (!selectedKbPath) { setStatus($('kb-status'), 'warn', '请先选择一个知识库'); return; }
+  try {
+    $('activate-kb').disabled = true;
+    const data = await api('/api/knowledge-bases/activate', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ path: selectedKbPath })
+    });
+    setStatus($('kb-status'), 'ok', '✅ 已切换知识库：' + (data.active.active_name || data.active.active_dataset) + '（立即生效）');
+      } catch (err) {
+    setStatus($('kb-status'), 'err', '切换失败：' + err.message);
+  } finally {
+    $('activate-kb').disabled = false;
+  }
+}
+
+async function resetKb() {
+  try {
+    await api('/api/knowledge-bases/reset', { method: 'POST' });
+    setStatus($('kb-status'), 'ok', '✅ 已恢复论文原版知识库');
+    loadKnowledgeBases();
+  } catch (err) {
+    setStatus($('kb-status'), 'err', '恢复失败：' + err.message);
+  }
+}
+
+async function importKb() {
+  const input = $('import-file');
+  if (!input.files || !input.files[0]) return;
+  const form = new FormData();
+  form.append('file', input.files[0]);
+  setStatus($('kb-status'), 'info', '正在导入并校验…');
+  try {
+    const data = await api('/api/knowledge-bases/import', { method: 'POST', body: form });
+    setStatus($('kb-status'), 'ok', `✅ 导入成功：${data.meta.name}（${data.meta.unique_templates} 个模板）。到列表里选中并点「启用」。`);
+    loadKnowledgeBases();
+  } catch (err) {
+    setStatus($('kb-status'), 'err', '导入失败：' + err.message);
+  } finally {
+    input.value = '';
+  }
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(s) { return escapeHtml(s); }
+
+// 事件绑定
+$('save-llm').addEventListener('click', saveLlm);
+$('test-llm').addEventListener('click', testLlm);
+$('clear-key').addEventListener('click', clearKey);
+
+loadSettings();
+if (new URLSearchParams(location.search).get('help') === '1') {
+  const _help = document.getElementById('llm-help-details');
+  if (_help) _help.open = true;
+}
+loadKnowledgeBases();
+
+/* ── 实验室档案 ── */
+function _labTextareaStyle() {
+  document.querySelectorAll('#lab-reagents,#lab-equipment,#lab-solvents').forEach(el => {
+    el.style.flex = '1 1 420px';
+    el.style.padding = '9px 12px';
+    el.style.border = '1px solid var(--border)';
+    el.style.borderRadius = '8px';
+    el.style.fontFamily = 'inherit';
+    el.style.fontSize = '.9rem';
+  });
+}
+
+function _parseItems(text) {
+  return (text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => {
+    const parts = line.split(',').map(s => s.trim());
+    return parts;
+  });
+}
+
+function _fillLabProfile(profile) {
+  if (!profile) return;
+  $('lab-university').value = profile.university || '';
+  $('lab-course').value = profile.course || '';
+  $('lab-reagents').value = (profile.reagents || []).map(r => [r.name, r.status, r.note].filter(x => x !== undefined && x !== '').join(',')).join('\n');
+  $('lab-equipment').value = (profile.equipment || []).map(e => [e.name, e.available ? '可用' : '不可用', e.note].filter(x => x !== undefined && x !== '').join(',')).join('\n');
+  $('lab-solvents').value = (profile.solvents_in_stock || []).join('\n');
+}
+
+function _collectLabProfile() {
+  const reagents = _parseItems($('lab-reagents').value).map(parts => ({
+    name: parts[0] || '', status: parts[1] || '有', note: parts.slice(2).join(',') || ''
+  })).filter(r => r.name);
+  const equipment = _parseItems($('lab-equipment').value).map(parts => ({
+    name: parts[0] || '', available: !/^(不可用|无|否|false|no)$/.test((parts[1] || '可用').toLowerCase()), note: parts.slice(2).join(',') || ''
+  })).filter(e => e.name);
+  const solvents = ($('lab-solvents').value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  return {
+    university: $('lab-university').value.trim(),
+    course: $('lab-course').value.trim(),
+    reagents, equipment, solvents_in_stock: solvents,
+    notes: ''
+  };
+}
+
+async function loadLabProfile() {
+  _labTextareaStyle();
+  try {
+    const data = await api('/api/settings');
+    _fillLabProfile(data.lab_profile);
+    setStatus($('lab-status'), 'info', '已加载本机实验室档案（修改后点保存生效）');
+  } catch (err) {
+    setStatus($('lab-status'), 'err', '加载实验室档案失败：' + err.message);
+  }
+}
+
+async function saveLabProfile() {
+  try {
+    $('save-lab').disabled = true;
+    const profile = _collectLabProfile();
+    await api('/api/lab-profile', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(profile)
+    });
+    setStatus($('lab-status'), 'ok', '✅ 实验室档案已保存（立即生效）');
+  } catch (err) {
+    setStatus($('lab-status'), 'err', '保存失败：' + err.message);
+  } finally {
+    $('save-lab').disabled = false;
+  }
+}
+
+function loadLabSample() {
+  _fillLabProfile({
+    university: '示例大学', course: '有机化学实验',
+    solvents_in_stock: ['水', '乙醇', '乙酸乙酯', '石油醚', '二氯甲烷', '丙酮', '乙醚', '甲醇', '四氢呋喃', 'N,N-二甲基甲酰胺'],
+    reagents: [
+      {name: '对硝基甲苯', status: '有'}, {name: '高锰酸钾', status: '有'},
+      {name: '浓硫酸', status: '有'}, {name: '铁粉', status: '有'},
+      {name: '氯化铵', status: '有'}, {name: '乙酸酐', status: '有'},
+      {name: '正丁基锂', status: '禁用', note: '无无水无氧条件'}
+    ],
+    equipment: [
+      {name: '熔点仪', available: true}, {name: '红外光谱仪', available: true},
+      {name: '旋转蒸发仪', available: true}, {name: '磁力搅拌器', available: true},
+      {name: '低温反应浴(-78°C)', available: false, note: '暂无'},
+      {name: '高压氢化釜', available: false, note: '需审批'},
+      {name: '无水无氧操作箱/双排管', available: false},
+      {name: '柱层析装置', available: true}
+    ]
+  });
+  setStatus($('lab-status'), 'info', '已填入示例数据，点保存生效');
+}
+
+function exportLabProfile() {
+  const profile = _collectLabProfile();
+  const blob = new Blob([JSON.stringify(profile, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'lab_profile.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  setStatus($('lab-status'), 'ok', '已导出 lab_profile.json');
+}
+
+$('save-lab').addEventListener('click', saveLabProfile);
+$('load-lab-sample').addEventListener('click', loadLabSample);
+$('export-lab').addEventListener('click', exportLabProfile);
+loadLabProfile();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+template,reaction_family,intro_chapter,conditions,note
+[O;H0;D1;+0:4]=[C;H0;D3;+0:1](-[OH;D1;+0:3])-[c:2]>>[CH3;D1;+0:1]-[c:2].O=[Mn](=O)(-[O-;H0;D1:3])=[O;H0;D1;+0:4],aromatic_sidechain_oxidation,5,"KMnO4, heating",补：原库芳环侧链氧化只覆盖乙基（Ar-CH2CH3），缺甲基（Ar-CH3→Ar-COOH）。苯佐卡因第 1 步必需。
+[c:2]-[C;H0;D3;+0:1](=[O;D1;H0:3])-[O;H0;D2;+0:5]-[C:4]>>O-[C;H0;D3;+0:1](-[c:2])=[O;D1;H0:3].[C:4]-[OH;D1;+0:5],esterification,13,"H2SO4, reflux",补：原库 Fischer 酯化模板的酰基碳限定为脂肪族 [C]，芳环羧酸 [c] 不匹配。苯佐卡因第 2 步必需。
+[O;D1;H0:3]=[C;H0;D3:1](-[O;D1;H1:4])-[c:2]>>[O;D1;H0:3]=[C;H1;D2:1]-[c:2],cannizzaro,11,"NaOH, H2O, 0-10 °C",补：Cannizzaro 歧化（醛→羧酸半反应，无α-H醛；呋喃甲醛实验四）
+[C;H2:1](-[O;D1;H1:3])-[c:2]>>[O;D1;H0:4]=[C;H1;D2:1]-[c:2],cannizzaro,11,"NaOH, H2O, 0-10 °C",补：Cannizzaro 歧化（醛→醇半反应，无α-H醛；呋喃甲醛实验四）

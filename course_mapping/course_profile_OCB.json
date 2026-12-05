@@ -1,0 +1,123 @@
+{
+  "status": "mapped_from_official_syllabus",
+  "university": "示例大学",
+  "course": "有机化学",
+  "course_code": "待填写",
+  "textbook": "王全瑞 主编《有机化学》（第二版），化学工业出版社，2019",
+  "audience": "本科二年级 应用化学专业",
+  "credits_hours": "96 学时 / 6 学分（理论 96，实践 0）",
+  "term": "一学期",
+  "assessment": "平时考核 + 期末考核",
+  "prerequisites": "无机化学、分析化学",
+  "notes": "章节结构与学时来自《有机化学》课程教学大纲（96 学时，18 章）；仅收录含反应模板的章节，绪论/立体化学/波谱等概念章无反应模板不单列。",
+  "chapters": [
+    {
+      "chapter": 1,
+      "title": "绪论",
+      "hours": 2,
+      "key_reactions": []
+    },
+    {
+      "chapter": 2,
+      "title": "烷烃",
+      "hours": 8,
+      "key_reactions": []
+    },
+    {
+      "chapter": 3,
+      "title": "环烷烃",
+      "hours": 6,
+      "key_reactions": []
+    },
+    {
+      "chapter": 4,
+      "title": "烯烃、炔烃与二烯烃",
+      "hours": 8,
+      "key_reactions": []
+    },
+    {
+      "chapter": 5,
+      "title": "芳香烃",
+      "hours": 6,
+      "key_reactions": []
+    },
+    {
+      "chapter": 6,
+      "title": "立体化学",
+      "hours": 6,
+      "key_reactions": []
+    },
+    {
+      "chapter": 7,
+      "title": "卤代烃",
+      "hours": 8,
+      "key_reactions": []
+    },
+    {
+      "chapter": 8,
+      "title": "醇、酚",
+      "hours": 4,
+      "key_reactions": []
+    },
+    {
+      "chapter": 9,
+      "title": "醚",
+      "hours": 4,
+      "key_reactions": []
+    },
+    {
+      "chapter": 10,
+      "title": "现代物理方法基本知识",
+      "hours": 4,
+      "key_reactions": []
+    },
+    {
+      "chapter": 11,
+      "title": "醛酮醌",
+      "hours": 8,
+      "key_reactions": []
+    },
+    {
+      "chapter": 12,
+      "title": "羧酸及取代羧酸",
+      "hours": 6,
+      "key_reactions": []
+    },
+    {
+      "chapter": 13,
+      "title": "羧酸衍生物",
+      "hours": 8,
+      "key_reactions": []
+    },
+    {
+      "chapter": 14,
+      "title": "含氮化合物",
+      "hours": 6,
+      "key_reactions": []
+    },
+    {
+      "chapter": 15,
+      "title": "杂环化合物",
+      "hours": 6,
+      "key_reactions": []
+    },
+    {
+      "chapter": 16,
+      "title": "油脂和脂类",
+      "hours": 2,
+      "key_reactions": []
+    },
+    {
+      "chapter": 17,
+      "title": "糖类化合物",
+      "hours": 2,
+      "key_reactions": []
+    },
+    {
+      "chapter": 18,
+      "title": "氨基酸和蛋白质",
+      "hours": 2,
+      "key_reactions": []
+    }
+  ]
+}

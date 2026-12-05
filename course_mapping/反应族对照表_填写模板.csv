@@ -1,0 +1,83 @@
+﻿reaction_family,template_count,instance_count,pku_source_chapter,suggested_target_chapter,target_chapter_TODO,target_title_TODO,mastery_TODO,include_TODO,notes_TODO,sample_core_reaction_ids
+alkane_halogenation,25,28,2,2,,,,,,PDF-001 | PDF-002
+diels_alder,247,248,5,3,,,,,,PDF-058 | PDF-059 | PDF-060
+alkene_halogen_addition,21,24,5,3,,,,,,PDF-037
+alkene_oxidation,16,19,5,3,,,,,,PDF-050 | PDF-047 | PDF-048 | PDF-051
+alkyne_reduction,7,9,5,3,,,,,,PDF-067 | PDF-068 | PDF-069 | PDF-070
+alkyne_formation,6,6,"4,5",3,,,,,,PDF-010 | PDF-011 | PDF-035 | PDF-036
+alkene_hydrogenation,5,5,5,3,,,,,,PDF-046
+cyclopropane_reaction,4,4,5,3,,,,,,PDF-005 | PDF-003 | PDF-004 | PDF-006
+alkene_hx_addition,3,3,5,3,,,,,,PDF-045 | PDF-055 | PDF-056 | PDF-041
+alkene_hydration,3,3,5,3,,,,,,PDF-037 | PDF-038 | PDF-039 | PDF-040
+alkyne_electrophilic_addition,3,3,5,3,,,,,,PDF-072 | PDF-073 | PDF-074 | PDF-075
+alkyne_alkylation,2,3,5,3,,,,,,PDF-062 | PDF-063
+alkene_allylic_halogenation,2,2,5,3,,,,,,PDF-054
+alkene_epoxidation,1,1,5,3,,,,,,
+alkyne_deprotonation,1,1,5,3,,,,,,PDF-061
+peracid_formation,1,1,5,3,,,,,,PDF-052
+alkyne,1,1,5,3,,,,,,PDF-061 | PDF-062 | PDF-063 | PDF-064
+alkene_hydroboration,1,1,5,3,,,,,,PDF-044
+aromatic_hydrogenation,11,19,6,4,,,,,,PDF-079 | PDF-080 | PDF-081 | PDF-082
+aromatic_sidechain_halogenation,5,5,6,4,,,,,,PDF-081 | PDF-082
+aromatic_sulfonation,5,9,6,4,,,,,,PDF-088 | PDF-089 | PDF-095 | PDF-096
+friedel_crafts_alkylation,3,3,6,4,,,,,,PDF-091 | PDF-131
+aromatic_halogenation,3,4,6,4,,,,,,PDF-126 | PDF-090 | PDF-127
+friedel_crafts_acylation,2,2,6,4,,,,,,PDF-098 | PDF-099 | PDF-132
+aromatic_sidechain_oxidation,2,2,6,4,,,,,,PDF-083 | PDF-084
+aromatic_nitration,2,4,6,4,,,,,,PDF-085 | PDF-086 | PDF-087 | PDF-097
+aromatic_desulfonation,1,1,6,4,,,,,,PDF-088 | PDF-089 | PDF-095 | PDF-096
+organometallic_coupling,60,63,4,5,,,,,,PDF-018 | PDF-019 | PDF-020 | PDF-021
+elimination_halide,20,25,4,5,,,,,,PDF-010 | PDF-011 | PDF-035 | PDF-036
+organometallic_formation,15,21,4,5,,,,,,PDF-012 | PDF-013 | PDF-022 | PDF-025
+halide_substitution,8,8,4,5,,,,,,PDF-007
+organometallic_acid_base,4,4,4,5,,,,,,PDF-014 | PDF-015 | PDF-016 | PDF-017
+halide_reduction,3,4,4,5,,,,,,PDF-030 | PDF-031 | PDF-033 | PDF-007
+halide_organometallic,2,2,4,5,,,,,,PDF-027 | PDF-007 | PDF-008 | PDF-009
+aromatic_nucleophilic_substitution,1,2,4,5,,,,,,PDF-008 | PDF-009
+epoxide_opening,96,222,8,6,,,,,,XLSX-022 | XLSX-023 | XLSX-024 | XLSX-025
+ether_synthesis,30,42,8,6,,,,,,XLSX-016 | XLSX-006
+alcohol_oxidation,13,23,7,6,,,,,,PDF-117 | PDF-118 | PDF-121 | PDF-112
+alcohol_halogenation,12,19,7,6,,,,,,PDF-107 | PDF-108 | PDF-109 | XLSX-007
+elimination_alcohol,9,9,7,6,,,,,,PDF-110 | PDF-111 | XLSX-010 | PDF-100
+ether_epoxide,1,1,8,6,,,,,,XLSX-015 | XLSX-016 | XLSX-017 | XLSX-018
+alcohol_sulfonylation,1,1,7,6,,,,,,PDF-106
+carbonyl_organometallic,58,120,4,7,,,,,,PDF-024 | PDF-018 | PDF-019 | PDF-020
+carbonyl_deoxygenation,23,55,9,7,,,,,,XLSX-046 | XLSX-047 | XLSX-048
+carbonyl_alpha_alkylation,22,25,9,7,,,,,,XLSX-105
+carbonyl_alpha_halogenation,18,18,9,7,,,,,,XLSX-053 | XLSX-054 | XLSX-055 | XLSX-067
+carbonyl_nitrogen_addition,17,38,9,7,,,,,,XLSX-035 | XLSX-036 | XLSX-037 | XLSX-038
+carbonyl_carbon_nucleophile,16,28,9,7,,,,,,XLSX-029 | XLSX-030 | XLSX-031 | XLSX-032
+carbonyl_reduction,15,38,9,7,,,,,,XLSX-043 | XLSX-044 | XLSX-045
+michael_addition,14,14,9,7,,,,,,XLSX-059 | XLSX-060 | XLSX-061 | XLSX-062
+aldol_condensation,14,16,9,7,,,,,,XLSX-056 | XLSX-057 | XLSX-058
+carbonyl_acetalization,6,10,9,7,,,,,,XLSX-040 | XLSX-041
+claisen_condensation,5,5,9,7,,,,,,XLSX-103 | XLSX-104
+acetal_hydrolysis,1,1,9,7,,,,,,XLSX-041
+esterification,11,11,7,8,,,,,,PDF-103 | PDF-104 | XLSX-001 | XLSX-002
+amine_or_amide,9,9,9,8,,,,,,XLSX-107 | XLSX-108 | XLSX-109 | XLSX-110
+decarboxylation,8,8,9,8,,,,,,XLSX-074 | XLSX-075
+acyl_halide_partial_reduction,6,10,9,8,,,,,,XLSX-090 | XLSX-091 | XLSX-092 | XLSX-093
+carboxyl_derivative_hydrolysis,5,5,9,8,,,,,,XLSX-077 | XLSX-078 | XLSX-079 | XLSX-080
+carboxylic_acid_reduction,4,5,9,8,,,,,,XLSX-072 | XLSX-073
+nitrile_hydrolysis,4,6,9,8,,,,,,XLSX-077 | XLSX-078 | XLSX-079 | XLSX-080
+amide_reduction,4,7,9,8,,,,,,XLSX-097 | XLSX-098 | XLSX-099
+amide_formation,4,4,9,8,,,,,,
+acid_halide_formation,4,4,9,8,,,,,,XLSX-066
+hofmann_rearrangement,4,4,9,8,,,,,,XLSX-116 | XLSX-117
+organometallic_carboxylation,4,4,4,8,,,,,,PDF-023
+nitrile_reduction,2,2,9,8,,,,,,XLSX-100 | XLSX-101 | XLSX-102
+acyl_halide_reduction,1,3,9,8,,,,,,XLSX-090 | XLSX-091 | XLSX-092 | XLSX-093
+decarboxylative_halogenation,1,1,9,8,,,,,,XLSX-075 | XLSX-076
+amide_dehydration,1,2,9,8,,,,,,XLSX-107 | XLSX-108 | XLSX-109 | XLSX-110
+ester_reduction,1,2,9,8,,,,,,XLSX-094 | XLSX-095 | XLSX-096
+amine_alkylation,11,11,10,9,,,,,,XLSX-118 | XLSX-119 | XLSX-120 | XLSX-121
+elimination_amine,9,9,10,9,,,,,,XLSX-130 | XLSX-131
+diazonium_substitution,6,6,10,9,,,,,,XLSX-140
+curtius_rearrangement,5,5,10,9,,,,,,XLSX-145
+amine_diazo,5,5,10,9,,,,,,XLSX-139 | XLSX-118 | XLSX-119 | XLSX-120
+enamine_formation,3,3,10,9,,,,,,XLSX-135
+diazomethane_reaction,2,2,10,9,,,,,,XLSX-142 | XLSX-143 | XLSX-144
+amine_nitrosation,2,2,10,9,,,,,,XLSX-124 | XLSX-125 | XLSX-126
+nitro_reduction,1,1,10,9,,,,,,XLSX-118 | XLSX-119 | XLSX-120 | XLSX-121
+amine_oxidation,1,1,10,9,,,,,,XLSX-127 | XLSX-128 | XLSX-129
+heterocycle,20,20,11,10,,,,,,XLSX-148 | XLSX-149 | XLSX-150 | XLSX-151

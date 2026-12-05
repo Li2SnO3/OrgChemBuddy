@@ -1,0 +1,10 @@
+﻿chapter,title,unique_templates,template_instances,cumulative_unique,source_chapters,top_families
+2,烷烃与环烷烃,25,28,25,2,alkane_halogenation:25
+3,烯烃、炔烃与二烯烃,324,334,349,4|5,diels_alder:247|alkene_halogen_addition:21|alkene_oxidation:16|alkyne_reduction:7|alkyne_formation:6|alkene_hydrogenation:5|cyclopropane_reaction:4|alkene_hx_addition:3
+4,芳香烃,34,49,383,6,aromatic_hydrogenation:11|aromatic_sidechain_halogenation:5|aromatic_sulfonation:5|friedel_crafts_alkylation:3|aromatic_halogenation:3|friedel_crafts_acylation:2|aromatic_sidechain_oxidation:2|aromatic_nitration:2
+5,卤代烃与有机金属试剂,113,129,496,4,organometallic_coupling:60|elimination_halide:20|organometallic_formation:15|halide_substitution:8|organometallic_acid_base:4|halide_reduction:3|halide_organometallic:2|aromatic_nucleophilic_substitution:1
+6,醇、酚、醚,162,317,658,7|8,epoxide_opening:96|ether_synthesis:30|alcohol_oxidation:13|alcohol_halogenation:12|elimination_alcohol:9|ether_epoxide:1|alcohol_sulfonylation:1
+7,醛、酮,209,368,867,4|9,carbonyl_organometallic:58|carbonyl_deoxygenation:23|carbonyl_alpha_alkylation:22|carbonyl_alpha_halogenation:18|carbonyl_nitrogen_addition:17|carbonyl_carbon_nucleophile:16|carbonyl_reduction:15|michael_addition:14
+8,羧酸及其衍生物,73,87,940,4|7|9,esterification:11|amine_or_amide:9|decarboxylation:8|acyl_halide_partial_reduction:6|carboxyl_derivative_hydrolysis:5|carboxylic_acid_reduction:4|nitrile_hydrolysis:4|amide_reduction:4
+9,含氮化合物,45,45,985,10,amine_alkylation:11|elimination_amine:9|diazonium_substitution:6|curtius_rearrangement:5|amine_diazo:5|enamine_formation:3|diazomethane_reaction:2|amine_nitrosation:2
+10,杂环化合物,20,20,1005,11,heterocycle:20

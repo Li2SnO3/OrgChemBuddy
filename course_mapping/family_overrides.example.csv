@@ -1,0 +1,35 @@
+reaction_family,target_chapter,notes
+# 一个源章节拆到多个目标章节时用这个文件；未列出的族沿用 chapter_mapping.csv 的章节映射
+# 第 4 章（PKU 烷基卤化物）里 Grignard/有机锂对羰基的加成 目标课程通常放在醛酮章
+carbonyl_organometallic,7,Grignard/有机锂对羰基加成
+organometallic_carboxylation,8,有机金属试剂与 CO2 制羧酸
+alkyne_formation,3,由二卤代物/末端炔制炔 归烯烃炔烃章
+# 第 9 章（PKU 醛酮羧酸及其衍生物）拆成醛酮 + 羧酸及其衍生物两章
+carbonyl_carbon_nucleophile,7,碳亲核试剂加成
+carbonyl_nitrogen_addition,7,氮亲核试剂加成
+carbonyl_reduction,7,羰基还原
+carbonyl_deoxygenation,7,羰基脱氧
+carbonyl_alpha_alkylation,7,α-烷基化
+carbonyl_alpha_halogenation,7,α-卤代
+carbonyl_acetalization,7,缩醛/缩酮化
+acetal_hydrolysis,7,缩醛水解
+aldol_condensation,7,羟醛缩合
+claisen_condensation,7,Claisen 缩合（酯缩合）
+michael_addition,7,Michael 加成
+amine_or_amide,8,胺/酰胺相关转化
+carboxyl_derivative_hydrolysis,8,羧酸衍生物水解
+acid_halide_formation,8,酰卤生成
+acyl_halide_partial_reduction,8,酰卤部分还原
+acyl_halide_reduction,8,酰卤还原
+carboxylic_acid_reduction,8,羧酸还原
+ester_reduction,8,酯还原
+amide_reduction,8,酰胺还原
+amide_formation,8,酰胺生成
+amide_dehydration,8,酰胺脱水
+nitrile_hydrolysis,8,腈水解
+nitrile_reduction,8,腈还原
+decarboxylation,8,脱羧
+decarboxylative_halogenation,8,脱羧卤代
+hofmann_rearrangement,8,Hofmann 重排
+# 第 7 章（PKU 醇与酚）里的酯化反应 目标课程通常放羧酸衍生物章
+esterification,8,酯化

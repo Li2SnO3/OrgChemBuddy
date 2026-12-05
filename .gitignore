@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Runtime / build artifacts
+runtime/
+*.exe
+*.dll
+*.pdb
+*.msi
+*.zip
+dist/
+build/
+obj/
+
+# Local app data
+retro-agent/user_output/
+retro-agent/cache/
+retro-agent/config/
+retro-agent/settings.json
+retro-agent/agent_config.ps1
+retro-agent/server.log
+retro-agent/retro_result.json
+retro-agent/temp_run_retro.py
+retro-agent/**/__pycache__/
+
+# Third-party engine data (not redistributed; fetch separately)
+SimpRetro4Learn/
+SimpRetro4Learn
+
+# Secrets
+.env
+.env.*
+*.key
+*.pem
+secrets.json
+credentials.json
+
+# Backups / archives
+_backup*/
+_archive/
+*.bak
+*.tmp
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

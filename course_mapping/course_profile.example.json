@@ -1,0 +1,27 @@
+{
+  "status": "draft_example_pending_confirmation",
+  "university": "示例大学",
+  "course": "有机化学",
+  "course_code": "待填写",
+  "textbook": "待填写（教材名 / 版次 / 作者 / 出版社）",
+  "audience": "待填写（专业、年级）",
+  "credits_hours": "待填写（学分 / 总学时 / 理论学时 / 实验学时）",
+  "term": "待填写（一学期 or 两学期；若两学期请注明上下学期分界）",
+  "assessment": "待填写（期末题型、是否有合成路线设计题、开卷/闭卷）",
+  "prerequisites": "待填写（先修课程）",
+  "notes": "本文件是示例骨架。拿到示例大学的《有机化学》教学大纲/课程标准和教材目录后，按实际章节改写 chapters 列表即可；章节号必须与 chapter_mapping.csv 的 target_chapter 一致，且不超过 14（引擎限制）。",
+  "chapters": [
+    { "chapter": 1,  "title": "绪论与有机化学基础", "hours": null, "key_reactions": [] },
+    { "chapter": 2,  "title": "烷烃与环烷烃", "hours": null, "key_reactions": ["自由基卤代", "环烷烃开环/加成"] },
+    { "chapter": 3,  "title": "烯烃、炔烃与二烯烃", "hours": null, "key_reactions": ["亲电加成", "卤代/水合/硼氢化-氧化", "氧化裂解", "Diels-Alder"] },
+    { "chapter": 4,  "title": "芳香烃", "hours": null, "key_reactions": ["亲电芳香取代", "Friedel-Crafts", "侧链氧化/卤代", "芳环加氢"] },
+    { "chapter": 5,  "title": "卤代烃与有机金属试剂", "hours": null, "key_reactions": ["SN1/SN2", "E1/E2", "Grignard/有机锂的制备", "偶联"] },
+    { "chapter": 6,  "title": "醇、酚、醚", "hours": null, "key_reactions": ["醇的氧化/卤代/脱水/酯化", "酚的取代", "醚的合成与环氧化物开环"] },
+    { "chapter": 7,  "title": "醛、酮", "hours": null, "key_reactions": ["亲核加成（C/N/O 亲核试剂）", "Grignard 加成", "羟醛缩合", "Michael 加成", "羰基还原/缩醛化"] },
+    { "chapter": 8,  "title": "羧酸及其衍生物", "hours": null, "key_reactions": ["酯化", "酰卤/酸酐/酰胺生成", "水解", "还原", "Hofmann 重排", "腈水解", "脱羧"] },
+    { "chapter": 9,  "title": "含氮化合物", "hours": null, "key_reactions": ["胺的烷基化/酰化", "重氮化与偶联", "消除（Hofmann）", "Curtius 重排", "硝基还原"] },
+    { "chapter": 10, "title": "杂环化合物", "hours": null, "key_reactions": ["五元/六元杂环合成"] },
+    { "chapter": 11, "title": "糖类、氨基酸与蛋白质", "hours": null, "key_reactions": [] },
+    { "chapter": 12, "title": "有机合成与波谱", "hours": null, "key_reactions": [] }
+  ]
+}

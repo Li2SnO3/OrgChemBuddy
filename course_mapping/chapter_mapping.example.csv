@@ -1,0 +1,10 @@
+source_chapter,source_title,target_chapter,target_title,notes
+2,烷烃,2,烷烃与环烷烃,自由基卤代直接对应
+4,烷基卤化物（含有机金属试剂）,5,卤代烃与有机金属试剂,Grignard 加成羰基的族由 family_overrides 改到第 7 章
+5,烯烃与炔烃,3,烯烃、炔烃与二烯烃,含 Diels-Alder；若本校把周环反应后移，可把 diels_alder 覆盖到后面章节
+6,芳香烃,4,芳香烃,直接对应
+7,醇与酚,6,醇、酚、醚,酯化反应族由 family_overrides 改到第 8 章（羧酸衍生物）
+8,醚与环氧化物,6,醇、酚、醚,与第 7 章合并
+9,醛、酮、羧酸及其衍生物,8,羧酸及其衍生物,羰基各族由 family_overrides 改到第 7 章（醛酮）
+10,胺,9,含氮化合物,直接对应
+11,杂环,10,杂环化合物,直接对应
