@@ -1,14 +1,17 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """OrgChemBuddy · 机理匹配版后端。
 
 只保留：机理库检索、路线文字/图片/PDF 解析、结构绘制渲染、设置。
 逆合成路径生成/规划/版本追问等逻辑已移除。
 """
 from pathlib import Path
+import hashlib
+import hmac
+import os
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -20,6 +23,24 @@ from settings_api import router as settings_router
 PROJECT_ROOT = Path(__file__).resolve().parent
 STATIC_DIR = PROJECT_ROOT / "static"
 MECHANISM_IMAGES = PROJECT_ROOT / "mechanism_library" / "images"
+ACCESS_TOKEN = os.environ.get("ORGCHEMBUDDY_ACCESS_TOKEN", "").strip()
+ACCESS_COOKIE = "ocb_gate"
+
+
+def _gate_cookie_value() -> str:
+    return hashlib.sha256(("ocb-gate:" + ACCESS_TOKEN).encode("utf-8")).hexdigest()
+
+
+def _gate_page(message: str = "") -> str:
+    error = f'<p class="err">{message}</p>' if message else ""
+    return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>OrgChemBuddy 访问验证</title>
+<style>body{{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#0b1b3a;color:#eef5fb;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}}
+.box{{background:#0f2547;border:1px solid #31527a;border-radius:18px;padding:28px;width:min(420px,90vw)}}
+h1{{margin:0 0 8px;font-size:22px}}p{{color:#b9cce3;font-size:14px;line-height:1.6}}input{{width:100%;box-sizing:border-box;padding:13px;border-radius:10px;border:1px solid #3a5c86;background:#08162d;color:white;font-size:16px;margin:12px 0}}
+button{{width:100%;padding:13px;border:0;border-radius:10px;background:#d4b06a;color:#1d1606;font-weight:700;font-size:15px}}.err{{color:#ffb3a7}}</style></head>
+<body><div class="box"><h1>OrgChemBuddy</h1><p>请输入访问口令。口令由项目维护者提供，只保存在此设备的 Cookie 中。</p>{error}
+<form method="get" action="/gate"><input type="password" name="key" autofocus autocomplete="off" placeholder="访问口令"><button type="submit">进入</button></form></div></body></html>"""
 
 app = FastAPI(
     title="OrgChemBuddy · 机理匹配",
@@ -45,6 +66,44 @@ async def disable_html_cache(request, call_next):
     if path in ("/", "/settings", "/mechanisms", "/mechanism-match") or path.endswith(".html"):
         response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
         response.headers["Pragma"] = "no-cache"
+    return response
+
+
+@app.middleware("http")
+async def access_gate(request, call_next):
+    """Optional access token for a public deployment.
+
+    Set ORGCHEMBUDDY_ACCESS_TOKEN to require a one-time password; the browser
+    receives an HttpOnly cookie after /gate?key=... and subsequent API calls
+    use that cookie. Leave it unset for local/self-hosted use.
+    """
+    if not ACCESS_TOKEN:
+        return await call_next(request)
+    path = request.url.path
+    if path in ("/gate", "/health", "/favicon.ico"):
+        return await call_next(request)
+    cookie = request.cookies.get(ACCESS_COOKIE, "")
+    if hmac.compare_digest(cookie, _gate_cookie_value()):
+        return await call_next(request)
+    if path.startswith("/api/"):
+        return JSONResponse({"detail": "需要访问口令"}, status_code=401)
+    return RedirectResponse("/gate", status_code=303)
+
+
+@app.get("/gate")
+def access_gate_page(key: str = ""):
+    if not ACCESS_TOKEN:
+        return RedirectResponse("/mechanism-match", status_code=303)
+    if not hmac.compare_digest(key, ACCESS_TOKEN):
+        return HTMLResponse(_gate_page("访问口令不正确，请重新输入。" if key else ""), status_code=401 if key else 200)
+    response = RedirectResponse("/mechanism-match", status_code=303)
+    response.set_cookie(
+        ACCESS_COOKIE,
+        _gate_cookie_value(),
+        max_age=60 * 60 * 24 * 30,
+        httponly=True,
+        samesite="lax",
+    )
     return response
 
 

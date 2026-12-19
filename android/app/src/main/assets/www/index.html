@@ -59,6 +59,10 @@
     <input id="server" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="http://192.168.1.23:8000">
     <div class="hint">同一 Wi-Fi 可直接填电脑的局域网地址；如果有公网服务，填 HTTPS 地址。末尾不用加 <code>/mechanism-match</code>。</div>
 
+    <label for="token">访问口令（可选）</label>
+    <input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="服务器设置了访问口令时填写">
+    <div class="hint">公网部署时填写维护者提供的口令，只保存在本机；局域网服务没有设置口令就留空。</div>
+
     <button class="btn main" id="open">连接并进入</button>
     <div class="status" id="status"></div>
 
@@ -79,9 +83,11 @@
 <script>
 (function(){
   var input = document.getElementById('server');
+  var tokenInput = document.getElementById('token');
   var status = document.getElementById('status');
   var btn = document.getElementById('open');
   var KEY = 'ocb_server';
+  var TOKEN_KEY = 'ocb_token';
   function norm(v){
     v = (v || '').trim();
     if(!v) return '';
@@ -94,19 +100,28 @@
     var s = norm(input.value);
     if(!s){ status.textContent = '请先填写服务地址。'; input.focus(); return; }
     try { localStorage.setItem(KEY, s); } catch(e) {}
+    var token = (tokenInput.value || '').trim();
+    try { localStorage.setItem(TOKEN_KEY, token); } catch(e) {}
     status.textContent = '正在连接 ' + s + ' …';
     btn.disabled = true;
-    window.location.href = s + '/mechanism-match';
+    window.location.href = token
+      ? s + '/gate?key=' + encodeURIComponent(token)
+      : s + '/mechanism-match';
   }
   btn.addEventListener('click', go);
   input.addEventListener('keydown', function(e){ if(e.key === 'Enter') go(); });
   var saved = '';
+  var savedToken = '';
   try { saved = localStorage.getItem(KEY) || ''; } catch(e) {}
+  try { savedToken = localStorage.getItem(TOKEN_KEY) || ''; } catch(e) {}
   if(saved){
     input.value = saved;
+    tokenInput.value = savedToken;
     status.textContent = '正在恢复上次的服务地址…';
     setTimeout(function(){
-      window.location.href = norm(saved) + '/mechanism-match';
+      window.location.href = savedToken
+        ? norm(saved) + '/gate?key=' + encodeURIComponent(savedToken)
+        : norm(saved) + '/mechanism-match';
     }, 500);
   }
 })();
