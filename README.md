@@ -1,4 +1,4 @@
-﻿# OrgChemBuddy
+# OrgChemBuddy
 
 > **路线 → 反应机理匹配 · 面向有机实验预习的 AI 学习伙伴**  
 > **v3.1.0 · 2026-12-05 · 正式更名为 OrgChemBuddy**  
@@ -40,6 +40,8 @@ FastAPI (retro-agent/agent_api.py)
 desktop-src/        C# WinForms + WebView2 桌面源码与构建脚本
 retro-agent/        FastAPI 后端、前端静态页面、机理图库、路线引擎适配
 course_mapping/     课程映射、章节模板与教学配置文件
+mobile/             Android 客户端连接页与说明
+android/            Android WebView 壳 / APK 构建工程
 docs/               使用说明、版本记录
 scripts/            可选第三方引擎获取脚本
 *.ps1 / *.cmd       便携版启动、停止、快捷方式脚本
@@ -77,6 +79,16 @@ http://127.0.0.1:8000/mechanism-match
 ### 构建桌面端
 
 见 `desktop-src/` 与 `desktop-src/build.ps1`；需要 .NET Framework / csc 与 WebView2 SDK。便携版发布包：[GitHub Releases v3.1.0](https://github.com/Li2SnO3/OrgChemBuddy/releases/tag/v3.1.0)，运行环境不要求用户安装 Python。
+
+## Android 手机端
+
+`android/` 是把 OrgChemBuddy 装进 Android 的 **WebView 客户端**，不是离线单机版：路线生成、机理匹配和条件表仍由 FastAPI 后端提供。
+
+1. 电脑上运行根目录的 `启动手机服务.cmd`（让后端监听局域网 `0.0.0.0:8000`）；
+2. 手机和电脑连接同一 Wi-Fi，在 APK 中填写 `http://<电脑IPv4>:8000`；
+3. 也可以填写已部署的公网 HTTPS 后端地址。
+
+APK 由 GitHub Actions 云端构建，签名 Secrets 保存在仓库设置中；最新包见 [Android Release](https://github.com/Li2SnO3/OrgChemBuddy/releases)。详见 `mobile/README.md`。需要独立离线版时，必须重写 Python 后端，不能直接套用纯 H5 的打包流程。
 
 ## AI 使用边界
 

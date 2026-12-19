@@ -1,4 +1,4 @@
-# OrgChemBuddy 手机服务：让同一 Wi-Fi 下的 Android 客户端连接本机后端
+﻿# OrgChemBuddy 手机服务：让同一 Wi-Fi 下的 Android 客户端连接本机后端
 # 运行：powershell -ExecutionPolicy Bypass -File .\server-lan.ps1
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
