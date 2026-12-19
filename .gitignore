@@ -37,6 +37,12 @@ SimpRetro4Learn
 *.pem
 secrets.json
 credentials.json
+*.jks
+*.keystore
+*.b64
+local.properties
+android/.gradle/
+android/**/build/
 
 # Backups / archives
 _backup*/

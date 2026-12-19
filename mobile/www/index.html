@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OrgChemBuddy 手机端</title>
+<style>
+  :root{--navy:#0b1b3a;--navy2:#14305e;--teal:#0f7d70;--gold:#c7a35a;--muted:#9fb2c9}
+  *{box-sizing:border-box}
+  html,body{min-height:100%;margin:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:#eef5fb;
+    background:radial-gradient(1200px 700px at 80% -10%,#1d4d78 0,transparent 60%),
+               radial-gradient(900px 600px at -10% 110%,#0f7d70 0,transparent 55%),var(--navy);
+    padding:max(18px,env(safe-area-inset-top)) 16px max(22px,env(safe-area-inset-bottom));}
+  .wrap{max-width:520px;margin:0 auto;padding-top:6vh}
+  .brand{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+  .brand img{width:74px;height:74px;border-radius:50%;box-shadow:0 0 0 3px rgba(199,163,90,.8),0 10px 30px rgba(0,0,0,.35);background:#fff}
+  .brand h1{margin:0;font-size:26px;letter-spacing:.3px}
+  .brand p{margin:4px 0 0;color:var(--muted);font-size:13px}
+  .card{background:rgba(8,22,44,.78);border:1px solid rgba(159,178,201,.25);border-radius:22px;padding:22px 18px 18px;
+    box-shadow:0 24px 60px rgba(0,0,0,.32);backdrop-filter:blur(8px)}
+  h2{margin:0 0 8px;font-size:19px}
+  .lead{margin:0 0 18px;color:#c8d8ea;font-size:14px;line-height:1.65}
+  label{display:block;font-size:13px;color:#c8d8ea;margin:0 0 8px}
+  input{width:100%;font-size:16px;color:#fff;background:#07152d;border:1px solid #2f5178;border-radius:14px;
+    padding:14px 14px;outline:none}
+  input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,163,90,.18)}
+  .hint{font-size:12px;color:var(--muted);line-height:1.65;margin:9px 2px 16px}
+  .btn{display:flex;width:100%;align-items:center;justify-content:center;border:0;border-radius:14px;padding:15px 16px;
+    font-size:16px;font-weight:700;letter-spacing:.2px;cursor:pointer;text-decoration:none}
+  .btn.main{background:linear-gradient(135deg,var(--gold),#e2c07b);color:#1b1405;box-shadow:0 8px 24px rgba(199,163,90,.25)}
+  .btn.main:active{transform:translateY(1px)}
+  details{margin-top:16px;border-top:1px solid rgba(159,178,201,.18);padding-top:14px}
+  summary{cursor:pointer;color:#c8d8ea;font-size:13px;font-weight:600}
+  .how{color:#b7c9de;font-size:12.5px;line-height:1.8;margin:10px 0 0}
+  .how b{color:#fff}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px;word-break:break-all}
+  .pill{display:inline-block;background:rgba(15,125,112,.25);border:1px solid rgba(55,190,168,.45);color:#bfeee3;border-radius:99px;font-size:11px;padding:4px 9px;margin-bottom:14px}
+  .foot{text-align:center;color:#8fa8c2;font-size:11.5px;margin-top:18px;line-height:1.6}
+  .status{min-height:20px;color:#ffd38a;font-size:12.5px;margin:9px 2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <img src="./logo.png" alt="OrgChemBuddy">
+    <div>
+      <h1>OrgChemBuddy</h1>
+      <p>有机化学路线 · 机理学习伙伴</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="pill">手机端 · 连接服务</span>
+    <h2>先连接 OrgChemBuddy 服务</h2>
+    <p class="lead">手机端负责显示与操作，路线设计、机理图库和实验条件由 OrgChemBuddy 后端提供。请先启动后端，再填写它的地址。</p>
+
+    <label for="server">服务地址</label>
+    <input id="server" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="http://192.168.1.23:8000">
+    <div class="hint">同一 Wi-Fi 可直接填电脑的局域网地址；如果有公网服务，填 HTTPS 地址。末尾不用加 <code>/mechanism-match</code>。</div>
+
+    <button class="btn main" id="open">连接并进入</button>
+    <div class="status" id="status"></div>
+
+    <details>
+      <summary>怎么找到电脑的地址？</summary>
+      <div class="how">
+        1. 在电脑上启动 <b>OrgChemBuddy 手机服务</b>（或运行后端启动脚本，监听 <code>0.0.0.0:8000</code>）。<br>
+        2. 确保手机和电脑在同一个 Wi-Fi。<br>
+        3. 在电脑命令行运行 <code>ipconfig</code>，找 <b>IPv4 地址</b>，例如 <code>192.168.1.23</code>；手机上是 <code>http://192.168.1.23:8000</code>。<br>
+        4. 回到本页点“连接并进入”。如果打不开，检查电脑防火墙是否允许 8000 端口。<br>
+        5. 进入后按手机返回键可回到本页更换地址。
+      </div>
+    </details>
+  </div>
+  <div class="foot">本应用是 WebView 客户端，需要能访问后端服务；断网或后端未启动时无法进行路线与机理分析。</div>
+</div>
+
+<script>
+(function(){
+  var input = document.getElementById('server');
+  var status = document.getElementById('status');
+  var btn = document.getElementById('open');
+  var KEY = 'ocb_server';
+  function norm(v){
+    v = (v || '').trim();
+    if(!v) return '';
+    if(!/^https?:\/\//i.test(v)) v = 'http://' + v;
+    v = v.replace(/\/+$/,'');
+    v = v.replace(/\/mechanism-match(?:\?.*)?$/i,'');
+    return v;
+  }
+  function go(){
+    var s = norm(input.value);
+    if(!s){ status.textContent = '请先填写服务地址。'; input.focus(); return; }
+    try { localStorage.setItem(KEY, s); } catch(e) {}
+    status.textContent = '正在连接 ' + s + ' …';
+    btn.disabled = true;
+    window.location.href = s + '/mechanism-match';
+  }
+  btn.addEventListener('click', go);
+  input.addEventListener('keydown', function(e){ if(e.key === 'Enter') go(); });
+  var saved = '';
+  try { saved = localStorage.getItem(KEY) || ''; } catch(e) {}
+  if(saved){
+    input.value = saved;
+    status.textContent = '正在恢复上次的服务地址…';
+    setTimeout(function(){
+      window.location.href = norm(saved) + '/mechanism-match';
+    }, 500);
+  }
+})();
+</script>
+</body>
+</html>

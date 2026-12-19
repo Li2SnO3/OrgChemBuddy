@@ -1,0 +1,83 @@
+name: Build Android APK
+
+# Push to main或手动触发，在 GitHub 服务器上编译并签名 Android 客户端。
+# 本机不需要安装 Android SDK / Gradle。
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'mobile/**'
+      - 'android/**'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+
+      - name: Sync mobile assets into Android assets
+        run: python android/sync_assets.py
+
+      - name: Build release APK (signed)
+        working-directory: android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: '3.1.0'
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/*.apk "dist/OrgChemBuddy-android-${{ github.run_number }}.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: orgchembuddy-apk
+          path: dist/*.apk
+          if-no-files-found: error
+
+      - name: Create/Update GitHub Release
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-v${{ github.run_number }}
+          name: OrgChemBuddy Android v${{ github.run_number }}
+          body: |
+            自动构建的 Android 客户端 APK（versionName 3.1.0）。
+
+            - versionCode：${{ github.run_number }}
+            - 固定 keystore 签名，后续同签名 APK 可覆盖升级
+            - 这是 **WebView 客户端**：首次打开需填写 OrgChemBuddy 后端地址
+            - 后端需另行运行（局域网电脑服务或公网 HTTPS 服务）；APK 本身不包含 Python 后端
+
+            安装后如提示“未知来源”，请在系统设置中允许安装。
+          files: dist/*.apk
+          draft: false
+          prerelease: false
