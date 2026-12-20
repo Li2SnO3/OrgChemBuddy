@@ -459,7 +459,7 @@ def stats() -> Dict[str, Any]:
     return {"total": len(load_items()), "groups": len(groups())}
 
 
-def catalog(limit: int = 80) -> str:
+def catalog(limit: int = 120) -> str:
     """给 AI 的机理库目录：id｜标题｜类别｜关键词。"""
     lines = []
     for it in load_items()[:limit]:

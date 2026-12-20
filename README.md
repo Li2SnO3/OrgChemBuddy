@@ -25,7 +25,7 @@ WebView2 / WinForms 桌面入口
 FastAPI (retro-agent/agent_api.py)
         │
         ├── 路线设计：LLM 候选 + 可选 Retro-Learn / SimpRetro4Learn 引擎
-├── 机理匹配：关键词 + 规则 + 自建机理图库（76 张）
+├── 机理匹配：关键词 + 规则 + 自建机理图库（89 张）
         ├── 结构绘制：SMILES → 结构式渲染
         ├── 条件表：反应类型 → 条件库
         ├── 预习报告：模板 + 结构式 + 条件
@@ -113,3 +113,4 @@ APK 由 GitHub Actions 云端构建，签名 Secrets 保存在仓库设置中；
 
 - 北京大学 Retro-Learn / SimpRetro4Learn 团队的开源工作
 - RDKit、pypdf、FastAPI、WebView2
+- 感谢 KingDraw 提供的化学结构式绘制工具（第8章部分机理图的结构式由 KingDraw 绘制）
