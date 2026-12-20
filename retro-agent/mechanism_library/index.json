@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "MRC mechanism library + functional-group classification",
-  "total": 131,
+  "total": 142,
   "group_order": [
     "烷烃与环烷烃",
     "烯烃与二烯烃",
@@ -19,11 +19,11 @@
     "烷烃与环烷烃": 3,
     "烯烃与二烯烃": 16,
     "炔烃": 9,
-    "芳香烃": 10,
+    "芳香烃": 16,
     "卤代烃": 4,
     "醇·酚·醚": 27,
     "醛·酮": 22,
-    "羧酸及其衍生物": 22,
+    "羧酸及其衍生物": 27,
     "含氮化合物": 14,
     "含硫化合物": 1,
     "有机金属试剂": 3
@@ -128,7 +128,10 @@
         "芳正离子",
         "硝化",
         "卤代",
-        "Friedel"
+        "Friedel",
+        "σ络合物",
+        "溴苯",
+        "溴化"
       ],
       "functional_group": "芳香烃",
       "subgroup": "亲电取代",
@@ -217,7 +220,11 @@
         "酯缩合",
         "β-酮酯",
         "烯醇负离子",
-        "克莱森"
+        "克莱森",
+        "乙酸乙酯",
+        "乙酰乙酸乙酯",
+        "酯烯醇负离子",
+        "β-酮酸酯"
       ],
       "functional_group": "羧酸及其衍生物",
       "subgroup": "酯缩合",
@@ -320,7 +327,7 @@
     {
       "id": "fc_acylation",
       "no": "14",
-      "title": "Friedel-Crafts 酰基化",
+      "title": "Friedel–Crafts 酰基化",
       "summary": "酰氯在 AlCl3 作用下生成酰基正离子，进攻芳环形成 σ-络合物，脱质子得到芳香酮。",
       "keywords": [
         "Friedel-Crafts",
@@ -328,7 +335,9 @@
         "酰基化",
         "酰基正离子",
         "AlCl3",
-        "芳香酮"
+        "芳香酮",
+        "苯乙酮",
+        "乙酰氯"
       ],
       "functional_group": "芳香烃",
       "subgroup": "亲电取代（酰基化）",
@@ -348,7 +357,8 @@
         "混酸",
         "NO2+",
         "σ-络合物",
-        "芳香亲电取代"
+        "芳香亲电取代",
+        "硝基苯"
       ],
       "functional_group": "芳香烃",
       "subgroup": "亲电取代（硝化）",
@@ -368,7 +378,10 @@
         "水解",
         "四面体中间体",
         "羧酸盐",
-        "酰基取代"
+        "酰基取代",
+        "乙酸乙酯",
+        "乙酸钠",
+        "乙醇"
       ],
       "functional_group": "羧酸及其衍生物",
       "subgroup": "酯水解",
@@ -609,7 +622,7 @@
     {
       "id": "vilsmeier-haack-甲酰化",
       "no": "27",
-      "title": "Vilsmeier-Haack 甲酰化",
+      "title": "Vilsmeier–Haack 甲酰化",
       "summary": "DMF 与 POCl3 先生成 Vilsmeier 试剂，再对富电子芳环亲电进攻，水解后得到芳香醛（引入 -CHO）。",
       "keywords": [
         "Vilsmeier",
@@ -619,7 +632,8 @@
         "DMF",
         "POCl3",
         "芳香醛",
-        "亲电取代"
+        "亲电取代",
+        "对二甲氨基苯甲醛"
       ],
       "functional_group": "芳香烃",
       "subgroup": "亲电取代（甲酰化）",
@@ -640,7 +654,9 @@
         "甲醛",
         "ZnCl2",
         "氯化氢",
-        "苄基氯"
+        "苄基氯",
+        "氯化苄",
+        "HCl"
       ],
       "functional_group": "芳香烃",
       "subgroup": "亲电取代（氯甲基化）",
@@ -662,7 +678,10 @@
         "1",
         "4-环己二烯",
         "苯环还原",
-        "单电子转移"
+        "单电子转移",
+        "苯甲醚",
+        "1-甲氧基-1,4-环己二烯",
+        "Na/NH3"
       ],
       "functional_group": "芳香烃",
       "subgroup": "芳环还原",
@@ -685,7 +704,9 @@
         "光照",
         "苄基氯",
         "二氯苄",
-        "三氯苄"
+        "三氯苄",
+        "氯化苄",
+        "苄基自由基"
       ],
       "functional_group": "芳香烃",
       "subgroup": "侧链反应（自由基取代）",
@@ -728,7 +749,13 @@
         "邻对位定位基",
         "间位定位基",
         "取代基效应",
-        "亲电取代"
+        "亲电取代",
+        "邻对位定位",
+        "间位定位",
+        "硝基苯",
+        "苯甲醚",
+        "氯苯",
+        "甲苯"
       ],
       "functional_group": "芳香烃",
       "subgroup": "取代基效应",
@@ -749,7 +776,11 @@
         "碳正离子",
         "甲氧基",
         "亲电取代",
-        "中间体稳定性"
+        "中间体稳定性",
+        "邻对位定位",
+        "苯甲醚",
+        "+M",
+        "碳负离子"
       ],
       "functional_group": "芳香烃",
       "subgroup": "取代基效应",
@@ -1300,7 +1331,7 @@
     {
       "id": "酰卤的制备-socl2",
       "no": "56",
-      "title": "酰卤的制备（SOCl2）",
+      "title": "酰卤的制备（SOCl₂）",
       "summary": "羧酸与 SOCl2（或 PCl3/PCl5）反应生成酰氯，副产物 SO2、HCl 为气体，易除去，产物纯度高。",
       "keywords": [
         "酰卤",
@@ -1310,7 +1341,10 @@
         "PCl3",
         "PCl5",
         "羧酸",
-        "二氯亚砜"
+        "二氯亚砜",
+        "乙酰氯",
+        "乙酸",
+        "DMF"
       ],
       "functional_group": "羧酸及其衍生物",
       "subgroup": "酰卤",
@@ -1387,7 +1421,10 @@
         "醛",
         "加氢",
         "Pd-BaSO4",
-        "选择性还原"
+        "选择性还原",
+        "苯甲酰氯",
+        "苯甲醛",
+        "Pd/BaSO4"
       ],
       "functional_group": "羧酸及其衍生物",
       "subgroup": "酰卤还原",
@@ -1453,7 +1490,9 @@
         "酰氯",
         "羧酸盐",
         "环酐",
-        "酰化"
+        "酰化",
+        "乙酰氯",
+        "乙酸钠"
       ],
       "functional_group": "羧酸及其衍生物",
       "subgroup": "酸酐",
@@ -1476,7 +1515,10 @@
         "EDC",
         "缩合剂",
         "肽键",
-        "铵盐脱水"
+        "铵盐脱水",
+        "乙酰胺",
+        "乙酰氯",
+        "NH3"
       ],
       "functional_group": "羧酸及其衍生物",
       "subgroup": "酰胺",
@@ -1527,7 +1569,9 @@
         "烷基化",
         "酰基化",
         "脱羧",
-        "pKa"
+        "pKa",
+        "α-乙基乙酰乙酸乙酯",
+        "主动亚甲基"
       ],
       "functional_group": "羧酸及其衍生物",
       "subgroup": "β-二羰基",
@@ -3114,6 +3158,241 @@
       "related_groups": "含氮化合物",
       "level": "本科",
       "image": "11-11_酚FeCl3显色_KingDraw.png"
+    },
+    {
+      "id": "nucleophilic_acyl_substitution",
+      "no": "132",
+      "title": "羧酸衍生物的亲核酰基取代：水解 / 醇解 / 氨解",
+      "summary": "羧酸衍生物经亲核酰基取代（加成–消除）：NuH（H₂O/ROH/NH₃）进攻羰基形成四面体中间体，离去基消除；乙酰氯 + EtOH → 乙酸乙酯；水解成酸、氨解成酰胺。",
+      "keywords": [
+        "羧酸衍生物",
+        "亲核酰基取代",
+        "四面体中间体",
+        "水解",
+        "醇解",
+        "氨解",
+        "乙酰氯",
+        "乙酸乙酯",
+        "加成-消除"
+      ],
+      "functional_group": "羧酸及其衍生物",
+      "subgroup": "羧酸衍生物",
+      "reaction_type": "亲核酰基取代",
+      "related_groups": "羧酸及其衍生物",
+      "level": "本科",
+      "image": "27-01_羧酸衍生物亲核取代_KingDraw.png"
+    },
+    {
+      "id": "acyl_derivative_reactivity_order",
+      "no": "133",
+      "title": "羧酸衍生物的反应活性顺序",
+      "summary": "活性顺序：酰卤 > 酸酐 > 酯 > 酰胺；离去基碱性越弱/共轭酸 pKa 越低，亲核酰基取代越快；Cl⁻ > RCO₂⁻ > RO⁻ > NH₂⁻。",
+      "keywords": [
+        "反应活性",
+        "酰卤",
+        "酸酐",
+        "酯",
+        "酰胺",
+        "亲核酰基取代",
+        "离去基",
+        "pKa"
+      ],
+      "functional_group": "羧酸及其衍生物",
+      "subgroup": "羧酸衍生物",
+      "reaction_type": "反应活性",
+      "related_groups": "羧酸及其衍生物",
+      "level": "本科",
+      "image": "27-02_羧酸衍生物活性顺序_KingDraw.png"
+    },
+    {
+      "id": "dieckmann_condensation",
+      "no": "134",
+      "title": "Dieckmann 缩合：分子内 Claisen 成环",
+      "summary": "Dieckmann：己二酸二乙酯在 EtONa/EtOH 中分子内 Claisen 缩合 → 2-氧代环戊烷甲酸乙酯（五元环 β-酮酸酯）；庚二酸二乙酯 → 六元环。",
+      "keywords": [
+        "Dieckmann",
+        "狄克曼",
+        "分子内Claisen",
+        "己二酸二乙酯",
+        "2-氧代环戊烷甲酸乙酯",
+        "β-酮酸酯",
+        "五元环"
+      ],
+      "functional_group": "羧酸及其衍生物",
+      "subgroup": "酯缩合",
+      "reaction_type": "分子内 Claisen",
+      "related_groups": "羧酸及其衍生物",
+      "level": "本科",
+      "image": "27-03_Dieckmann缩合_KingDraw.png"
+    },
+    {
+      "id": "acyl_derivative_grignard",
+      "no": "135",
+      "title": "羧酸衍生物 + Grignard / RLi：酮 → 叔醇",
+      "summary": "羧酸衍生物 + Grignard/RLi：乙酰氯 + 第1当量 CH₃MgBr → 丙酮；第2当量 → 叔丁醇镁盐；H₃O⁺ → 叔丁醇。第1当量可停酮，第2当量/过量 → 叔醇。",
+      "keywords": [
+        "Grignard",
+        "格氏试剂",
+        "RLi",
+        "乙酰氯",
+        "丙酮",
+        "叔丁醇",
+        "酮",
+        "叔醇",
+        "有机金属"
+      ],
+      "functional_group": "羧酸及其衍生物",
+      "subgroup": "羧酸衍生物",
+      "reaction_type": "加成–取代",
+      "related_groups": "有机金属试剂",
+      "level": "本科",
+      "image": "27-04_衍生物加格氏_KingDraw.png"
+    },
+    {
+      "id": "transesterification",
+      "no": "136",
+      "title": "酯交换：酯 + 醇 → 新酯 + 新醇（可逆）",
+      "summary": "酯交换：乙酸乙酯 + MeOH/H⁺（或 NaOCH₃）→ 乙酸甲酯 + 乙醇；可逆，过量醇推动；用于生物柴油（油脂 + MeOH）。",
+      "keywords": [
+        "酯交换",
+        "乙酸乙酯",
+        "乙酸甲酯",
+        "甲醇",
+        "乙醇",
+        "生物柴油",
+        "可逆"
+      ],
+      "functional_group": "羧酸及其衍生物",
+      "subgroup": "酯的反应",
+      "reaction_type": "酯交换",
+      "related_groups": "羧酸及其衍生物",
+      "level": "本科",
+      "image": "27-05_酯交换_KingDraw.png"
+    },
+    {
+      "id": "benzene_sulfonation",
+      "no": "137",
+      "title": "苯的磺化（芳香亲电取代）",
+      "summary": "苯的磺化：浓 H₂SO₄ 或发烟 H₂SO₄ → 苯磺酸 + H₂O；可逆；磺酸基可占位、可水解，也可苯磺酸钠碱熔制酚。",
+      "keywords": [
+        "苯磺化",
+        "磺化",
+        "苯磺酸",
+        "浓硫酸",
+        "SO3",
+        "可逆",
+        "占位"
+      ],
+      "functional_group": "芳香烃",
+      "subgroup": "亲电取代",
+      "reaction_type": "磺化",
+      "related_groups": "芳香烃",
+      "level": "本科",
+      "image": "10-01_苯磺化_KingDraw.png"
+    },
+    {
+      "id": "benzene_halogenation",
+      "no": "138",
+      "title": "苯的卤代（氯化 / 溴化）",
+      "summary": "苯卤代：Br₂/FeBr₃ → 溴苯 + HBr；Cl₂/FeCl₃ → 氯苯；FeX₃ 极化 X₂ 产生 X⁺；氟代剧烈、碘代需氧化剂。",
+      "keywords": [
+        "苯卤代",
+        "溴苯",
+        "氯苯",
+        "Br2",
+        "FeBr3",
+        "Cl2",
+        "FeCl3"
+      ],
+      "functional_group": "芳香烃",
+      "subgroup": "亲电取代",
+      "reaction_type": "卤代",
+      "related_groups": "芳香烃",
+      "level": "本科",
+      "image": "10-02_苯卤代_KingDraw.png"
+    },
+    {
+      "id": "fc_alkylation",
+      "no": "139",
+      "title": "Friedel–Crafts 烷基化",
+      "summary": "Friedel–Crafts 烷基化：苯 + CH₃CH₂Cl/AlCl₃ → 乙苯 + HCl；碳正离子亲电，可重排，易多烷基化，常需过量苯。",
+      "keywords": [
+        "Friedel-Crafts烷基化",
+        "FC烷基化",
+        "乙苯",
+        "氯乙烷",
+        "AlCl3",
+        "碳正离子",
+        "重排",
+        "多烷基化"
+      ],
+      "functional_group": "芳香烃",
+      "subgroup": "亲电取代",
+      "reaction_type": "Friedel–Crafts 烷基化",
+      "related_groups": "芳香烃",
+      "level": "本科",
+      "image": "10-03_FC烷基化_KingDraw.png"
+    },
+    {
+      "id": "naphthalene_electrophilic_substitution",
+      "no": "140",
+      "title": "萘的亲电取代（α-位为主）",
+      "summary": "萘亲电取代优先 α（1-位）：Br₂/FeBr₃ → 1-溴萘；浓 H₂SO₄ 80℃ → α-萘磺酸，160℃ → β-萘磺酸；硝化等也 α 为主。",
+      "keywords": [
+        "萘",
+        "亲电取代",
+        "α-位",
+        "1-溴萘",
+        "α-萘磺酸",
+        "β-萘磺酸",
+        "磺化"
+      ],
+      "functional_group": "芳香烃",
+      "subgroup": "稠环芳烃",
+      "reaction_type": "亲电取代",
+      "related_groups": "芳香烃",
+      "level": "本科",
+      "image": "10-04_萘亲电取代_KingDraw.png"
+    },
+    {
+      "id": "naphthalene_redox",
+      "no": "141",
+      "title": "萘的氧化与还原",
+      "summary": "萘氧化：V₂O₅/O₂ → 邻苯二甲酸酐（工业制苯酐）；也可氧化成 1,4-萘醌。还原：H₂/Ni → 四氢萘，进一步 → 十氢萘。",
+      "keywords": [
+        "萘氧化",
+        "萘还原",
+        "邻苯二甲酸酐",
+        "四氢萘",
+        "十氢萘",
+        "1,4-萘醌"
+      ],
+      "functional_group": "芳香烃",
+      "subgroup": "稠环芳烃",
+      "reaction_type": "氧化/还原",
+      "related_groups": "芳香烃",
+      "level": "本科",
+      "image": "10-05_萘氧化还原_KingDraw.png"
+    },
+    {
+      "id": "benzene_addition_oxidation",
+      "no": "142",
+      "title": "苯环的加成与氧化",
+      "summary": "苯的加成：H₂/Ni、加压、Δ → 环己烷（3 H₂）；Cl₂/hν → 六氯环己烷；苯难氧化，V₂O₅/O₂ 气相氧化 → 马来酸酐；苯不与 KMnO₄ 反应。",
+      "keywords": [
+        "苯加氢",
+        "环己烷",
+        "苯氧化",
+        "马来酸酐",
+        "六氯环己烷",
+        "六六六"
+      ],
+      "functional_group": "芳香烃",
+      "subgroup": "苯环反应",
+      "reaction_type": "加成/氧化",
+      "related_groups": "芳香烃",
+      "level": "本科",
+      "image": "10-06_苯环氧化加成_KingDraw.png"
     }
   ]
 }
