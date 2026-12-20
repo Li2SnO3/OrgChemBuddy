@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "MRC mechanism library + functional-group classification",
-  "total": 98,
+  "total": 110,
   "group_order": [
     "烷烃与环烷烃",
     "烯烃与二烯烃",
@@ -24,7 +24,7 @@
     "醇·酚·醚": 16,
     "醛·酮": 22,
     "羧酸及其衍生物": 12,
-    "含氮化合物": 2,
+    "含氮化合物": 14,
     "含硫化合物": 1,
     "有机金属试剂": 3
   },
@@ -458,7 +458,10 @@
         "苯胺",
         "单电子转移",
         "亚硝基",
-        "羟胺"
+        "羟胺",
+        "硝基苯",
+        "亚硝基苯",
+        "苯基羟胺"
       ],
       "functional_group": "含氮化合物",
       "subgroup": "硝基还原",
@@ -1318,7 +1321,11 @@
         "少一个碳",
         "霍夫曼",
         "霍夫曼反应",
-        "降级反应"
+        "降级反应",
+        "丙酰胺",
+        "N-溴丙酰胺",
+        "异氰酸乙酯",
+        "乙胺"
       ],
       "functional_group": "羧酸及其衍生物",
       "subgroup": "酰胺降级",
@@ -1623,7 +1630,10 @@
         "Hofmann规则",
         "三甲胺",
         "CH3I",
-        "Ag2O"
+        "Ag2O",
+        "2-戊基三甲基氢氧化铵",
+        "1-戊烯",
+        "2-戊烯"
       ],
       "functional_group": "含氮化合物",
       "subgroup": "消除",
@@ -2300,6 +2310,279 @@
       "related_groups": "羧酸及其衍生物",
       "level": "本科",
       "image": "baeyer_villiger_oxidation.png"
+    },
+    {
+      "id": "gabriel_synthesis",
+      "no": "99",
+      "title": "Gabriel 合成：邻苯二甲酰亚胺 → 伯胺",
+      "summary": "邻苯二甲酰亚胺在 KOH 下成钾盐，N⁻ 与卤代烷发生 SN2 得 N-烷基酰亚胺；酸性水解或肼解（Ing–Manske）释放伯胺，避免多烷基化。",
+      "keywords": [
+        "Gabriel",
+        "Gabriel合成",
+        "邻苯二甲酰亚胺",
+        "邻苯二甲酰亚胺钾",
+        "伯胺",
+        "卤代烷",
+        "1-溴丙烷",
+        "丙胺",
+        "肼解",
+        "Ing-Manske",
+        "多烷基化"
+      ],
+      "functional_group": "含氮化合物",
+      "subgroup": "胺的制备",
+      "reaction_type": "亲核取代–水解（Gabriel）",
+      "related_groups": "卤代烃",
+      "level": "本科",
+      "image": "28-01_Gabriel合成_KingDraw.png"
+    },
+    {
+      "id": "amine_alkylation",
+      "no": "100",
+      "title": "胺的烃基化：多烷基化",
+      "summary": "氨或胺与卤代烷发生 SN2 烷基化；产物仍是亲核胺，可继续反应，逐步得到甲胺、二甲胺、三甲胺并可能到季铵盐。",
+      "keywords": [
+        "胺的烃基化",
+        "多烷基化",
+        "氨的烷基化",
+        "甲胺",
+        "二甲胺",
+        "三甲胺",
+        "四甲基碘化铵",
+        "卤代烷",
+        "过量氨"
+      ],
+      "functional_group": "含氮化合物",
+      "subgroup": "胺的制备",
+      "reaction_type": "亲核取代（烷基化）",
+      "related_groups": "卤代烃",
+      "level": "本科",
+      "image": "28-02_胺的烃基化_KingDraw.png"
+    },
+    {
+      "id": "amide_nitrile_reduction",
+      "no": "101",
+      "title": "酰胺 / 腈的还原：→ 伯胺",
+      "summary": "酰胺可被 LiAlH₄ 还原为伯胺（C=O → CH₂）；腈经 H₂/Ni 或 LiAlH₄ 氢化为伯胺（C≡N → CH₂NH₂）；丙酰胺/丙腈 → 丙胺。",
+      "keywords": [
+        "酰胺还原",
+        "腈还原",
+        "伯胺",
+        "LiAlH4",
+        "氢化",
+        "丙酰胺",
+        "丙腈",
+        "丙胺"
+      ],
+      "functional_group": "含氮化合物",
+      "subgroup": "胺的制备",
+      "reaction_type": "还原",
+      "related_groups": "羧酸及其衍生物",
+      "level": "本科",
+      "image": "28-03_酰胺腈还原_KingDraw.png"
+    },
+    {
+      "id": "reductive_amination",
+      "no": "102",
+      "title": "还原胺化：醛酮 → 胺",
+      "summary": "醛酮与 NH₃/伯胺/仲胺先成亚胺（或亚胺离子），再经 H₂/Ni、NaBH₃CN、NaBH(OAc)₃ 还原，得伯/仲/叔胺；苯甲醛 + NH₃ → 苄胺。",
+      "keywords": [
+        "还原胺化",
+        "亚胺",
+        "苯甲醛",
+        "苄胺",
+        "H2/Ni",
+        "NaBH3CN",
+        "NaBH(OAc)3"
+      ],
+      "functional_group": "含氮化合物",
+      "subgroup": "胺的制备",
+      "reaction_type": "还原胺化",
+      "related_groups": "醛·酮",
+      "level": "本科",
+      "image": "28-04_还原胺化_KingDraw.png"
+    },
+    {
+      "id": "leuckart_eschweiler_clarke",
+      "no": "103",
+      "title": "Leuckart 还原胺化与 Eschweiler–Clarke 甲基化",
+      "summary": "Leuckart：环己酮 + HCO₂NH₄/HCO₂H → N-甲酰环己胺 → 水解 → 环己胺；Eschweiler–Clarke：苯胺 + 过量 HCHO/HCO₂H → N,N-二甲基苯胺。",
+      "keywords": [
+        "Leuckart",
+        "Eschweiler-Clarke",
+        "甲基化",
+        "N-甲酰环己胺",
+        "环己胺",
+        "N,N-二甲基苯胺",
+        "甲酸铵",
+        "还原胺化"
+      ],
+      "functional_group": "含氮化合物",
+      "subgroup": "胺的制备",
+      "reaction_type": "还原胺化/甲基化",
+      "related_groups": "醛·酮",
+      "level": "本科",
+      "image": "28-05_Leuckart_ESClarke_KingDraw.png"
+    },
+    {
+      "id": "curtius_rearrangement",
+      "no": "104",
+      "title": "Curtius 重排：酰叠氮 → 异氰酸酯 → 伯胺",
+      "summary": "酰氯与 NaN₃ 得酰叠氮，受热放 N₂ 重排为异氰酸酯（R 迁移构型保持），水解/脱羧得少一个碳的伯胺；苯甲酰氯 → 苯胺。",
+      "keywords": [
+        "Curtius",
+        "Curtius重排",
+        "酰叠氮",
+        "异氰酸酯",
+        "苯甲酰叠氮",
+        "苯基异氰酸酯",
+        "苯胺",
+        "少一个碳",
+        "重排"
+      ],
+      "functional_group": "含氮化合物",
+      "subgroup": "胺的制备",
+      "reaction_type": "重排",
+      "related_groups": "羧酸及其衍生物",
+      "level": "本科",
+      "image": "28-06_Curtius重排_KingDraw.png"
+    },
+    {
+      "id": "schmidt_rearrangement",
+      "no": "105",
+      "title": "Schmidt 重排：羧酸 + HN₃ → 伯胺",
+      "summary": "羧酸与 HN₃/H₂SO₄ 经 Schmidt 重排得少一个碳的伯胺；苯甲酸 → 苯胺，经酰叠氮/异氰酸酯；酮 + HN₃ 得酰胺。",
+      "keywords": [
+        "Schmidt",
+        "Schmidt重排",
+        "羧酸",
+        "叠氮酸",
+        "酰叠氮",
+        "异氰酸酯",
+        "苯胺",
+        "酰胺"
+      ],
+      "functional_group": "含氮化合物",
+      "subgroup": "胺的制备",
+      "reaction_type": "重排",
+      "related_groups": "羧酸及其衍生物",
+      "level": "本科",
+      "image": "28-07_Schmidt重排_KingDraw.png"
+    },
+    {
+      "id": "hinsberg_reaction",
+      "no": "106",
+      "title": "Hinsberg 反应：伯 / 仲 / 叔胺鉴别",
+      "summary": "Hinsberg 反应：PhSO₂Cl/NaOH 与伯胺成有 N–H 的磺酰胺（溶于碱），与仲胺成无 N–H 的磺酰胺（不溶），叔胺不反应。",
+      "keywords": [
+        "Hinsberg",
+        "兴斯堡",
+        "苯磺酰氯",
+        "磺酰胺",
+        "伯胺",
+        "仲胺",
+        "叔胺",
+        "鉴别",
+        "溶解度"
+      ],
+      "functional_group": "含氮化合物",
+      "subgroup": "胺的鉴别",
+      "reaction_type": "酰基化/鉴别",
+      "related_groups": "苯磺酰氯",
+      "level": "本科",
+      "image": "28-08_Hinsberg反应_KingDraw.png"
+    },
+    {
+      "id": "nitrosation_primary_amine",
+      "no": "107",
+      "title": "伯胺与亚硝酸：重氮化",
+      "summary": "伯胺与 HNO₂（NaNO₂ + HCl）生成重氮盐；芳香重氮盐在 0–5℃ 稳定，脂肪族重氮盐迅速放 N₂。",
+      "keywords": [
+        "重氮化",
+        "亚硝酸",
+        "伯胺",
+        "苯胺",
+        "苯重氮盐",
+        "NaNO2",
+        "HCl",
+        "0-5℃"
+      ],
+      "functional_group": "含氮化合物",
+      "subgroup": "胺与亚硝酸",
+      "reaction_type": "重氮化",
+      "related_groups": "芳香烃",
+      "level": "本科",
+      "image": "28-09_伯胺重氮化_KingDraw.png"
+    },
+    {
+      "id": "nitrosation_secondary_tertiary",
+      "no": "108",
+      "title": "仲胺 / 叔胺与亚硝酸：N-亚硝胺",
+      "summary": "仲胺与 HNO₂ 生成 N-亚硝胺；叔胺无 N–H，通常不生成 N-亚硝胺（可成盐）。",
+      "keywords": [
+        "N-亚硝胺",
+        "仲胺",
+        "叔胺",
+        "二甲胺",
+        "三甲胺",
+        "亚硝酸",
+        "N-亚硝基二甲胺",
+        "亚硝化"
+      ],
+      "functional_group": "含氮化合物",
+      "subgroup": "胺与亚硝酸",
+      "reaction_type": "亚硝化",
+      "related_groups": "含氮化合物",
+      "level": "本科",
+      "image": "28-10_仲叔胺亚硝化_KingDraw.png"
+    },
+    {
+      "id": "diazonium_substitution",
+      "no": "109",
+      "title": "芳香重氮盐的取代：Sandmeyer / 水解 / 脱氨基",
+      "summary": "芳香重氮盐被取代：H₂O/H⁺ 水解 → 酚；CuBr/HBr → 溴苯；CuCN/KCN → 苯甲腈；Sandmeyer；H₃PO₂ → 苯，HBF₄ → 氟苯，CuCl/KI/NaNO₂/Cu → Cl/I/NO₂。",
+      "keywords": [
+        "重氮盐取代",
+        "Sandmeyer",
+        "水解",
+        "脱氨基",
+        "苯酚",
+        "溴苯",
+        "苯甲腈",
+        "CuBr",
+        "CuCN",
+        "H3PO2",
+        "Balz-Schiemann"
+      ],
+      "functional_group": "含氮化合物",
+      "subgroup": "重氮盐反应",
+      "reaction_type": "重氮盐取代",
+      "related_groups": "芳香烃",
+      "level": "本科",
+      "image": "28-11_重氮盐取代_KingDraw.png"
+    },
+    {
+      "id": "azo_coupling",
+      "no": "110",
+      "title": "重氮盐的偶氮偶联：酚 / 胺",
+      "summary": "重氮盐与酚在弱碱（pH 8–10）、与芳胺在弱酸（pH 5–7）对位偶联，得偶氮染料；苯重氮盐 + 苯酚 → 对羟基偶氮苯，+ N,N-二甲基苯胺 → 对二甲氨基偶氮苯。",
+      "keywords": [
+        "偶氮偶联",
+        "重氮盐",
+        "偶氮染料",
+        "对羟基偶氮苯",
+        "对二甲氨基偶氮苯",
+        "苯酚",
+        "N,N-二甲基苯胺",
+        "弱碱",
+        "弱酸"
+      ],
+      "functional_group": "含氮化合物",
+      "subgroup": "重氮盐反应",
+      "reaction_type": "偶氮偶联",
+      "related_groups": "芳香烃",
+      "level": "本科",
+      "image": "28-12_偶氮偶联_KingDraw.png"
     }
   ]
 }
