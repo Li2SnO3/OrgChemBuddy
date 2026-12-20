@@ -25,7 +25,7 @@ WebView2 / WinForms 桌面入口
 FastAPI (retro-agent/agent_api.py)
         │
         ├── 路线设计：LLM 候选 + 可选 Retro-Learn / SimpRetro4Learn 引擎
-├── 机理匹配：关键词 + 规则 + 自建机理图库（89 张）
+├── 机理匹配：关键词 + 规则 + 自建机理图库（98 张）
         ├── 结构绘制：SMILES → 结构式渲染
         ├── 条件表：反应类型 → 条件库
         ├── 预习报告：模板 + 结构式 + 条件
