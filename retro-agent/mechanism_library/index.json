@@ -358,7 +358,7 @@
     {
       "id": "alkyne_hydration",
       "no": "17",
-      "title": "炔烃水合（Hg2+ 催化）",
+      "title": "炔烃水合（Hg²⁺ 催化）",
       "summary": "Hg2+ 活化三键，水分子加成生成烯醇，互变异构为酮（马氏规则）。",
       "keywords": [
         "炔烃水合",
