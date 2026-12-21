@@ -118,15 +118,12 @@ def generate_lab_manual(
     .mol-img{display:inline-block;max-width:140px;max-height:100px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:3px;vertical-align:middle}
     .mol-missing{color:#718096}
     td .mol-img{max-width:100px;max-height:75px}
-    .rxn-scheme{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fbfdff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin:8px 0 12px}
-    .rxn-mol{display:flex;align-items:center}
-    .rxn-arrow{min-width:230px;max-width:340px;display:flex;flex-direction:column;align-items:center;text-align:center}
-    .rxn-line{position:relative;width:100%;height:16px;margin:3px 0}
-    .rxn-line:before{content:"";position:absolute;left:0;right:9px;top:50%;border-top:2px solid #1a365d}
-    .rxn-line:after{content:"";position:absolute;right:0;top:50%;margin-top:-5px;border-left:10px solid #1a365d;border-top:5px solid transparent;border-bottom:5px solid transparent}
-    .rxn-cond{font-size:11.5px;color:#4a5568;line-height:1.45;margin-bottom:2px}
-    .rxn-type{font-size:11.5px;color:#2a4a7f;font-weight:600;line-height:1.35;margin-top:2px}
     """)
+    # 反应式的 markup / CSS 与主路线页（static/reaction_scheme.js）共用同一套。
+    try:
+        parts.append((Path(__file__).resolve().parent / "static" / "reaction_scheme.css").read_text(encoding="utf-8"))
+    except OSError:
+        pass
     parts.append("</style></head><body>")
 
     parts.append(f"<h1>有机化学实验预习报告</h1>")

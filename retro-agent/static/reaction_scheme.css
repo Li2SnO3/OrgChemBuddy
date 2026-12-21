@@ -1,0 +1,22 @@
+/* Shared reaction-scheme styles: main route page (JS) + lab-manual report (Python). */
+.rxn-scheme{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fbfdff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin:8px 0 12px;position:relative;min-width:0}
+.rxn-mol{display:flex;flex-direction:column;align-items:center;min-width:0}
+.rxn-mol img{width:148px;height:104px;max-width:none;max-height:none;object-fit:contain;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:3px}
+.rxn-parts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.rxn-fragment{display:flex;align-items:center}
+.rxn-plus{font-size:20px;font-weight:700;color:#4a5568;line-height:1}
+.rxn-name{font-size:11.5px;font-weight:700;color:#2a4365;margin-top:4px;max-width:168px;text-align:center;line-height:1.35}
+.rxn-smiles{font-family:Consolas,monospace;font-size:9px;color:#8a9e99;word-break:break-all;text-align:center;max-width:164px;line-height:1.3}
+.rxn-missing{width:148px;height:104px;display:flex;align-items:center;justify-content:center;border:1px dashed #cbd5e0;border-radius:8px;background:#f7fafc;color:#718096;font-size:11px;text-align:center;padding:6px}
+.rxn-arrow{min-width:230px;max-width:340px;display:flex;flex-direction:column;align-items:center;text-align:center;flex:1 1 220px}
+.rxn-cond{font-size:11.5px;color:#4a5568;line-height:1.45;margin-bottom:2px;overflow-wrap:anywhere}
+.rxn-cond-empty{color:#a0aec0}
+.rxn-step-tag{font-size:10px;font-weight:700;color:#2a4a7f;background:#ebf4ff;border:1px solid #bee3f8;border-radius:99px;padding:0 8px;margin-bottom:3px}
+.rxn-line{position:relative;width:100%;height:16px;margin:3px 0}
+.rxn-line:before{content:"";position:absolute;left:0;right:9px;top:50%;border-top:2px solid #1a365d}
+.rxn-line:after{content:"";position:absolute;right:0;top:50%;margin-top:-5px;border-left:10px solid #1a365d;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.rxn-type{font-size:11.5px;color:#2a4a7f;font-weight:600;line-height:1.35;margin-top:2px}
+.route-schemes{display:flex;flex-direction:column;gap:2px}
+.route-sub{font-size:11px;color:#718096}
+/* The route panel now owns the per-step reaction scheme; suppress the old duplicate pair in step cards. */
+.step-struct{display:none!important}
