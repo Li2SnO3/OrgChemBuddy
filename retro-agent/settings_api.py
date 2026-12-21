@@ -42,7 +42,7 @@ def _settings_payload() -> Dict[str, Any]:
             "default_library": "",
         },
         "lab_profile": {},
-        "version": "3.1.0",
+        "version": "3.2.0",
         "server_time": datetime.now().isoformat(timespec="seconds"),
     }
 

@@ -89,7 +89,7 @@ DEFAULT_MODEL = os.getenv("OPENAI_MODEL", "gpt-5.4-mini")
 
 # Bump when planning/route/manual generation semantics change, so old cached
 # results (which lack the new fields) are never replayed for a new build.
-CACHE_SCHEMA = "v3.1.0"
+CACHE_SCHEMA = "v3.2.0"
 
 NO_API_KEY_MESSAGE = (
     "尚未配置 API Key。请打开设置页面（http://127.0.0.1:8000/settings）填写你的 "

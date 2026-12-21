@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+import image_structure
 import match_cache
 import mechanism_lib
 import mechanism_match_service
@@ -45,7 +46,7 @@ button{{width:100%;padding:13px;border:0;border-radius:10px;background:#d4b06a;c
 app = FastAPI(
     title="OrgChemBuddy · 机理匹配",
     description="路线 → 反应机理图库检索",
-    version="3.1.0",
+    version="3.2.0",
 )
 
 app.add_middleware(
@@ -109,7 +110,7 @@ def access_gate_page(key: str = ""):
 
 @app.get("/health")
 def healthcheck() -> dict:
-    return {"status": "ok", "mode": "mechanism-only", "version": "3.1.0"}
+    return {"status": "ok", "mode": "mechanism-only", "version": "3.2.0"}
 
 
 @app.get("/api/structure")
@@ -489,6 +490,21 @@ def complete_route(request: CompleteRouteRequest) -> dict:
         "credibility": matched.get("credibility") or {},
         "error": matched.get("error") or "",
     }
+
+
+@app.post("/api/mechanism/image-to-structure")
+def mechanism_image_to_structure(file: UploadFile = File(...)) -> dict:
+    # Synchronous handler keeps CPU work and OSRA off the ASGI event loop.
+    return image_structure.image_to_smiles(file.file.read(image_structure.MAX_BYTES + 1))
+
+
+class StructurePreviewRequest(BaseModel):
+    smiles: str
+
+
+@app.post("/api/mechanism/structure-preview")
+def mechanism_structure_preview(req: StructurePreviewRequest) -> dict:
+    return image_structure.structure_preview(req.smiles)
 
 
 @app.post("/api/mechanism/extract")

@@ -1,0 +1,42 @@
+#osra-open{display:inline-flex;align-items:center;gap:6px}
+#osra,#osra-editor{border:0;border-radius:16px;color:var(--primary);box-shadow:0 22px 85px #0c264640;max-height:94vh;max-height:94dvh}
+#osra::backdrop,#osra-editor::backdrop{background:rgba(11,33,60,.48)}
+#osra{width:min(790px,94vw);padding:22px 26px;font-size:14px}
+#osra [hidden]{display:none!important}
+#osra button{font-family:inherit;cursor:pointer}
+#osra button:disabled{cursor:default;opacity:.48}
+#osra button:focus-visible,#osra input:focus-visible{outline:3px solid #90cdf4;outline-offset:2px}
+#osra button:not(.btn){background:none;border:0;color:#2164a3;font-size:13px;padding:4px}
+#osra .oi-heading,#osra .oi-label,#osra .oi-caption,#osra .oi-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#osra h2{font-size:21px;margin:0}
+#osra #osra-close{font-size:24px;color:var(--text-sec);line-height:1;width:32px;border-radius:7px}
+#osra #osra-close:hover{background:#eaf3fd}
+#osra .oi-note{margin:6px 0 16px;line-height:1.6;color:var(--text-sec);font-size:13px}
+#osra #osra-choose{width:100%;display:flex;flex-direction:column;align-items:center;gap:9px;padding:42px 8px;border:1.5px dashed #8ab8e2;border-radius:12px;background:#f6faff}
+#osra #osra-choose:hover,#osra.oi-drop #osra-choose,#osra.oi-drop .oi-frame{background:#e9f4ff;border-color:var(--accent)}
+#osra-choose strong{font-size:16px;margin-top:6px}
+#osra .oi-caption,#osra .oi-label span,#osra-choose span,#osra-pending{font-size:12px;color:#536780;font-weight:400}
+#osra .oi-columns{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#osra .oi-columns>div{min-width:0}
+#osra .oi-label{font-weight:600;min-height:30px;margin-bottom:4px}
+#osra .oi-caption{min-height:32px}
+#osra .oi-frame{height:clamp(158px,28vh,236px);display:flex;align-items:center;justify-content:center;border:1px solid #d6e2ee;border-radius:10px;overflow:hidden}
+#osra-source,#osra-preview{display:block;max-width:100%;max-height:100%;object-fit:contain}
+#osra-source{cursor:crosshair;touch-action:none}
+#osra-preview{width:100%;height:100%}
+#osra-smiles{width:100%;font:15px/1.5 Consolas,monospace;padding:9px 12px;border:1px solid #cbd8e7;border-radius:7px;color:#162f4c}
+#osra-status:not(:empty){margin-top:12px;border-radius:7px;padding:9px 12px;font-size:13px;line-height:1.6;color:#805118;background:#fff7e9}
+#osra-status[data-state="error"]{color:#9c3235;background:#fff1f0}
+#osra-status[data-state="info"]{color:#285888;background:#eff6fe}
+#osra .oi-actions{margin-top:18px;flex-wrap:wrap}
+#osra-draw{margin-right:auto}
+#osra-editor{padding:0;width:min(970px,96vw);height:min(680px,92vh)}
+#osra-drawing{width:100%;height:100%;border:0;display:block}
+@media(max-width:590px){
+  #osra{padding:14px}
+  #osra .oi-columns{grid-template-columns:1fr;gap:0}
+  #osra .oi-frame{height:155px}
+  #osra .oi-caption{min-height:24px}
+  #osra .oi-actions .btn{padding:9px 10px;font-size:13px}
+  #osra .oi-note{margin-bottom:6px;font-size:12px}
+}

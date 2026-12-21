@@ -200,6 +200,11 @@ def _format_mech(it: Dict[str, Any], match_source: Optional[str] = None) -> Dict
 
 def _prepare_step_items(items: List[Dict[str, Any]], rtype: str) -> List[Dict[str, Any]]:
     """与旧逻辑一致的三道过滤：试剂制备图 → 通用机理让位 → 反应类型硬过滤。"""
+    if len(items) == 1 and items[0].get("structure_match"):
+        return items
+    named = mechanism_lib.named_card(rtype)
+    if named and any(it["id"] == named for it in items):
+        return [it for it in items if it["id"] == named]
     items = [it for it in (items or []) if not _is_reagent_prep(it, rtype)]
     specific = [it for it in items if not _is_generic_mechanism(it)]
     if specific:
@@ -210,6 +215,7 @@ def _prepare_step_items(items: List[Dict[str, Any]], rtype: str) -> List[Dict[st
 _ALDEHYDE_SAFE_ALCOHOL_OXIDATION = {
     "pcc-氧化-氯铬酸吡啶盐",
     "dess-martin-氧化-dmp",
+    "swern-氧化-dmso-草酰氯",
 }
 
 
@@ -237,8 +243,42 @@ def _aldehyde_safe_mechs(mechs: List[Dict[str, Any]], target_smiles: str,
     fb_safe = [it for it in _prepare_step_items(fb, rtype)
                if it.get("id") in _ALDEHYDE_SAFE_ALCOHOL_OXIDATION][:2]
     if not fb_safe:
-        return mechs, False
+        return [], False
     return [_format_mech(it, "local_fallback") for it in fb_safe], True
+
+
+def _step_mechanisms(step: Dict[str, Any], ids: Optional[List[str]]) -> Tuple[List[Dict[str, Any]], str]:
+    """两个入口使用相同的选卡、回退和来源标记。None 表示纯本地匹配。"""
+    rtype = step["reaction_type"]
+    if isinstance(ids, str):
+        ids = ids.replace("，", ",").split(",")
+    selected = _prepare_step_items(mechanism_lib.by_ids(ids or []), rtype)
+    items = mechanism_lib.match_step(step, limit=4, selected=selected)
+    items = _prepare_step_items(items, rtype)
+    mechs = []
+    for item in items[:2]:
+        source = item.get("match_source")
+        if ids is not None and source != "llm_selected":
+            source = "local_fallback"
+        mechs.append(_format_mech(item, source))
+
+    target = step["target_smiles"]
+    substrate = step["expanded_smiles"]
+    context = " ".join([rtype, *step["mechanism_keywords"], str(step["reaction_condition"])]).lower()
+    if _is_aldehyde_smiles(target) and "jones" in context:
+        from fg_fingerprint import fingerprint
+        if "primary_alcohol" in fingerprint(substrate):
+            warning = "Jones 氧化中伯醇生成的醛通常会继续氧化，请核对醛是中间体还是目标产物。"
+            if "中间体" not in context:
+                return [], warning
+            return [m for m in mechs if m["id"] == "alcohol_oxidation"], warning
+
+    mechs, _ = _aldehyde_safe_mechs(mechs, target, substrate, rtype)
+    if any(m["id"] == "epoxidation_hydrolysis" for m in mechs):
+        from fg_fingerprint import fingerprint
+        if "epoxide" in fingerprint(target):
+            return mechs, "本步产物为环氧化物，仅参考图中环氧化阶段，后续水解另列。"
+    return mechs, ""
 
 
 def _norm(text: str) -> str:
@@ -315,6 +355,8 @@ def _infer_type(sub_smiles: str, prod_smiles: str) -> str:
         "ketone" in p or "aldehyde" in p
     ):
         return "醇氧化"
+    if "alkene" in r and "epoxide" in p and "epoxide" not in r:
+        return "烯烃环氧化"
     if "alkene" in r and "alkene" not in p:
         if {"aldehyde", "ketone"} & p:
             return "臭氧解/氧化裂解"
@@ -380,7 +422,7 @@ def _llm_parse(route_text: str) -> List[Dict[str, Any]]:
         '{"steps":[{"substrate_name":"","product_name":"","substrate_smiles":"",'
         '"product_smiles":"","reaction_type":"","mechanism_keywords":["SN2","亲核取代"],'
         '"mechanism_ids":[]}]}'
-        "\n每步给 3-6 个中文机理关键词。再从下面的机理库目录中选 0-2 个 id 填入 mechanism_ids；"
+        "\n每步给 3-6 个中文机理关键词，保留原题明确给出的酸碱条件、试剂名及中间体信息，未知条件不要补猜。再从下面的机理库目录中选 0-2 个 id 填入 mechanism_ids；"
         "没有真正对应的条目就留空数组，绝对不要硬选。\n"
         "机理库目录（id｜标题｜类别｜关键词）：\n" + mechanism_lib.catalog() + "\n"
         "解析规则：\n"
@@ -448,7 +490,7 @@ def _analyze_route_uncached(route_text: str) -> Dict[str, Any]:
 def _is_reagent_prep(item: Dict[str, Any], reaction_type: str) -> bool:
     """排除“酸酐的制备”这类试剂制备图：它们不是路线步骤本身的机理。"""
     title = str(item.get("title") or "")
-    if "制备" not in title:
+    if "制备" not in title or item.get("id") in {"epoxide_preparation", "carboxylic_acid_preparation"}:
         return False
     rtype = (reaction_type or "").lower()
     return not any(w in rtype for w in ("制备", "合成酸酐", "酰卤化", "成酐"))
@@ -485,10 +527,17 @@ _MECH_GUARDS = [
 
 def _guard_mechanisms(reaction_type: str, items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     rtype = (reaction_type or "").lower()
-    # 非臭氧的烯烃氧化裂解（如 KMnO4/HNO3 到二羧酸）没有对应机理图，
-    # 不能拿臭氧解图硬配。
+    # 专属卡的标题常省略 SN2、加氢等上位反应名。
+    if "环氧" in rtype and "开环" in rtype:
+        return [it for it in items if it["id"] in {"epoxide_acid_opening", "epoxide_base_opening"}]
     if "烯烃氧化裂解" in rtype and "臭氧" not in rtype:
-        return []
+        return [it for it in items if it["id"] == "kmno4_oxidative_cleavage"]
+    if rtype in {"苯加氢", "芳环加氢", "苯环加氢"}:
+        return [it for it in items if it["id"] == "benzene_addition_oxidation"]
+    if "williamson" in rtype or "威廉" in rtype:
+        return [it for it in items if it["id"] == "williamson_ether_synthesis"]
+    if "sn2" in rtype and any(it["id"] == "williamson_ether_synthesis" for it in items):
+        return [it for it in items if it["id"] == "williamson_ether_synthesis"]
     for triggers, allowed in _MECH_GUARDS:
         if not any(t in rtype for t in triggers):
             continue
@@ -597,21 +646,22 @@ def _match_credibility(
     # limitations
     if llm_parsed:
         limitations.append("路线解析结果未核对名称↔结构一致性、原子守恒或步骤衔接。")
+    limitations.extend(f"第 {s['index']} 步：{s['mechanism_note']}" for s in steps if s.get("mechanism_note"))
     if library_ids:
-        limitations.append("自建图库共 168 条且未逐条标注教材出处，证据等级为“自建图库”而非“教材”。")
+        limitations.append(f"自建图库共 {len(mechanism_lib.load_items())} 条且未逐条标注教材出处，证据等级为“自建图库”而非“教材”。")
         limitations.append("匹配由反应类型/关键词/官能团规则评分得出（规则分不是概率），不代表机理已被教材或实验核实。")
     if llm_selected:
         limitations.append("自建图库条目无逐条教材出处；“AI 选中图库条目”不等于教材结论。")
     if matched == 0:
         limitations.append("暂无匹配结果：本次未找到可确认的机理图（可能原因：图库未收录 / 模型未选中 / 本地匹配未命中）。")
-        limitations.append("自建图库共 168 条且覆盖不均，不代表该反应没有机理。")
+        limitations.append(f"自建图库共 {len(mechanism_lib.load_items())} 条且覆盖不均，不代表该反应没有机理。")
         limitations.append("本结果不构成实验方案。")
     elif matched < total:
         limitations.append(
             "部分步骤暂无匹配：" + str(matched) + "/" + str(total) +
             " 步有候选机理图；未匹配原因可能是图库未收录 / 模型未选中 / 本地匹配未命中，这不等于该反应没有机理。"
         )
-        limitations.append("自建图库共 168 条且未逐条标注教材出处。")
+        limitations.append(f"自建图库共 {len(mechanism_lib.load_items())} 条且未逐条标注教材出处。")
         limitations.append("本结果不构成实验方案，不预测产率。")
     else:
         limitations.append("条件表与实验建议需另行查看 safety_notice；本结果不预测产率。")
@@ -675,31 +725,10 @@ def _match_parsed(parsed: List[Dict[str, Any]], llm_parsed: bool = False) -> Dic
             "expanded_smiles": sa,
             "reaction_type": rtype,
             "mechanism_keywords": kws,
-            "reaction_condition": [],
-            "reaction_template": "",
+            "reaction_condition": st.get("conditions") or st.get("reaction_condition") or [],
+            "reaction_template": st.get("reaction_template") or "",
         }
-        llm_selected_here = False
-        if "mechanism_ids" in st:
-            ids = st.get("mechanism_ids") or []
-            if isinstance(ids, str):
-                ids = [x.strip() for x in ids.replace("，", ",").split(",") if x.strip()]
-            items = _prepare_step_items(mechanism_lib.by_ids(ids), rtype)
-            if items:
-                llm_selected_here = True
-            else:
-                # LLM 没选中 / 全被过滤 → 本地 match_step 回退（audit F02, SHOULD）
-                fb = [dict(it, match_source="local_fallback") for it in mechanism_lib.match_step(step, limit=4)]
-                items = _prepare_step_items(fb, rtype)
-        else:
-            items = _prepare_step_items(mechanism_lib.match_step(step, limit=4), rtype)
-
-        mechs = []
-        for it in items[:2]:
-            ms = "llm_selected" if llm_selected_here else (it.get("match_source") or "local_rule")
-            mechs.append(_format_mech(it, ms))
-        mechs, _replaced = _aldehyde_safe_mechs(mechs, sb, sa, rtype)
-        if _replaced:
-            llm_selected_here = False
+        mechs, note = _step_mechanisms(step, st.get("mechanism_ids"))
         out.append({
             "index": len(out) + 1,
             "from": st.get("substrate_name") or sa,
@@ -709,6 +738,7 @@ def _match_parsed(parsed: List[Dict[str, Any]], llm_parsed: bool = False) -> Dic
             "reaction_type": rtype,
             "keywords": kws,
             "mechanisms": mechs,
+            **({"mechanism_note": note} if note else {}),
         })
     if not out:
         err = "没有解析出有效步骤。"
@@ -814,6 +844,7 @@ def _quick_design_credibility(steps: List[Dict[str, Any]]) -> Dict[str, Any]:
     limitations.append("名称与 SMILES 的对应关系未核对；SMILES 可解析不代表化学上正确。")
     if library_ids:
         limitations.append("自建图库条目无逐条教材出处；“AI 选中图库条目”不等于教材结论。")
+    limitations.extend(f"第 {s['index']} 步：{s['mechanism_note']}" for s in steps if s.get("mechanism_note"))
     if bad_steps:
         limitations.append("部分步骤的 SMILES 不可解析或缺失（drawable=false），不能据此绘制结构。")
     if matched == 0:
@@ -1024,7 +1055,7 @@ def _ai_mechanism_analysis(steps: List[Dict[str, Any]]) -> Dict[int, Dict[str, A
         )
     prompt = (
         "下面是一条已经设计好的合成路线。请逐步判断每一步的真实反应机理，"
-        "给出 3-6 个具体关键词（机理名/中间体/关键电子转移），"
+        "给出 3-6 个具体关键词（机理名/中间体/关键电子转移），保留步骤中的酸碱条件与试剂名，"
         "然后从机理库目录中选出真正对应的 0-2 个 id。"
         "没有对应条目就必须留空数组，绝对不要硬选相近的图。只输出 JSON：\n"
         '{"steps":[{"index":1,"reaction_type":"硝化","mechanism_keywords":["亲电芳香取代","硝鎓离子"],"mechanism_ids":[]}]}\n'
@@ -1146,31 +1177,13 @@ JSON 格式：
         rtype = info.get("reaction_type") or d["reaction_type"]
         if not rtype and d["drawable"]:
             rtype = _infer_type(d["from_smiles"], d["to_smiles"])
-        # AI 从目录中选中的 id → match_source=llm_selected / confidence=未复核 / score=None
-        llm_items = mechanism_lib.by_ids(info.get("mechanism_ids") or [])
-        if llm_items:
-            mechs = [_format_mech(it, "llm_selected") for it in llm_items[:2]]
-        else:
-            # AI 没选中 → 本地 match_step 回退（SHOULD，audit F02），仍标 local_fallback 不是高
-            step_payload = {
-                "target_smiles": d["to_smiles"] if d["drawable"] else "",
-                "expanded_smiles": d["from_smiles"] if d["drawable"] else "",
-                "reaction_type": rtype,
-                "mechanism_keywords": kws,
-                "reaction_condition": [d["conditions"]] if d["conditions"] else [],
-                "reaction_template": "",
-            }
-            fb = [
-                dict(it, match_source="local_fallback")
-                for it in mechanism_lib.match_step(step_payload, limit=4)
-            ]
-            mechs = [_format_mech(it, "local_fallback") for it in fb[:2]]
-        mechs, _replaced = _aldehyde_safe_mechs(
-            mechs,
-            d["to_smiles"] if d["drawable"] else "",
-            d["from_smiles"] if d["drawable"] else "",
-            rtype,
-        )
+        mechs, note = _step_mechanisms({
+            "target_smiles": d["to_smiles"] if d["drawable"] else "",
+            "expanded_smiles": d["from_smiles"] if d["drawable"] else "",
+            "reaction_type": rtype,
+            "mechanism_keywords": kws,
+            "reaction_condition": d["conditions"],
+        }, info.get("mechanism_ids") or [])
         out_steps.append({
             "index": d["index"], "from": d["from"], "to": d["to"],
             "from_smiles": d["from_smiles"], "to_smiles": d["to_smiles"],
@@ -1179,6 +1192,7 @@ JSON 格式：
             "conditions": d["conditions"],
             "keywords": kws,
             "mechanisms": mechs,
+            **({"mechanism_note": note} if note else {}),
         })
 
     route_text = "\n".join(f"{s['from']} → {s['to']}" for s in out_steps)

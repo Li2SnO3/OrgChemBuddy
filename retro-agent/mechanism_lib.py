@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote
@@ -30,37 +31,36 @@ FAMILY_TO_MECH: Dict[str, List[str]] = {
     "michael_addition": ["60"],
     "diels_alder": ["13"],
     "carbonyl_organometallic": ["08", "23"],
-    "organometallic_formation": ["23"],
+    "organometallic_formation": ["70"],
     "organometallic_coupling": ["23"],
     "organometallic_acid_base": ["23"],
-    "organometallic_carboxylation": ["23"],
-    "halide_organometallic": ["23"],
+    "organometallic_carboxylation": ["112"],
+    "halide_organometallic": ["70"],
     "carbonyl_reduction": ["49", "64"],
     "carbonyl_deoxygenation": ["25", "26"],
     "ester_reduction": ["64"],
-    "amide_reduction": ["64"],
+    "amide_reduction": ["101"],
     "carboxylic_acid_reduction": ["64"],
     "alcohol_oxidation": ["18", "35", "36", "39"],
     "aromatic_sidechain_oxidation": ["31"],
     "alkene_hydrogenation": ["21"],
     "alkyne_reduction": ["21"],
-    "aromatic_hydrogenation": ["29"],
     "alkene_halogen_addition": ["04"],
-    "alkene_hx_addition": ["04", "24"],
+    "alkene_hx_addition": ["74"],
     "alkene_hydroboration": ["53"],
     "elimination_halide": ["03", "34"],
     "elimination_alcohol": ["45"],
     "halide_substitution": ["01", "02"],
     "alcohol_halogenation": ["41", "42"],
     "alcohol_sulfonylation": ["44"],
-    "alkane_halogenation": ["30"],
+    "alkane_halogenation": ["68"],
     "aromatic_sidechain_halogenation": ["30"],
-    "alkene_allylic_halogenation": ["30"],
+    "alkene_allylic_halogenation": ["84"],
     "aromatic_nitration": ["15"],
-    "aromatic_halogenation": ["05", "15"],
-    "aromatic_sulfonation": ["15"],
+    "aromatic_halogenation": ["138"],
+    "aromatic_sulfonation": ["137"],
     "friedel_crafts_acylation": ["14"],
-    "friedel_crafts_alkylation": ["14"],
+    "friedel_crafts_alkylation": ["139"],
     "nitro_reduction": ["20"],
     "bechamp_reduction": ["20"],
     "carbonyl_acetalization": ["51"],
@@ -69,29 +69,23 @@ FAMILY_TO_MECH: Dict[str, List[str]] = {
     "acyl_halide_partial_reduction": ["59"],
     "acyl_halide_reduction": ["59"],
     "amide_formation": ["63"],
-    "amide_dehydration": ["63"],
     "hofmann_rearrangement": ["58"],
-    "curtius_rearrangement": ["58"],
-    "amine_alkylation": ["63"],
-    "amine_diazo": ["66"],
-    "diazonium_substitution": ["66"],
-    "aromatic_nucleophilic_substitution": ["66"],
-    "alkene_epoxidation": ["04", "24"],
-    "epoxide_opening": ["06"],
-    "ether_synthesis": ["47", "51"],
+    "curtius_rearrangement": ["104"],
+    "amine_alkylation": ["100"],
+    "amine_diazo": ["107"],
+    "diazonium_substitution": ["109"],
+    "alkene_epoxidation": ["75"],
     "decarboxylation": ["55"],
     "decarboxylative_halogenation": ["55"],
-    "nitrile_hydrolysis": ["55"],
     "alkyne_electrophilic_addition": ["17", "24"],
-    "alkyne": ["17"],
-    "alkyne_deprotonation": ["17"],
-    "alkyne_formation": ["17"],
     "cyclopropane_reaction": ["22"],
     "carbonyl_carbon_nucleophile": ["06", "10"],
-    "carbonyl_alpha_alkylation": ["65"],
-    "carbonyl_alpha_halogenation": ["65"],
-    "carbonyl_nitrogen_addition": ["63"],
-    "carboxyl_derivative_hydrolysis": ["16"],
+    "carbonyl_nitrogen_addition": ["92"],
+    "nitrile_reduction": ["101"],
+    "amine_nitrosation": ["108"],
+    "alkyne_alkylation": ["87"],
+    "elimination_amine": ["71"],
+    # 醚合成、环氧开环、制炔等宽泛反应族还需核对结构或条件。
 }
 
 # 50 个官能团 id → 机理图库的 11 个大类
@@ -122,15 +116,6 @@ FG_TO_GROUP: Dict[str, str] = {
     "boronic_acid": "有机金属试剂",
 }
 
-# 这些反应族在图库里没有对应机理图，宁可不匹配，也不要张冠李戴
-for _k in (
-    "carbonyl_alpha_halogenation", "carbonyl_alpha_alkylation", "alkene_epoxidation",
-    "epoxide_opening", "ether_synthesis", "amine_alkylation", "nitrile_hydrolysis",
-    "alkyne_formation", "alkyne", "alkyne_deprotonation", "carbonyl_nitrogen_addition",
-    "alkene", "alkene_hydration",
-):
-    FAMILY_TO_MECH.pop(_k, None)
-
 
 def _load(force: bool = False) -> None:
     try:
@@ -138,6 +123,8 @@ def _load(force: bool = False) -> None:
     except OSError:
         _CACHE["items"] = []
         _CACHE["meta"] = {}
+        _CACHE["names"] = {}
+        _CACHE["mtime"] = -1.0
         return
     if not force and mtime == _CACHE["mtime"]:
         return
@@ -153,7 +140,11 @@ def _load(force: bool = False) -> None:
         item = dict(raw)
         item["url"] = "/mechanism-images/" + quote(image) + f"?v={int(mtime)}"
         items.append(item)
-    _CACHE.update({"mtime": mtime, "items": items, "meta": data})
+    names = {}
+    for item in items:
+        for name in [item.get("title", ""), *(item.get("aliases") or [])]:
+            names.setdefault(_normalized_name(name), set()).add(item["id"])
+    _CACHE.update({"mtime": mtime, "items": items, "meta": data, "names": names})
 
 
 def load_items() -> List[Dict[str, Any]]:
@@ -227,7 +218,7 @@ ALIASES = [
     ("esterification", ["07"]), ("fischer", ["07"]),
     ("saponification", ["16"]), ("ester hydrolysis", ["16"]),
     ("diels", ["13"]), ("grignard", ["08"]), ("wittig", ["12"]),
-    ("aldol", ["10"]), ("claisen", ["09"]), ("cannizzaro", ["11"]),
+    ("aldol", ["10"]), ("claisen 缩合", ["09"]), ("cannizzaro", ["11"]),
     ("perkin", ["perkin_reaction"]),
     ("knoevenagel", ["knoevenagel_reaction"]), ("脑文格", ["knoevenagel_reaction"]),
     ("ozonolysis", ["ozonolysis"]), ("臭氧解", ["ozonolysis"]),
@@ -238,10 +229,10 @@ ALIASES = [
     ("chlorination", ["alkane_radical_halogenation", "alkane_halogenation_selectivity"]),
     ("bromination", ["alkane_radical_halogenation", "alkane_halogenation_selectivity"]),
     ("格氏试剂制备", ["grignard_preparation"]), ("grignard制备", ["grignard_preparation"]),
-    ("hofmann", ["hofmann_elimination"]), ("霍夫曼", ["hofmann_elimination"]), ("季铵碱", ["hofmann_elimination"]),
+    ("hofmann消除", ["71"]), ("霍夫曼消除", ["71"]), ("季铵碱", ["hofmann_elimination"]),
     ("michael", ["60"]), ("robinson", ["61"]), ("nitration", ["15"]),
-    ("friedel", ["14"]), ("hydroboration", ["53"]), ("hydrogenation", ["21"]),
-    ("protection", ["51"]), ("acetal", ["51"]), ("hofmann", ["58"]),
+    ("friedel-crafts 酰基化", ["14"]), ("hydroboration", ["53"]), ("hydrogenation", ["21"]),
+    ("protection", ["51"]), ("acetal", ["51"]), ("hofmann降级", ["58"]),
     ("rosenmund", ["59"]), ("pinacol", ["40"]), ("fries", ["57"]),
     ("wolff", ["26"]), ("clemmensen", ["25"]), ("birch", ["29"]),
     ("béchamp", ["20"]), ("bechamp", ["20"]), ("铁/盐酸", ["20"]), ("铁粉盐酸", ["20"]),
@@ -319,7 +310,116 @@ def _delta_ids(step: Dict[str, Any]) -> set:
     return ids
 
 
-def match_step(step: Dict[str, Any], limit: int = 2) -> List[Dict[str, Any]]:
+def _normalized_name(value: str) -> str:
+    return re.sub(r"\s+", "", value.casefold().replace("–", "-").replace("−", "-"))
+
+
+def named_card(reaction_type: str) -> Optional[str]:
+    """仅将独占的完整反应名称视为命中，避免按词片段选卡。"""
+    _load()
+    name = _normalized_name(reaction_type or "")
+    if len(name) < 3 or name in {"格氏试剂", "grignard", "醇脱水", "羧酸衍生物水解", "氧化裂解"}:
+        return None
+    ids = _CACHE.get("names", {}).get(name, set())
+    return next(iter(ids)) if len(ids) == 1 else None
+
+
+@lru_cache(maxsize=64)
+def _pattern(smarts: str):
+    from rdkit import Chem
+    return Chem.MolFromSmarts(smarts)
+
+
+def _specific_card(step: Dict[str, Any], text: str, fams: List[str]) -> Optional[str]:
+    """返回有明确依据的卡号。空串表示证据冲突或不足，None 继续常规打分。"""
+    try:
+        from rdkit import Chem
+    except ImportError:
+        return None
+
+    left = str(step.get("expanded_smiles") or "")
+    right = str(step.get("target_smiles") or "")
+    substrate = Chem.MolFromSmiles(left) if left else None
+    product = Chem.MolFromSmiles(right) if right else None
+
+    def has(mol, pattern):
+        return mol is not None and mol.HasSubstructMatch(_pattern(pattern))
+
+    epoxide = "C1OC1"
+    opening = has(substrate, epoxide) and product is not None and not has(product, epoxide)
+    if opening or "epoxide_opening" in fams or ("环氧" in text and "开环" in text):
+        # 结构可用时，产物应保留开环产生的羟基或烷氧负离子。
+        if opening and not has(product, "[CX4][OH,O-]"):
+            return ""
+        acid = re.search(r"酸催化|酸性|酸开环|acid[- ]cataly|\bh\+|h⁺|h3o\+|h2so4|稀硫酸", text)
+        base = re.search(r"碱催化|碱性|碱开环|base[- ]cataly|\boh[-⁻]|naoh|koh|naome|naoet", text)
+        if substrate is not None and product is not None and not opening:
+            return ""
+        if bool(acid) == bool(base):
+            return ""
+        return "129" if acid else "130"
+
+    if substrate is None or product is None:
+        return None
+    if has(product, epoxide) and not has(substrate, epoxide):
+        if has(substrate, "[Cl,Br,I]CC[OH]") or "卤代醇" in text or "银催化" in text:
+            return "157"
+        if has(substrate, "C=C") and re.search(r"环氧化|过氧酸|m-?cpba|epoxidation", text):
+            return "75"
+    primary_halide = has(substrate, "[CH2,CH3][Cl,Br,I]")
+    if has(substrate, "[CX4;H0]([#6])([#6])([#6])[Cl,Br,I]") and re.search(r"williamson|威廉|醚合成", text):
+        return ""
+    if has(product, "[CX4]-O-[CX4]") and "分子间脱水" in text:
+        return "154"
+    if has(product, "C(=O)N") and has(substrate, "[NX3;!$(NC=O)]") and has(substrate, "C(=O)Cl"):
+        return "168"
+    if primary_halide and has(product, "[c,CX4]-[OX2]-[CX4]") and not has(product, epoxide):
+        if has(substrate, "[c,CX4]-[O-]") or (
+            has(substrate, "[c,CX4]-[OH]") and re.search(r"williamson|威廉|醚合成|ether_synthesis", text)
+        ):
+            return "126"
+    if primary_halide and has(substrate, "[NX3;!$(NC=O)]") and has(product, "[NX3,NX4+;!$(NC=O)]"):
+        if re.search(r"胺|烷基化|烃基化|amine_alkylation", text):
+            return "100"
+    if has(substrate, "[Cl,Br,I][CX4][CX4][Cl,Br,I]") and has(product, "C#C") and not has(substrate, "C#C"):
+        return "89"
+    if has(substrate, "[#6]C(=O)[#6]") and has(product, "[#6]C(=O)[CX4][Cl,Br,I]"):
+        if re.search(r"卤[化代]|halogenation", text):
+            return "96"
+    if has(substrate, "C=N[OH]") and has(product, "C(=O)N") and re.search(r"beckmann|贝克曼|重排", text):
+        return "93"
+    if has(substrate, "[#6]C(=O)[#6]") and has(product, "C(=O)O[#6]") and re.search(r"baeyer|拜耳|过氧酸", text):
+        return "98"
+    if has(substrate, "C#N") and "水解" in text:
+        if has(product, "C(=O)[OH,O-]"):
+            return "111"
+        if has(product, "C(=O)N"):
+            return ""  # 111 是制酸总览，不能充当停在酰胺的专属机理
+    if has(substrate, "c1ccccc1") and has(product, "C1CCCCC1") and re.search(r"加氢|氢化|aromatic_hydrogenation", text):
+        return "142"
+    if has(substrate, "[#6][CH]=O") or has(substrate, "[#6]C(=O)[#6]"):
+        if has(product, "[CX4][OH]") and re.search(r"催化加氢|催化氢化|h2/|h₂/|catalytic hydrogenation", text):
+            if not has(product, "[CX3](=O)") and not has(substrate, "[CX4][OH]"):
+                return "150"
+    if has(substrate, "[CH2,CH3][OH]") and has(product, "[CH,CH2](=O)"):
+        if "jones" in text:
+            return "18" if "中间体" in text else ""
+        if "swern" in text or "斯文氧化" in text:
+            return "38"
+        if "dess-martin" in text or "dess–martin" in text or "dmp" in text:
+            return "39"
+        if "pcc" in text:
+            return "36"
+    if has(substrate, "C=C") and re.search(r"氧化裂解|氧化断裂|oxidative cleavage", text):
+        if re.search(r"kmno[4₄]|高锰酸钾", text) and "臭氧" not in text:
+            return "80"
+        if not re.search(r"臭氧|ozon|\bo3\b", text):
+            return ""
+    return None
+
+
+def match_step(step: Dict[str, Any], limit: int = 2, *,
+               selected: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
     """给一步反应挑 1–2 张机理图。"""
     if not isinstance(step, dict):
         return []
@@ -330,15 +430,28 @@ def match_step(step: Dict[str, Any], limit: int = 2) -> List[Dict[str, Any]]:
         cond_text = " ".join(str(c) for c in cond)
     else:
         cond_text = str(cond)
-    explicit = [str(x).strip() for x in (step.get("mechanism_keywords") or []) if str(x).strip()]
+    keywords = step.get("mechanism_keywords") or []
+    if isinstance(keywords, str):
+        keywords = re.split("[，,]", keywords)
+    explicit = [str(x).strip() for x in keywords if str(x).strip()]
     text = " ".join([
         str(step.get("reaction_type") or ""),
         cond_text,
         " ".join(fams),
         " ".join(explicit),
     ]).lower()
-    groups = _fg_groups(step.get("target_smiles") or "")
     no_map = _no_to_id()
+    specific = _specific_card(step, text, fams)
+    if specific == "":
+        return []
+    preferred = no_map.get(specific) if specific else named_card(str(step.get("reaction_type") or ""))
+    if specific and not preferred:
+        return []
+    if selected:
+        compatible = [it for it in selected if not preferred or it["id"] == preferred]
+        if compatible:
+            return compatible[:limit]
+    groups = _fg_groups(step.get("target_smiles") or "")
     exact = set()
     for f in fams:
         for mid in FAMILY_TO_MECH.get(f, []):
@@ -349,7 +462,9 @@ def match_step(step: Dict[str, Any], limit: int = 2) -> List[Dict[str, Any]]:
     scored = []
     kw_hits = {}
     for it in load_items():
-        score = 0
+        if preferred and it["id"] != preferred:
+            continue
+        score = 12 if preferred else 0
         if it["id"] in exact:
             score += 12
         if it["id"] in aliases:
@@ -379,28 +494,16 @@ def match_step(step: Dict[str, Any], limit: int = 2) -> List[Dict[str, Any]]:
             score += 2
         if score >= 5:
             scored.append((score, it))
-    # AI 关键词命中时，以关键词检索结果为主，不再让模板/官能团分数盖过它
+    # 结构专属规则优先于宽泛名称；同分时按 ID 排序以便复现。
     if explicit and kw_hits:
-        kw_rank = [(score, it) for score, it in scored if it["id"] in kw_hits]
-        if kw_rank:
-            kw_rank.sort(key=lambda x: (-kw_hits.get(x[1]["id"], 0.0), -x[0], x[1]["id"]))
-            return [
-                {
-                    "id": it["id"], "title": it["title"], "url": it["url"],
-                    "group": it.get("functional_group", ""),
-                    "related": it.get("related_groups", ""),
-                    "score": score,
-                    "match_source": "local_rule",
-                }
-                for score, it in kw_rank[:limit]
-            ]
-    scored.sort(key=lambda x: (-x[0], x[1]["id"]))
+        scored = [(score, it) for score, it in scored if it["id"] in kw_hits]
+    scored.sort(key=lambda pair: (-kw_hits.get(pair[1]["id"], 0), -pair[0], pair[1]["id"]))
     return [
         {
             "id": it["id"], "title": it["title"], "url": it["url"],
             "group": it.get("functional_group", ""), "related": it.get("related_groups", ""),
-            "score": score,
-            "match_source": "local_rule",
+            "score": score, "match_source": "local_rule",
+            **({"structure_match": True} if specific else {}),
         }
         for score, it in scored[:limit]
     ]
@@ -463,7 +566,7 @@ def stats() -> Dict[str, Any]:
     return {"total": len(load_items()), "groups": len(groups())}
 
 
-def catalog(limit: int = 120) -> str:
+def catalog(limit: Optional[int] = None) -> str:
     """给 AI 的机理库目录：id｜标题｜类别｜关键词。"""
     lines = []
     for it in load_items()[:limit]:

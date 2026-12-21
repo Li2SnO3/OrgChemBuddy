@@ -70,6 +70,11 @@ function jsmeOnLoad() {
   var params = new URLSearchParams(location.search);
   window._role = params.get('role') || 'target';
   var initial = params.get("smiles") || "";
+  if (window._role === "image-review") {
+    document.querySelector(".top .hint").textContent = "完成后返回原图核对，确认后才会插入路线。";
+    document.querySelector(".top .ok").textContent = "返回核对";
+    initial = new URLSearchParams(location.hash.slice(1)).get("smiles") || "";
+  }
   if (initial && jsmeApplet) {
     document.getElementById("smilesInput").value = initial;
     try { jsmeApplet.readGenericMolecularInput(initial); } catch (e) {}

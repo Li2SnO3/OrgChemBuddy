@@ -1,0 +1,209 @@
+{
+  "rdkit": "2026.09.1",
+  "total": 20,
+  "exact": 14,
+  "incorrect": 4,
+  "abstained": 2,
+  "rows": [
+    {
+      "name": "乙酸",
+      "variant": "png",
+      "target": "CC(=O)O",
+      "prediction": "",
+      "status": "未返回",
+      "error": "没有识别出结构。请框选单个分子，或改用手动画。",
+      "score": null,
+      "seconds": 0.59
+    },
+    {
+      "name": "乙酸乙酯",
+      "variant": "png",
+      "target": "CCOC(C)=O",
+      "prediction": "CCOC(C)=O",
+      "status": "正确",
+      "error": null,
+      "score": 0.346594,
+      "seconds": 0.5
+    },
+    {
+      "name": "苯",
+      "variant": "png",
+      "target": "c1ccccc1",
+      "prediction": "c1ccccc1",
+      "status": "正确",
+      "error": null,
+      "score": 0.38177,
+      "seconds": 0.56
+    },
+    {
+      "name": "环己酮",
+      "variant": "png",
+      "target": "O=C1CCCCC1",
+      "prediction": "C=C1CCCCC1",
+      "status": "错认",
+      "error": null,
+      "score": 0.294155,
+      "seconds": 0.45
+    },
+    {
+      "name": "苯甲酸",
+      "variant": "png",
+      "target": "O=C(O)c1ccccc1",
+      "prediction": "O=C(O)c1ccccc1",
+      "status": "正确",
+      "error": null,
+      "score": 0.499075,
+      "seconds": 0.73
+    },
+    {
+      "name": "苯酚",
+      "variant": "jpeg",
+      "target": "Oc1ccccc1",
+      "prediction": "Oc1ccccc1",
+      "status": "正确",
+      "error": null,
+      "score": 0.44858,
+      "seconds": 0.73
+    },
+    {
+      "name": "苯甲醛",
+      "variant": "webp",
+      "target": "O=Cc1ccccc1",
+      "prediction": "O=Cc1ccccc1",
+      "status": "正确",
+      "error": null,
+      "score": 0.432265,
+      "seconds": 0.78
+    },
+    {
+      "name": "苯胺",
+      "variant": "png",
+      "target": "Nc1ccccc1",
+      "prediction": "Nc1ccccc1",
+      "status": "正确",
+      "error": null,
+      "score": 0.416106,
+      "seconds": 0.53
+    },
+    {
+      "name": "吡啶",
+      "variant": "png",
+      "target": "c1ccncc1",
+      "prediction": "c1ccncc1",
+      "status": "正确",
+      "error": null,
+      "score": 0.432421,
+      "seconds": 0.25
+    },
+    {
+      "name": "吲哚",
+      "variant": "png",
+      "target": "c1ccc2[nH]ccc2c1",
+      "prediction": "c1ccc2[nH]ccc2c1",
+      "status": "正确",
+      "error": null,
+      "score": 0.571959,
+      "seconds": 0.25
+    },
+    {
+      "name": "阿司匹林",
+      "variant": "png",
+      "target": "CC(=O)Oc1ccccc1C(=O)O",
+      "prediction": "CC(=O)Oc1ccccc1C(=O)O",
+      "status": "正确",
+      "error": null,
+      "score": 0.600065,
+      "seconds": 1.83
+    },
+    {
+      "name": "对乙酰氨基酚",
+      "variant": "png",
+      "target": "CC(=O)Nc1ccc(O)cc1",
+      "prediction": "CC(=O)Nc1ccc(O)cc1",
+      "status": "正确",
+      "error": null,
+      "score": 0.517096,
+      "seconds": 0.52
+    },
+    {
+      "name": "肉桂酸 E",
+      "variant": "png",
+      "target": "O=C(O)/C=C/c1ccccc1",
+      "prediction": "O=C(O)/C=C/c1ccccc1",
+      "status": "正确",
+      "error": null,
+      "score": 0.466445,
+      "seconds": 0.45
+    },
+    {
+      "name": "肉桂酸 Z",
+      "variant": "png",
+      "target": "O=C(O)/C=C\\c1ccccc1",
+      "prediction": "O=C(O)CCC1CCCCC1",
+      "status": "错认",
+      "error": null,
+      "score": 0.395145,
+      "seconds": 0.89
+    },
+    {
+      "name": "乳酸",
+      "variant": "png",
+      "target": "C[C@H](O)C(=O)O",
+      "prediction": "COC(O)CO",
+      "status": "错认",
+      "error": null,
+      "score": 0.429719,
+      "seconds": 0.7
+    },
+    {
+      "name": "布洛芬",
+      "variant": "png",
+      "target": "CC(C)Cc1ccc([C@H](C)C(=O)O)cc1",
+      "prediction": "CC(C)Cc1ccc([C@H](C)C(=O)O)cc1",
+      "status": "正确",
+      "error": null,
+      "score": 0.401185,
+      "seconds": 0.7
+    },
+    {
+      "name": "硝基苯",
+      "variant": "png",
+      "target": "O=[N+]([O-])c1ccccc1",
+      "prediction": "O=[N+]([O-])c1ccccc1",
+      "status": "正确",
+      "error": null,
+      "score": 0.549726,
+      "seconds": 0.64
+    },
+    {
+      "name": "甘氨酸内盐",
+      "variant": "png",
+      "target": "[NH3+]CC(=O)[O-]",
+      "prediction": "",
+      "status": "未返回",
+      "error": "目前仅支持完整的单个中性有机分子，请核对电荷、取代基和标记。",
+      "score": null,
+      "seconds": 0.55
+    },
+    {
+      "name": "苯甲酸",
+      "variant": "blur",
+      "target": "O=C(O)c1ccccc1",
+      "prediction": "CC1C=C(C(O)N=O)C=CC1",
+      "status": "错认",
+      "error": null,
+      "score": 0.445796,
+      "seconds": 0.91
+    },
+    {
+      "name": "阿司匹林",
+      "variant": "blur",
+      "target": "CC(=O)Oc1ccccc1C(=O)O",
+      "prediction": "CC(=O)Oc1ccccc1C(=O)O",
+      "status": "正确",
+      "error": null,
+      "score": 0.600065,
+      "seconds": 1.36
+    }
+  ]
+}
