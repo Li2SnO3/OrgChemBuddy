@@ -184,6 +184,7 @@ def library(query: str = "", group: str = "") -> Dict[str, Any]:
             hay = " ".join([
                 it.get("title", ""), it.get("summary", ""),
                 " ".join(it.get("keywords") or []),
+                " ".join(it.get("aliases") or []),
                 it.get("functional_group", ""), it.get("subgroup", ""),
                 it.get("reaction_type", ""),
             ]).lower()

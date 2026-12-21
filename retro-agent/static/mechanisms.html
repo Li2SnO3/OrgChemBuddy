@@ -112,7 +112,7 @@ function renderChips(groups,total){
 
 function match(it,q){
   if(!q) return true;
-  const hay=[it.title,it.summary,it.functional_group,it.subgroup,it.reaction_type,(it.keywords||[]).join(' ')].join(' ').toLowerCase();
+  const hay=[it.title,it.summary,it.functional_group,it.subgroup,it.reaction_type,(it.keywords||[]).join(' '),(it.aliases||[]).join(' ')].join(' ').toLowerCase();
   return q.split(/\s+/).filter(Boolean).every(t=>hay.includes(t));
 }
 

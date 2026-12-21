@@ -292,17 +292,18 @@ file=<image>
 
 ---
 
-## 7. 后续知识库建设 backlog（2026-12-21 讨论，尚未开工）
+## 7. 后续知识库建设 backlog（7.1 已完成；其余待开工）
 
 > 这是“机理库 168 条之后”的内容建设方向；不改本轮 OSRA / 成本估算的 P0。
 
-### 7.1 数据清理（最急、也最简单）
+### 7.1 数据清理（最急、也最简单）——2026-12-21 已完成
 
-- [ ] 补空 summary：`22 环烷烃开环反应`、`23 格氏试剂的反应范围（常见亲电试剂）`。
-- [ ] `23` 的 id 仍是旧的 `格式试剂`（错字）：**保留 id 兼容，不改 id**；加 `aliases`（如 `格式试剂`、`格氏试剂反应范围`）。显示标题已经正确。
-- [ ] 统一补英文别名 / 中文别名：例如 HVZ、Clemmensen、Huang–Minlon、Williamson、Hinsberg 等；搜索应能通过旧错字/英文缩写/常见中文别名命中。
-- [ ] 给条目补“典型底物、限制条件、易错点”（后续结构化为 §7.4 的字段）。
-- [ ] 验收：库中 `summary` 无空值；`aliases` 可检索；旧错字 alias 不丢失。
+- [x] 补空 summary：`22 环烷烃开环反应`、`23 格氏试剂的反应范围（常见亲电试剂）`（`summary` 空值已清零）。
+- [x] `23` 的 id 仍是旧的 `格式试剂`（错字）：**保留 id 兼容，不改 id**；加 `aliases`（含 `格式试剂`、`格氏试剂反应范围`、`Grignard reaction scope` 等）。显示标题已经正确。
+- [x] 统一补英文别名 / 中文别名：**168/168 条**均有 `aliases`；HVZ、Clemmensen、Huang–Minlon、Williamson、Hinsberg、Bechamp、DMP、Friedel-Crafts 等均可检索。
+- [x] 搜索接入：`mechanism_lib.library(q)` 的 hay 加入 `aliases`；机理图库页面 `mechanisms.html` 的客户端过滤也加入 `aliases`。
+- [ ] 给条目补“典型底物、限制条件、易错点”——已拆到 §7.4，另行推进（不在 7.1 的数据清理范围）。
+- [x] 验收：`summary` 无空值；`aliases` 168 条全覆盖；旧错字 alias 可命中；实测搜索 `HVZ`→113、`Clemmensen`→25、`Huang-Minlon`→26、`Williamson`→126、`Hinsberg`→106、`格式试剂`→23。
 
 ### 7.2 横向对比卡（比再加单反应更有用）
 

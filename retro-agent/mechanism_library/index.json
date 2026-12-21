@@ -52,7 +52,13 @@
       "reaction_type": "取代",
       "related_groups": "醇 / 醚（水解产物）",
       "level": "本科",
-      "image": "sn2.png"
+      "image": "sn2.png",
+      "aliases": [
+        "SN2 reaction",
+        "SN2 反应",
+        "双分子亲核取代",
+        "双分子亲核取代反应"
+      ]
     },
     {
       "id": "sn1",
@@ -73,7 +79,13 @@
       "reaction_type": "取代（异裂）",
       "related_groups": "烯烃 / 醇",
       "level": "本科",
-      "image": "sn1.png"
+      "image": "sn1.png",
+      "aliases": [
+        "SN1 reaction",
+        "SN1 反应",
+        "单分子亲核取代",
+        "单分子亲核取代反应"
+      ]
     },
     {
       "id": "e2",
@@ -94,7 +106,13 @@
       "reaction_type": "消除",
       "related_groups": "烯烃",
       "level": "本科",
-      "image": "e2.png"
+      "image": "e2.png",
+      "aliases": [
+        "E2 reaction",
+        "E2 反应",
+        "双分子消除",
+        "反式共平面消除"
+      ]
     },
     {
       "id": "electrophilic_addition",
@@ -114,7 +132,13 @@
       "reaction_type": "加成",
       "related_groups": "卤代烃（邻二溴）",
       "level": "本科",
-      "image": "electrophilic_addition.png"
+      "image": "electrophilic_addition.png",
+      "aliases": [
+        "electrophilic addition",
+        "烯烃亲电加成",
+        "溴鎓离子",
+        "bromonium ion"
+      ]
     },
     {
       "id": "eas",
@@ -138,7 +162,13 @@
       "reaction_type": "取代",
       "related_groups": "—",
       "level": "本科",
-      "image": "eas.png"
+      "image": "eas.png",
+      "aliases": [
+        "EAS",
+        "electrophilic aromatic substitution",
+        "芳环亲电取代",
+        "芳香亲电取代反应"
+      ]
     },
     {
       "id": "carbonyl_addition",
@@ -163,7 +193,12 @@
       "reaction_type": "加成",
       "related_groups": "醇 / 氰醇",
       "level": "本科",
-      "image": "carbonyl_addition.png"
+      "image": "carbonyl_addition.png",
+      "aliases": [
+        "carbonyl nucleophilic addition",
+        "羰基亲核加成",
+        "亲核加成"
+      ]
     },
     {
       "id": "esterification",
@@ -187,7 +222,13 @@
       "reaction_type": "取代（酰基取代）",
       "related_groups": "醇",
       "level": "本科",
-      "image": "esterification.png"
+      "image": "esterification.png",
+      "aliases": [
+        "Fischer esterification",
+        "Fischer 酯化",
+        "费歇尔酯化",
+        "酸催化酯化"
+      ]
     },
     {
       "id": "grignard",
@@ -211,7 +252,13 @@
       "reaction_type": "加成",
       "related_groups": "醛·酮 / 醇",
       "level": "本科",
-      "image": "grignard.png"
+      "image": "grignard.png",
+      "aliases": [
+        "Grignard addition",
+        "格氏加成",
+        "格氏试剂加成",
+        "格氏反应"
+      ]
     },
     {
       "id": "claisen_condensation",
@@ -235,7 +282,12 @@
       "reaction_type": "缩合",
       "related_groups": "醛·酮 / β-酮酯",
       "level": "本科",
-      "image": "claisen_condensation.png"
+      "image": "claisen_condensation.png",
+      "aliases": [
+        "Claisen condensation",
+        "克莱森缩合",
+        "酯缩合"
+      ]
     },
     {
       "id": "aldol_condensation",
@@ -258,7 +310,14 @@
       "reaction_type": "缩合",
       "related_groups": "烯烃（α,β-不饱和）",
       "level": "本科",
-      "image": "aldol_condensation.png"
+      "image": "aldol_condensation.png",
+      "aliases": [
+        "Aldol reaction",
+        "Aldol 反应",
+        "Aldol 缩合",
+        "羟醛反应",
+        "醇醛缩合"
+      ]
     },
     {
       "id": "cannizzaro",
@@ -283,7 +342,13 @@
       "reaction_type": "氧化还原",
       "related_groups": "羧酸 / 醇",
       "level": "本科",
-      "image": "cannizzaro.png"
+      "image": "cannizzaro.png",
+      "aliases": [
+        "Cannizzaro reaction",
+        "坎尼扎罗反应",
+        "康尼查罗反应",
+        "歧化反应"
+      ]
     },
     {
       "id": "wittig",
@@ -306,7 +371,12 @@
       "reaction_type": "加成-消除",
       "related_groups": "烯烃",
       "level": "本科",
-      "image": "wittig.png"
+      "image": "wittig.png",
+      "aliases": [
+        "Wittig reaction",
+        "维蒂希反应",
+        "磷叶立德反应"
+      ]
     },
     {
       "id": "diels_alder",
@@ -326,7 +396,13 @@
       "reaction_type": "环加成",
       "related_groups": "共轭二烯 / 亲双烯体",
       "level": "本科",
-      "image": "diels_alder.png"
+      "image": "diels_alder.png",
+      "aliases": [
+        "Diels-Alder reaction",
+        "Diels–Alder",
+        "双烯合成",
+        "[4+2] 环加成"
+      ]
     },
     {
       "id": "fc_acylation",
@@ -348,7 +424,14 @@
       "reaction_type": "取代",
       "related_groups": "酰卤 / 芳香酮",
       "level": "本科",
-      "image": "fc_acylation.png"
+      "image": "fc_acylation.png",
+      "aliases": [
+        "Friedel-Crafts acylation",
+        "Friedel–Crafts 酰基化",
+        "傅克酰基化",
+        "傅-克酰基化",
+        "傅克反应"
+      ]
     },
     {
       "id": "nitration",
@@ -369,7 +452,12 @@
       "reaction_type": "取代",
       "related_groups": "含氮（硝基）",
       "level": "本科",
-      "image": "nitration.png"
+      "image": "nitration.png",
+      "aliases": [
+        "nitration of benzene",
+        "苯硝化",
+        "硝化反应"
+      ]
     },
     {
       "id": "ester_hydrolysis",
@@ -392,7 +480,13 @@
       "reaction_type": "水解（酰基取代）",
       "related_groups": "羧酸盐",
       "level": "本科",
-      "image": "ester_hydrolysis.png"
+      "image": "ester_hydrolysis.png",
+      "aliases": [
+        "saponification",
+        "皂化",
+        "皂化反应",
+        "酯的碱性水解"
+      ]
     },
     {
       "id": "alkyne_hydration",
@@ -412,7 +506,12 @@
       "reaction_type": "加成",
       "related_groups": "醛·酮（酮）",
       "level": "本科",
-      "image": "alkyne_hydration.png"
+      "image": "alkyne_hydration.png",
+      "aliases": [
+        "Kucherov 水合",
+        "乙炔水合",
+        "炔烃水合反应"
+      ]
     },
     {
       "id": "alcohol_oxidation",
@@ -439,7 +538,13 @@
       "reaction_type": "氧化",
       "related_groups": "醛·酮",
       "level": "本科",
-      "image": "alcohol_oxidation.png"
+      "image": "alcohol_oxidation.png",
+      "aliases": [
+        "Jones oxidation",
+        "Jones 氧化",
+        "铬酸氧化",
+        "铬酸氧化醇"
+      ]
     },
     {
       "id": "aldehyde_oxidation",
@@ -462,7 +567,13 @@
       "reaction_type": "氧化",
       "related_groups": "羧酸",
       "level": "本科",
-      "image": "aldehyde_oxidation.png"
+      "image": "aldehyde_oxidation.png",
+      "aliases": [
+        "aldehyde oxidation",
+        "醛氧化",
+        "Tollens 氧化",
+        "银镜反应"
+      ]
     },
     {
       "id": "nitro_reduction",
@@ -491,7 +602,13 @@
       "reaction_type": "还原（硝基还原为氨基）",
       "related_groups": "芳香烃（苯胺）",
       "level": "本科",
-      "image": "nitro_reduction.png"
+      "image": "nitro_reduction.png",
+      "aliases": [
+        "Bechamp reduction",
+        "Béchamp reduction",
+        "贝尚还原",
+        "贝尚反应"
+      ]
     },
     {
       "id": "hydrogenation",
@@ -513,13 +630,19 @@
       "reaction_type": "加成（还原）",
       "related_groups": "炔烃 / 芳环 / 羰基",
       "level": "本科",
-      "image": "hydrogenation.png"
+      "image": "hydrogenation.png",
+      "aliases": [
+        "catalytic hydrogenation",
+        "催化氢化",
+        "H2/Pd",
+        "烯烃加氢"
+      ]
     },
     {
       "id": "环烷烃开环反应",
       "no": "22",
       "title": "环烷烃开环反应",
-      "summary": "",
+      "summary": "环丙烷等小环有张力，可开环加成：环丙烷 + H₂/Ni → 丙烷；+ Br₂ → 1,3-二溴丙烷；+ HI → 1-碘丙烷；环丁烷较难开环。",
       "keywords": [
         "环烷烃",
         "开环反应",
@@ -533,13 +656,19 @@
       "reaction_type": "加成 / 开环",
       "related_groups": "卤代烃",
       "level": "本科",
-      "image": "环烷烃开环反应.png"
+      "image": "环烷烃开环反应.png",
+      "aliases": [
+        "cyclopropane ring opening",
+        "环丙烷开环",
+        "小环开环",
+        "环烷烃开环反应"
+      ]
     },
     {
       "id": "格式试剂",
       "no": "23",
       "title": "格氏试剂的反应范围（常见亲电试剂）",
-      "summary": "",
+      "summary": "RMgX 与常见亲电试剂：HCHO→伯醇；其他醛→仲醇；酮→叔醇；CO₂→羧酸；酯/酰氯→酮或叔醇；环氧乙烷→伯醇（多两碳）；腈→酮；遇 H₂O/ROH/NH₃/RCOOH 等活泼氢分解为烷烃。",
       "keywords": [
         "格式试剂",
         "碳负离子",
@@ -556,7 +685,14 @@
       "reaction_type": "制备 / 加成",
       "related_groups": "醛·酮 / 卤代烃",
       "level": "本科",
-      "image": "格式试剂.png"
+      "image": "格式试剂.png",
+      "aliases": [
+        "格式试剂",
+        "格氏试剂反应范围",
+        "Grignard reaction scope",
+        "格氏试剂与亲电试剂",
+        "格氏试剂总览"
+      ]
     },
     {
       "id": "不饱和键的加成-通式",
@@ -580,7 +716,12 @@
       "reaction_type": "加成",
       "related_groups": "炔烃",
       "level": "本科",
-      "image": "不饱和键的加成-通式.png"
+      "image": "不饱和键的加成-通式.png",
+      "aliases": [
+        "addition to unsaturated bonds",
+        "π键加成",
+        "不饱和键加成"
+      ]
     },
     {
       "id": "克莱门森还原-clemmensen-还原",
@@ -604,7 +745,13 @@
       "reaction_type": "还原",
       "related_groups": "烷烃（亚甲基）",
       "level": "本科",
-      "image": "克莱门森还原-clemmensen-还原.png"
+      "image": "克莱门森还原-clemmensen-还原.png",
+      "aliases": [
+        "Clemmensen reduction",
+        "Clemmensen 还原",
+        "克莱门森",
+        "克莱门森还原反应"
+      ]
     },
     {
       "id": "黄鸣龙还原-huang-minlon-改良法",
@@ -628,7 +775,14 @@
       "reaction_type": "还原",
       "related_groups": "烷烃（亚甲基）",
       "level": "本科",
-      "image": "黄鸣龙还原-huang-minlon-改良法.png"
+      "image": "黄鸣龙还原-huang-minlon-改良法.png",
+      "aliases": [
+        "Huang-Minlon reduction",
+        "Huang–Minlon",
+        "黄鸣龙",
+        "黄鸣龙还原反应",
+        "Wolff-Kishner-Huang Minlon"
+      ]
     },
     {
       "id": "vilsmeier-haack-甲酰化",
@@ -651,7 +805,13 @@
       "reaction_type": "取代",
       "related_groups": "醛（芳香醛）",
       "level": "本科",
-      "image": "vilsmeier-haack-甲酰化.png"
+      "image": "vilsmeier-haack-甲酰化.png",
+      "aliases": [
+        "Vilsmeier-Haack",
+        "Vilsmeier–Haack",
+        "维尔斯迈尔-哈克甲酰化",
+        "Vilsmeier 甲酰化"
+      ]
     },
     {
       "id": "blanc-氯甲基化",
@@ -674,7 +834,13 @@
       "reaction_type": "取代",
       "related_groups": "卤代烃（–CH₂Cl）",
       "level": "本科",
-      "image": "blanc-氯甲基化.png"
+      "image": "blanc-氯甲基化.png",
+      "aliases": [
+        "Blanc chloromethylation",
+        "Blanc 氯甲基化",
+        "布兰克氯甲基化",
+        "Blanc 反应"
+      ]
     },
     {
       "id": "birch-还原-以苯甲醚为例",
@@ -699,7 +865,12 @@
       "reaction_type": "还原",
       "related_groups": "烯烃（1,4-环己二烯）",
       "level": "本科",
-      "image": "birch-还原-以苯甲醚为例.png"
+      "image": "birch-还原-以苯甲醚为例.png",
+      "aliases": [
+        "Birch reduction",
+        "Birch 还原",
+        "伯奇还原"
+      ]
     },
     {
       "id": "苯的侧链反应-自由基取代-甲苯氯化",
@@ -724,7 +895,13 @@
       "reaction_type": "自由基取代",
       "related_groups": "卤代烃",
       "level": "本科",
-      "image": "苯的侧链反应-自由基取代-甲苯氯化.png"
+      "image": "苯的侧链反应-自由基取代-甲苯氯化.png",
+      "aliases": [
+        "benzylic chlorination",
+        "甲苯侧链氯化",
+        "甲苯氯化",
+        "侧链自由基卤代"
+      ]
     },
     {
       "id": "苯的侧链反应-氧化-甲苯-苯甲酸",
@@ -745,7 +922,12 @@
       "reaction_type": "氧化",
       "related_groups": "羧酸",
       "level": "本科",
-      "image": "苯的侧链反应-氧化-甲苯-苯甲酸.png"
+      "image": "苯的侧链反应-氧化-甲苯-苯甲酸.png",
+      "aliases": [
+        "benzylic oxidation",
+        "甲苯侧链氧化",
+        "甲苯氧化成苯甲酸"
+      ]
     },
     {
       "id": "苯环定位规则-邻对位-间位",
@@ -773,7 +955,14 @@
       "reaction_type": "规律（非反应）",
       "related_groups": "—",
       "level": "本科",
-      "image": "苯环定位规则-邻对位-间位.png"
+      "image": "苯环定位规则-邻对位-间位.png",
+      "aliases": [
+        "orientation rules",
+        "定位效应",
+        "邻对位定位",
+        "间位定位",
+        "苯环定位"
+      ]
     },
     {
       "id": "邻对位定位的共振解释-苯甲醚为例",
@@ -798,7 +987,13 @@
       "reaction_type": "理论解释",
       "related_groups": "醚（甲氧基）",
       "level": "本科",
-      "image": "邻对位定位的共振解释-苯甲醚为例.png"
+      "image": "邻对位定位的共振解释-苯甲醚为例.png",
+      "aliases": [
+        "resonance explanation",
+        "邻对位定位共振",
+        "苯甲醚共振解释",
+        "定位基共振"
+      ]
     },
     {
       "id": "e1-消除-单分子消除",
@@ -825,7 +1020,12 @@
       "reaction_type": "消除",
       "related_groups": "烯烃 / 醇脱水",
       "level": "本科",
-      "image": "e1-消除-单分子消除.png"
+      "image": "e1-消除-单分子消除.png",
+      "aliases": [
+        "E1 reaction",
+        "E1 反应",
+        "单分子消除"
+      ]
     },
     {
       "id": "sarett-试剂氧化-cro3-吡啶",
@@ -851,7 +1051,12 @@
       "reaction_type": "氧化",
       "related_groups": "醛·酮",
       "level": "本科",
-      "image": "sarett-试剂氧化-cro3-吡啶.png"
+      "image": "sarett-试剂氧化-cro3-吡啶.png",
+      "aliases": [
+        "Sarett oxidation",
+        "Sarett 氧化",
+        "萨雷特氧化"
+      ]
     },
     {
       "id": "pcc-氧化-氯铬酸吡啶盐",
@@ -876,7 +1081,13 @@
       "reaction_type": "氧化",
       "related_groups": "醛·酮",
       "level": "本科",
-      "image": "pcc-氧化-氯铬酸吡啶盐.png"
+      "image": "pcc-氧化-氯铬酸吡啶盐.png",
+      "aliases": [
+        "PCC oxidation",
+        "PCC 氧化",
+        "Pyridinium chlorochromate",
+        "氯铬酸吡啶"
+      ]
     },
     {
       "id": "oppenauer-氧化-欧芬脑尔氧化",
@@ -900,7 +1111,12 @@
       "reaction_type": "氧化（氢转移）",
       "related_groups": "醛·酮",
       "level": "本科",
-      "image": "oppenauer-氧化-欧芬脑尔氧化.png"
+      "image": "oppenauer-氧化-欧芬脑尔氧化.png",
+      "aliases": [
+        "Oppenauer oxidation",
+        "Oppenauer 氧化",
+        "欧芬脑尔氧化"
+      ]
     },
     {
       "id": "swern-氧化-dmso-草酰氯",
@@ -925,7 +1141,12 @@
       "reaction_type": "氧化",
       "related_groups": "醛·酮",
       "level": "本科",
-      "image": "swern-氧化-dmso-草酰氯.png"
+      "image": "swern-氧化-dmso-草酰氯.png",
+      "aliases": [
+        "Swern oxidation",
+        "Swern 氧化",
+        "斯文氧化"
+      ]
     },
     {
       "id": "dess-martin-氧化-dmp",
@@ -949,7 +1170,14 @@
       "reaction_type": "氧化",
       "related_groups": "醛·酮",
       "level": "本科",
-      "image": "dess-martin-氧化-dmp.png"
+      "image": "dess-martin-氧化-dmp.png",
+      "aliases": [
+        "Dess-Martin oxidation",
+        "Dess–Martin",
+        "Dess-Martin",
+        "DMP oxidation",
+        "戴斯-马丁氧化"
+      ]
     },
     {
       "id": "pinacol-重排-邻二醇-酮",
@@ -973,7 +1201,12 @@
       "reaction_type": "重排",
       "related_groups": "醛·酮",
       "level": "本科",
-      "image": "pinacol-重排-邻二醇-酮.png"
+      "image": "pinacol-重排-邻二醇-酮.png",
+      "aliases": [
+        "Pinacol rearrangement",
+        "Pinacol 重排",
+        "频哪醇重排"
+      ]
     },
     {
       "id": "醇的取代-socl2-氯化亚砜",
@@ -998,7 +1231,12 @@
       "reaction_type": "取代",
       "related_groups": "卤代烃",
       "level": "本科",
-      "image": "醇的取代-socl2-氯化亚砜.png"
+      "image": "醇的取代-socl2-氯化亚砜.png",
+      "aliases": [
+        "SOCl2 氯化",
+        "氯化亚砜取代",
+        "alcohol chlorination with SOCl2"
+      ]
     },
     {
       "id": "醇的取代-pbr3-三溴化磷",
@@ -1021,7 +1259,12 @@
       "reaction_type": "取代",
       "related_groups": "卤代烃",
       "level": "本科",
-      "image": "醇的取代-pbr3-三溴化磷.png"
+      "image": "醇的取代-pbr3-三溴化磷.png",
+      "aliases": [
+        "PBr3 溴代",
+        "三溴化磷取代",
+        "alcohol bromination with PBr3"
+      ]
     },
     {
       "id": "醇的氧化脱氢-催化脱氢",
@@ -1046,7 +1289,12 @@
       "reaction_type": "脱氢（氧化）",
       "related_groups": "醛·酮",
       "level": "本科",
-      "image": "醇的氧化脱氢-催化脱氢.png"
+      "image": "醇的氧化脱氢-催化脱氢.png",
+      "aliases": [
+        "catalytic dehydrogenation",
+        "醇催化脱氢",
+        "催化脱氢"
+      ]
     },
     {
       "id": "醇的取代试剂对比-hx-socl2-pbr3-tscl",
@@ -1071,7 +1319,12 @@
       "reaction_type": "取代",
       "related_groups": "卤代烃 / 磺酸酯",
       "level": "本科",
-      "image": "醇的取代试剂对比-hx-socl2-pbr3-tscl.png"
+      "image": "醇的取代试剂对比-hx-socl2-pbr3-tscl.png",
+      "aliases": [
+        "醇取代试剂对比",
+        "TsCl 磺酸酯",
+        "HX SOCl2 PBr3 TsCl"
+      ]
     },
     {
       "id": "醇的脱水与消除-酸催化-e1",
@@ -1095,7 +1348,13 @@
       "reaction_type": "消除",
       "related_groups": "烯烃",
       "level": "本科",
-      "image": "醇的脱水与消除-酸催化-e1.png"
+      "image": "醇的脱水与消除-酸催化-e1.png",
+      "aliases": [
+        "alcohol dehydration",
+        "醇脱水",
+        "酸催化脱水",
+        "醇的分子内脱水"
+      ]
     },
     {
       "id": "硫醇与硫醇盐的反应",
@@ -1121,7 +1380,13 @@
       "reaction_type": "取代 / 氧化 / 配位",
       "related_groups": "卤代烃",
       "level": "本科",
-      "image": "硫醇与硫醇盐的反应.png"
+      "image": "硫醇与硫醇盐的反应.png",
+      "aliases": [
+        "thiol/thiolate",
+        "硫醇盐亲核取代",
+        "二硫化物",
+        "硫醇反应"
+      ]
     },
     {
       "id": "claisen-重排-脂肪族-3-3-迁移",
@@ -1144,7 +1409,13 @@
       "reaction_type": "重排（[3,3]）",
       "related_groups": "醛·酮（γ,δ-不饱和）",
       "level": "本科",
-      "image": "claisen-重排-脂肪族-3-3-迁移.png"
+      "image": "claisen-重排-脂肪族-3-3-迁移.png",
+      "aliases": [
+        "Claisen rearrangement",
+        "Claisen 重排",
+        "克莱森重排",
+        "脂肪族 Claisen 重排"
+      ]
     },
     {
       "id": "claisen-重排-芳香族-烯丙基苯基醚",
@@ -1165,7 +1436,12 @@
       "reaction_type": "重排（[3,3]）",
       "related_groups": "酚",
       "level": "本科",
-      "image": "claisen-重排-芳香族-烯丙基苯基醚.png"
+      "image": "claisen-重排-芳香族-烯丙基苯基醚.png",
+      "aliases": [
+        "aromatic Claisen rearrangement",
+        "芳香族 Claisen 重排",
+        "烯丙基苯基醚重排"
+      ]
     },
     {
       "id": "负氢加成-nabh4-还原羰基",
@@ -1195,7 +1471,13 @@
       "reaction_type": "还原",
       "related_groups": "醇",
       "level": "本科",
-      "image": "负氢加成-nabh4-还原羰基.png"
+      "image": "负氢加成-nabh4-还原羰基.png",
+      "aliases": [
+        "NaBH4 reduction",
+        "硼氢化钠还原",
+        "负氢还原",
+        "NaBH4 还原"
+      ]
     },
     {
       "id": "baylis-hillman-反应-醛-活化烯烃",
@@ -1217,7 +1499,13 @@
       "reaction_type": "加成-消除",
       "related_groups": "烯烃",
       "level": "本科",
-      "image": "baylis-hillman-反应-醛-活化烯烃.png"
+      "image": "baylis-hillman-反应-醛-活化烯烃.png",
+      "aliases": [
+        "Baylis-Hillman reaction",
+        "Baylis–Hillman",
+        "Baylis Hillman",
+        "Morita-Baylis-Hillman"
+      ]
     },
     {
       "id": "缩醛与缩酮的形成",
@@ -1242,7 +1530,13 @@
       "reaction_type": "加成-取代",
       "related_groups": "醚 / 二醇",
       "level": "本科",
-      "image": "缩醛与缩酮的形成.png"
+      "image": "缩醛与缩酮的形成.png",
+      "aliases": [
+        "acetalization",
+        "缩醛化",
+        "缩酮化",
+        "缩醛反应"
+      ]
     },
     {
       "id": "硫代缩醛-缩硫醛-的形成",
@@ -1266,7 +1560,12 @@
       "reaction_type": "加成-取代",
       "related_groups": "含硫",
       "level": "本科",
-      "image": "硫代缩醛-缩硫醛-的形成.png"
+      "image": "硫代缩醛-缩硫醛-的形成.png",
+      "aliases": [
+        "thioacetalization",
+        "硫代缩醛化",
+        "缩硫酮"
+      ]
     },
     {
       "id": "硼氢化-氧化-烯烃反马氏水合",
@@ -1292,7 +1591,12 @@
       "reaction_type": "加成 + 氧化",
       "related_groups": "醇",
       "level": "本科",
-      "image": "硼氢化-氧化-烯烃反马氏水合.png"
+      "image": "硼氢化-氧化-烯烃反马氏水合.png",
+      "aliases": [
+        "hydroboration-oxidation",
+        "硼氢化氧化",
+        "硼氢化-氧化"
+      ]
     },
     {
       "id": "过氧化物效应-hbr-自由基反马氏加成",
@@ -1315,7 +1619,13 @@
       "reaction_type": "加成",
       "related_groups": "卤代烃",
       "level": "本科",
-      "image": "过氧化物效应-hbr-自由基反马氏加成.png"
+      "image": "过氧化物效应-hbr-自由基反马氏加成.png",
+      "aliases": [
+        "peroxide effect",
+        "Kharasch effect",
+        "反马氏 HBr 加成",
+        "过氧化物自由基加成"
+      ]
     },
     {
       "id": "羧酸的脱羧反应",
@@ -1341,7 +1651,12 @@
       "reaction_type": "脱羧",
       "related_groups": "烃",
       "level": "本科",
-      "image": "羧酸的脱羧反应.png"
+      "image": "羧酸的脱羧反应.png",
+      "aliases": [
+        "decarboxylation",
+        "脱羧",
+        "脱羧反应"
+      ]
     },
     {
       "id": "酰卤的制备-socl2",
@@ -1366,7 +1681,12 @@
       "reaction_type": "取代",
       "related_groups": "羧酸",
       "level": "本科",
-      "image": "酰卤的制备-socl2.png"
+      "image": "酰卤的制备-socl2.png",
+      "aliases": [
+        "acyl chloride preparation",
+        "SOCl2 制备酰氯",
+        "酰氯制备"
+      ]
     },
     {
       "id": "fries-重排-酚酯-酰基酚",
@@ -1392,7 +1712,12 @@
       "reaction_type": "重排",
       "related_groups": "酯 / 酚",
       "level": "本科",
-      "image": "fries-重排-酚酯-酰基酚.png"
+      "image": "fries-重排-酚酯-酰基酚.png",
+      "aliases": [
+        "Fries rearrangement",
+        "Fries 重排",
+        "弗里斯重排"
+      ]
     },
     {
       "id": "hofmann-降级-酰胺-伯胺",
@@ -1422,7 +1747,13 @@
       "reaction_type": "重排 / 降级",
       "related_groups": "胺（伯胺）",
       "level": "本科",
-      "image": "hofmann-降级-酰胺-伯胺.png"
+      "image": "hofmann-降级-酰胺-伯胺.png",
+      "aliases": [
+        "Hofmann degradation",
+        "Hofmann 降解",
+        "霍夫曼降级",
+        "霍夫曼降解"
+      ]
     },
     {
       "id": "rosenmund-还原-酰氯-醛",
@@ -1446,7 +1777,12 @@
       "reaction_type": "还原",
       "related_groups": "醛",
       "level": "本科",
-      "image": "rosenmund-还原-酰氯-醛.png"
+      "image": "rosenmund-还原-酰氯-醛.png",
+      "aliases": [
+        "Rosenmund reduction",
+        "Rosenmund 还原",
+        "罗森蒙德还原"
+      ]
     },
     {
       "id": "michael-加成-1-4-共轭加成",
@@ -1469,7 +1805,13 @@
       "reaction_type": "加成",
       "related_groups": "醛·酮（α,β-不饱和）",
       "level": "本科",
-      "image": "michael-加成-1-4-共轭加成.png"
+      "image": "michael-加成-1-4-共轭加成.png",
+      "aliases": [
+        "Michael addition",
+        "Michael 加成",
+        "迈克尔加成",
+        "1,4-共轭加成"
+      ]
     },
     {
       "id": "robinson-环化-螺环-六元环构建",
@@ -1490,7 +1832,12 @@
       "reaction_type": "加成 + 缩合",
       "related_groups": "烯烃",
       "level": "本科",
-      "image": "robinson-环化-螺环-六元环构建.png"
+      "image": "robinson-环化-螺环-六元环构建.png",
+      "aliases": [
+        "Robinson annulation",
+        "Robinson 环化",
+        "罗宾逊环化"
+      ]
     },
     {
       "id": "酸酐的制备",
@@ -1514,7 +1861,12 @@
       "reaction_type": "脱水 / 取代",
       "related_groups": "羧酸",
       "level": "本科",
-      "image": "酸酐的制备.png"
+      "image": "酸酐的制备.png",
+      "aliases": [
+        "acid anhydride preparation",
+        "酸酐制备",
+        "酸酐化"
+      ]
     },
     {
       "id": "酰胺的制备",
@@ -1540,7 +1892,12 @@
       "reaction_type": "酰化 / 缩合",
       "related_groups": "胺",
       "level": "本科",
-      "image": "酰胺的制备.png"
+      "image": "酰胺的制备.png",
+      "aliases": [
+        "amide preparation",
+        "酰胺化",
+        "酰胺制备"
+      ]
     },
     {
       "id": "金属氢化物还原-lialh4-nabh4",
@@ -1568,7 +1925,13 @@
       "reaction_type": "还原",
       "related_groups": "醛·酮 / 醇 / 胺",
       "level": "本科",
-      "image": "金属氢化物还原-lialh4-nabh4.png"
+      "image": "金属氢化物还原-lialh4-nabh4.png",
+      "aliases": [
+        "LiAlH4 reduction",
+        "NaBH4 reduction",
+        "氢化物还原",
+        "金属氢化物还原"
+      ]
     },
     {
       "id": "1-3-二羰基化合物的碳负离子",
@@ -1593,7 +1956,13 @@
       "reaction_type": "烷基化 / 酰基化 / 脱羧",
       "related_groups": "酯",
       "level": "本科",
-      "image": "1-3-二羰基化合物的碳负离子.png"
+      "image": "1-3-二羰基化合物的碳负离子.png",
+      "aliases": [
+        "1,3-dicarbonyl enolate",
+        "β-二羰基碳负离子",
+        "乙酰乙酸乙酯碳负离子",
+        "1,3-二羰基化合物"
+      ]
     },
     {
       "id": "酚的制备-碱熔-氯苯水解-异丙苯法-重氮盐水解",
@@ -1619,7 +1988,13 @@
       "reaction_type": "取代 / 水解 / 氧化",
       "related_groups": "芳香烃 / 含氮（重氮盐）",
       "level": "本科",
-      "image": "酚的制备-碱熔-氯苯水解-异丙苯法-重氮盐水解.png"
+      "image": "酚的制备-碱熔-氯苯水解-异丙苯法-重氮盐水解.png",
+      "aliases": [
+        "phenol preparation",
+        "酚的制备",
+        "异丙苯法",
+        "碱熔法"
+      ]
     },
     {
       "id": "ozonolysis",
@@ -1643,7 +2018,13 @@
       "reaction_type": "氧化裂解",
       "related_groups": "醛·酮 / 烯烃与二烯烃",
       "level": "本科",
-      "image": "ozonolysis_combined.png"
+      "image": "ozonolysis_combined.png",
+      "aliases": [
+        "ozonolysis",
+        "Criegee mechanism",
+        "臭氧分解",
+        "臭氧化"
+      ]
     },
     {
       "id": "alkane_radical_halogenation",
@@ -1670,7 +2051,13 @@
       "reaction_type": "自由基卤代",
       "related_groups": "卤代烃 / 烷烃与环烷烃",
       "level": "本科",
-      "image": "alkane_radical_halogenation.png"
+      "image": "alkane_radical_halogenation.png",
+      "aliases": [
+        "radical halogenation",
+        "自由基卤代",
+        "自由基取代",
+        "链反应"
+      ]
     },
     {
       "id": "alkane_halogenation_selectivity",
@@ -1695,7 +2082,12 @@
       "reaction_type": "自由基卤代",
       "related_groups": "卤代烃 / 烷烃与环烷烃",
       "level": "本科",
-      "image": "alkane_halogenation_selectivity.png"
+      "image": "alkane_halogenation_selectivity.png",
+      "aliases": [
+        "chlorination vs bromination",
+        "卤代选择性",
+        "氯化溴化选择性"
+      ]
     },
     {
       "id": "grignard_preparation",
@@ -1726,7 +2118,13 @@
       "reaction_type": "格氏试剂制备",
       "related_groups": "卤代烃 / 有机金属试剂",
       "level": "本科",
-      "image": "grignard_preparation.png"
+      "image": "grignard_preparation.png",
+      "aliases": [
+        "Grignard reagent preparation",
+        "格氏试剂制备",
+        "格氏试剂",
+        "格氏试剂制备反应"
+      ]
     },
     {
       "id": "hofmann_elimination",
@@ -1753,7 +2151,13 @@
       "reaction_type": "Hofmann消除",
       "related_groups": "烯烃与二烯烃 / 含氮化合物",
       "level": "本科",
-      "image": "hofmann_elimination.png"
+      "image": "hofmann_elimination.png",
+      "aliases": [
+        "Hofmann elimination",
+        "季铵碱消除",
+        "霍夫曼消除",
+        "Hofmann 消除"
+      ]
     },
     {
       "id": "perkin_reaction",
@@ -1778,7 +2182,13 @@
       "reaction_type": "Perkin缩合",
       "related_groups": "醛·酮 / 芳香烃 / 羧酸及其衍生物",
       "level": "本科",
-      "image": "perkin_reaction.png"
+      "image": "perkin_reaction.png",
+      "aliases": [
+        "Perkin reaction",
+        "Perkin 缩合",
+        "珀金反应",
+        "珀金缩合"
+      ]
     },
     {
       "id": "knoevenagel_reaction",
@@ -1804,7 +2214,12 @@
       "reaction_type": "Knoevenagel缩合",
       "related_groups": "羧酸及其衍生物 / 醛·酮",
       "level": "本科",
-      "image": "knoevenagel_reaction.png"
+      "image": "knoevenagel_reaction.png",
+      "aliases": [
+        "Knoevenagel condensation",
+        "Knoevenagel 缩合",
+        "克脑文盖尔缩合"
+      ]
     },
     {
       "id": "hx_addition_markovnikov",
@@ -1829,7 +2244,13 @@
       "reaction_type": "加成（亲电）",
       "related_groups": "卤代烃",
       "level": "本科",
-      "image": "hx_addition_markovnikov.png"
+      "image": "hx_addition_markovnikov.png",
+      "aliases": [
+        "Markovnikov addition",
+        "Markovnikov 规则",
+        "马氏规则",
+        "马氏加成"
+      ]
     },
     {
       "id": "epoxidation_hydrolysis",
@@ -1855,7 +2276,13 @@
       "reaction_type": "环氧化 / 水解",
       "related_groups": "醇·酚·醚",
       "level": "本科",
-      "image": "epoxidation_hydrolysis.png"
+      "image": "epoxidation_hydrolysis.png",
+      "aliases": [
+        "epoxidation",
+        "过氧酸环氧化",
+        "Prilezhaev 环氧化",
+        "烯烃环氧化"
+      ]
     },
     {
       "id": "conjugated_diene_addition",
@@ -1880,7 +2307,13 @@
       "reaction_type": "加成（共轭）",
       "related_groups": "烯烃与二烯烃",
       "level": "本科",
-      "image": "conjugated_diene_addition.png"
+      "image": "conjugated_diene_addition.png",
+      "aliases": [
+        "conjugated diene addition",
+        "1,4-加成",
+        "1,2-加成",
+        "共轭二烯加成"
+      ]
     },
     {
       "id": "acid_catalyzed_hydration",
@@ -1905,7 +2338,12 @@
       "reaction_type": "加成（水合）",
       "related_groups": "醇·酚·醚",
       "level": "本科",
-      "image": "acid_catalyzed_hydration.png"
+      "image": "acid_catalyzed_hydration.png",
+      "aliases": [
+        "acid-catalyzed hydration",
+        "酸催化水合",
+        "烯烃水合"
+      ]
     },
     {
       "id": "halohydrin_formation",
@@ -1929,7 +2367,13 @@
       "reaction_type": "加成（卤代醇）",
       "related_groups": "卤代烃 / 醇·酚·醚",
       "level": "本科",
-      "image": "halohydrin_formation.png"
+      "image": "halohydrin_formation.png",
+      "aliases": [
+        "halohydrin formation",
+        "卤代醇",
+        "次卤酸加成",
+        "卤代醇形成"
+      ]
     },
     {
       "id": "cis_dihydroxylation",
@@ -1953,7 +2397,13 @@
       "reaction_type": "氧化（顺式双羟基化）",
       "related_groups": "醇·酚·醚",
       "level": "本科",
-      "image": "cis_dihydroxylation.png"
+      "image": "cis_dihydroxylation.png",
+      "aliases": [
+        "syn dihydroxylation",
+        "顺式双羟基化",
+        "OsO4 二羟基化",
+        "KMnO4 顺式双羟基化"
+      ]
     },
     {
       "id": "kmno4_oxidative_cleavage",
@@ -1977,7 +2427,13 @@
       "reaction_type": "氧化（C=C 断裂）",
       "related_groups": "羧酸及其衍生物 / 醛·酮",
       "level": "本科",
-      "image": "kmno4_oxidative_cleavage.png"
+      "image": "kmno4_oxidative_cleavage.png",
+      "aliases": [
+        "oxidative cleavage",
+        "KMnO4 氧化断裂",
+        "烯烃氧化裂解",
+        "高锰酸钾氧化断裂"
+      ]
     },
     {
       "id": "lindlar_hydrogenation",
@@ -2002,7 +2458,13 @@
       "reaction_type": "还原（Lindlar 氢化）",
       "related_groups": "烯烃与二烯烃",
       "level": "本科",
-      "image": "lindlar_hydrogenation.png"
+      "image": "lindlar_hydrogenation.png",
+      "aliases": [
+        "Lindlar reduction",
+        "Lindlar 氢化",
+        "Lindlar 催化氢化",
+        "林德拉催化"
+      ]
     },
     {
       "id": "dissolving_metal_reduction",
@@ -2026,7 +2488,13 @@
       "reaction_type": "还原（溶解金属）",
       "related_groups": "烯烃与二烯烃",
       "level": "本科",
-      "image": "dissolving_metal_reduction.png"
+      "image": "dissolving_metal_reduction.png",
+      "aliases": [
+        "dissolving metal reduction",
+        "Na/NH3 还原",
+        "液氨钠还原",
+        "Birch-type 还原"
+      ]
     },
     {
       "id": "acetylene_dimerization_trimerization",
@@ -2050,7 +2518,13 @@
       "reaction_type": "聚合（二聚/三聚）",
       "related_groups": "芳香烃",
       "level": "本科",
-      "image": "acetylene_dimerization_trimerization.png"
+      "image": "acetylene_dimerization_trimerization.png",
+      "aliases": [
+        "acetylene dimerization",
+        "乙炔二聚",
+        "乙炔三聚",
+        "乙烯基乙炔"
+      ]
     },
     {
       "id": "allylic_halogenation",
@@ -2074,7 +2548,13 @@
       "reaction_type": "取代（自由基）",
       "related_groups": "卤代烃",
       "level": "本科",
-      "image": "allylic_halogenation.png"
+      "image": "allylic_halogenation.png",
+      "aliases": [
+        "allylic halogenation",
+        "烯丙位卤化",
+        "α-H 卤化",
+        "烯丙位取代"
+      ]
     },
     {
       "id": "alkyne_hcn_addition",
@@ -2097,7 +2577,13 @@
       "reaction_type": "加成（亲核）",
       "related_groups": "羧酸及其衍生物 / 醇·酚·醚",
       "level": "本科",
-      "image": "alkyne_hcn_addition.png"
+      "image": "alkyne_hcn_addition.png",
+      "aliases": [
+        "hydrocyanation",
+        "HCN 加成",
+        "丙烯腈",
+        "乙炔氢氰化"
+      ]
     },
     {
       "id": "terminal_alkyne_silver_copper_test",
@@ -2123,7 +2609,13 @@
       "reaction_type": "鉴别（端炔）",
       "related_groups": "有机金属试剂",
       "level": "本科",
-      "image": "terminal_alkyne_silver_copper_test.png"
+      "image": "terminal_alkyne_silver_copper_test.png",
+      "aliases": [
+        "terminal alkyne test",
+        "炔银",
+        "炔亚铜",
+        "端炔鉴别"
+      ]
     },
     {
       "id": "sodium_acetylide_sn2",
@@ -2148,7 +2640,13 @@
       "reaction_type": "取代（SN2）",
       "related_groups": "卤代烃",
       "level": "本科",
-      "image": "sodium_acetylide_sn2.png"
+      "image": "sodium_acetylide_sn2.png",
+      "aliases": [
+        "alkynylation",
+        "端炔烷基化",
+        "炔钠烷基化",
+        "碳链延长"
+      ]
     },
     {
       "id": "alkyne_formaldehyde_addition",
@@ -2173,7 +2671,13 @@
       "reaction_type": "加成（亲核）",
       "related_groups": "醇·酚·醚",
       "level": "本科",
-      "image": "alkyne_formaldehyde_addition.png"
+      "image": "alkyne_formaldehyde_addition.png",
+      "aliases": [
+        "acetylide addition",
+        "炔丙醇",
+        "Reppe 炔醇合成",
+        "炔负离子加成"
+      ]
     },
     {
       "id": "vicinal_dihalide_to_alkyne",
@@ -2197,7 +2701,12 @@
       "reaction_type": "消除（两次 E2）",
       "related_groups": "卤代烃",
       "level": "本科",
-      "image": "vicinal_dihalide_to_alkyne.png"
+      "image": "vicinal_dihalide_to_alkyne.png",
+      "aliases": [
+        "dihaloalkane dehydrohalogenation",
+        "两次消除制炔",
+        "邻二卤代烷制炔"
+      ]
     },
     {
       "id": "hcn_addition_cyanohydrin",
@@ -2222,7 +2731,13 @@
       "reaction_type": "亲核加成（HCN）",
       "related_groups": "羧酸及其衍生物",
       "level": "本科",
-      "image": "hcn_addition_cyanohydrin.png"
+      "image": "hcn_addition_cyanohydrin.png",
+      "aliases": [
+        "cyanohydrin formation",
+        "氰醇",
+        "HCN 加成",
+        "氰醇合成"
+      ]
     },
     {
       "id": "bisulfite_addition",
@@ -2247,7 +2762,12 @@
       "reaction_type": "亲核加成（NaHSO₃）",
       "related_groups": "含硫化合物",
       "level": "本科",
-      "image": "bisulfite_addition.png"
+      "image": "bisulfite_addition.png",
+      "aliases": [
+        "bisulfite addition",
+        "亚硫酸氢钠加成",
+        "α-羟基磺酸钠"
+      ]
     },
     {
       "id": "nitrogen_nucleophile_condensation",
@@ -2275,7 +2795,15 @@
       "reaction_type": "亲核加成–脱水缩合",
       "related_groups": "含氮化合物",
       "level": "本科",
-      "image": "nitrogen_nucleophile_condensation.png"
+      "image": "nitrogen_nucleophile_condensation.png",
+      "aliases": [
+        "imine formation",
+        "oxime formation",
+        "hydrazone formation",
+        "亚胺",
+        "肟",
+        "腙"
+      ]
     },
     {
       "id": "beckmann_rearrangement",
@@ -2300,7 +2828,12 @@
       "reaction_type": "重排",
       "related_groups": "羧酸及其衍生物",
       "level": "本科",
-      "image": "beckmann_rearrangement.png"
+      "image": "beckmann_rearrangement.png",
+      "aliases": [
+        "Beckmann rearrangement",
+        "Beckmann 重排",
+        "贝克曼重排"
+      ]
     },
     {
       "id": "pinacol_coupling",
@@ -2324,7 +2857,13 @@
       "reaction_type": "还原（双分子偶联）",
       "related_groups": "醇·酚·醚",
       "level": "本科",
-      "image": "pinacol_coupling.png"
+      "image": "pinacol_coupling.png",
+      "aliases": [
+        "pinacol coupling",
+        "频哪醇偶联",
+        "双分子还原",
+        "频哪醇偶联反应"
+      ]
     },
     {
       "id": "keto_enol_tautomerism",
@@ -2347,7 +2886,13 @@
       "reaction_type": "互变异构",
       "related_groups": "醛·酮",
       "level": "本科",
-      "image": "keto_enol_tautomerism.png"
+      "image": "keto_enol_tautomerism.png",
+      "aliases": [
+        "keto-enol tautomerism",
+        "酮-烯醇互变",
+        "酮式和烯醇式",
+        "互变异构"
+      ]
     },
     {
       "id": "alpha_halogenation",
@@ -2373,7 +2918,13 @@
       "reaction_type": "卤化（亲电取代）",
       "related_groups": "卤代烃",
       "level": "本科",
-      "image": "alpha_halogenation.png"
+      "image": "alpha_halogenation.png",
+      "aliases": [
+        "alpha-halogenation",
+        "α-卤化",
+        "烯醇卤化",
+        "α-H 卤化"
+      ]
     },
     {
       "id": "haloform_reaction",
@@ -2399,7 +2950,12 @@
       "reaction_type": "卤化–裂解（卤仿）",
       "related_groups": "羧酸及其衍生物",
       "level": "本科",
-      "image": "haloform_reaction.png"
+      "image": "haloform_reaction.png",
+      "aliases": [
+        "haloform reaction",
+        "卤仿反应",
+        "碘仿反应"
+      ]
     },
     {
       "id": "baeyer_villiger_oxidation",
@@ -2425,7 +2981,13 @@
       "reaction_type": "氧化（插氧）",
       "related_groups": "羧酸及其衍生物",
       "level": "本科",
-      "image": "baeyer_villiger_oxidation.png"
+      "image": "baeyer_villiger_oxidation.png",
+      "aliases": [
+        "Baeyer-Villiger oxidation",
+        "Baeyer–Villiger 氧化",
+        "拜耳-维利格氧化",
+        "Baeyer-Villiger"
+      ]
     },
     {
       "id": "gabriel_synthesis",
@@ -2450,7 +3012,12 @@
       "reaction_type": "亲核取代–水解（Gabriel）",
       "related_groups": "卤代烃",
       "level": "本科",
-      "image": "28-01_Gabriel合成_KingDraw.png"
+      "image": "28-01_Gabriel合成_KingDraw.png",
+      "aliases": [
+        "Gabriel synthesis",
+        "Gabriel 合成",
+        "加布里埃尔合成"
+      ]
     },
     {
       "id": "amine_alkylation",
@@ -2473,7 +3040,12 @@
       "reaction_type": "亲核取代（烷基化）",
       "related_groups": "卤代烃",
       "level": "本科",
-      "image": "28-02_胺的烃基化_KingDraw.png"
+      "image": "28-02_胺的烃基化_KingDraw.png",
+      "aliases": [
+        "amine alkylation",
+        "胺的烷基化",
+        "胺烃基化"
+      ]
     },
     {
       "id": "amide_nitrile_reduction",
@@ -2495,7 +3067,13 @@
       "reaction_type": "还原",
       "related_groups": "羧酸及其衍生物",
       "level": "本科",
-      "image": "28-03_酰胺腈还原_KingDraw.png"
+      "image": "28-03_酰胺腈还原_KingDraw.png",
+      "aliases": [
+        "amide reduction",
+        "nitrile reduction",
+        "酰胺还原",
+        "腈还原"
+      ]
     },
     {
       "id": "reductive_amination",
@@ -2516,7 +3094,12 @@
       "reaction_type": "还原胺化",
       "related_groups": "醛·酮",
       "level": "本科",
-      "image": "28-04_还原胺化_KingDraw.png"
+      "image": "28-04_还原胺化_KingDraw.png",
+      "aliases": [
+        "reductive amination",
+        "还原胺化",
+        "还原胺化反应"
+      ]
     },
     {
       "id": "leuckart_eschweiler_clarke",
@@ -2538,7 +3121,13 @@
       "reaction_type": "还原胺化/甲基化",
       "related_groups": "醛·酮",
       "level": "本科",
-      "image": "28-05_Leuckart_ESClarke_KingDraw.png"
+      "image": "28-05_Leuckart_ESClarke_KingDraw.png",
+      "aliases": [
+        "Leuckart reaction",
+        "Eschweiler-Clarke",
+        "Leuckart 还原胺化",
+        "Eschweiler–Clarke 甲基化"
+      ]
     },
     {
       "id": "curtius_rearrangement",
@@ -2561,7 +3150,12 @@
       "reaction_type": "重排",
       "related_groups": "羧酸及其衍生物",
       "level": "本科",
-      "image": "28-06_Curtius重排_KingDraw.png"
+      "image": "28-06_Curtius重排_KingDraw.png",
+      "aliases": [
+        "Curtius rearrangement",
+        "Curtius 重排",
+        "库尔提斯重排"
+      ]
     },
     {
       "id": "schmidt_rearrangement",
@@ -2583,7 +3177,12 @@
       "reaction_type": "重排",
       "related_groups": "羧酸及其衍生物",
       "level": "本科",
-      "image": "28-07_Schmidt重排_KingDraw.png"
+      "image": "28-07_Schmidt重排_KingDraw.png",
+      "aliases": [
+        "Schmidt reaction",
+        "Schmidt 重排",
+        "施密特重排"
+      ]
     },
     {
       "id": "hinsberg_reaction",
@@ -2606,7 +3205,13 @@
       "reaction_type": "酰基化/鉴别",
       "related_groups": "苯磺酰氯",
       "level": "本科",
-      "image": "28-08_Hinsberg反应_KingDraw.png"
+      "image": "28-08_Hinsberg反应_KingDraw.png",
+      "aliases": [
+        "Hinsberg test",
+        "Hinsberg 反应",
+        "兴斯堡反应",
+        "兴斯伯格反应"
+      ]
     },
     {
       "id": "nitrosation_primary_amine",
@@ -2628,7 +3233,12 @@
       "reaction_type": "重氮化",
       "related_groups": "芳香烃",
       "level": "本科",
-      "image": "28-09_伯胺重氮化_KingDraw.png"
+      "image": "28-09_伯胺重氮化_KingDraw.png",
+      "aliases": [
+        "diazotization",
+        "伯胺重氮化",
+        "重氮化反应"
+      ]
     },
     {
       "id": "nitrosation_secondary_tertiary",
@@ -2650,7 +3260,13 @@
       "reaction_type": "亚硝化",
       "related_groups": "含氮化合物",
       "level": "本科",
-      "image": "28-10_仲叔胺亚硝化_KingDraw.png"
+      "image": "28-10_仲叔胺亚硝化_KingDraw.png",
+      "aliases": [
+        "N-nitrosation",
+        "N-亚硝胺",
+        "亚硝胺",
+        "亚硝化"
+      ]
     },
     {
       "id": "diazonium_substitution",
@@ -2675,7 +3291,13 @@
       "reaction_type": "重氮盐取代",
       "related_groups": "芳香烃",
       "level": "本科",
-      "image": "28-11_重氮盐取代_KingDraw.png"
+      "image": "28-11_重氮盐取代_KingDraw.png",
+      "aliases": [
+        "Sandmeyer reaction",
+        "Sandmeyer 反应",
+        "重氮盐取代",
+        "脱氨基"
+      ]
     },
     {
       "id": "azo_coupling",
@@ -2698,7 +3320,12 @@
       "reaction_type": "偶氮偶联",
       "related_groups": "芳香烃",
       "level": "本科",
-      "image": "28-12_偶氮偶联_KingDraw.png"
+      "image": "28-12_偶氮偶联_KingDraw.png",
+      "aliases": [
+        "azo coupling",
+        "偶氮偶联",
+        "重氮偶联"
+      ]
     },
     {
       "id": "carboxylic_acid_preparation",
@@ -2723,7 +3350,13 @@
       "reaction_type": "制备",
       "related_groups": "醛·酮 / 卤代烃",
       "level": "本科",
-      "image": "26-01_羧酸制备_KingDraw.png"
+      "image": "26-01_羧酸制备_KingDraw.png",
+      "aliases": [
+        "carboxylic acid preparation",
+        "羧酸制备",
+        "腈水解",
+        "羧酸制备通法"
+      ]
     },
     {
       "id": "grignard_co2_carboxylation",
@@ -2747,7 +3380,13 @@
       "reaction_type": "亲核加成–酸化",
       "related_groups": "有机金属试剂",
       "level": "本科",
-      "image": "26-02_格氏加CO2_KingDraw.png"
+      "image": "26-02_格氏加CO2_KingDraw.png",
+      "aliases": [
+        "Grignard carboxylation",
+        "Grignard + CO2",
+        "格氏试剂制备羧酸",
+        "格氏试剂加二氧化碳"
+      ]
     },
     {
       "id": "hvz_alpha_halogenation",
@@ -2771,7 +3410,14 @@
       "reaction_type": "α-卤化",
       "related_groups": "羧酸及其衍生物",
       "level": "本科",
-      "image": "26-03_羧酸α卤化_KingDraw.png"
+      "image": "26-03_羧酸α卤化_KingDraw.png",
+      "aliases": [
+        "Hell-Volhard-Zelinsky",
+        "HVZ",
+        "HVZ 反应",
+        "Hell–Volhard–Zelinsky",
+        "羧酸 α-H 卤化"
+      ]
     },
     {
       "id": "kolbe_electrolysis",
@@ -2794,7 +3440,13 @@
       "reaction_type": "电解脱羧偶联",
       "related_groups": "烷烃与环烷烃",
       "level": "本科",
-      "image": "26-04_Kolbe电解_KingDraw.png"
+      "image": "26-04_Kolbe电解_KingDraw.png",
+      "aliases": [
+        "Kolbe electrolysis",
+        "Kolbe 电解",
+        "脱羧偶联",
+        "科尔贝电解"
+      ]
     },
     {
       "id": "hunsdiecker_reaction",
@@ -2817,7 +3469,12 @@
       "reaction_type": "脱羧卤化",
       "related_groups": "卤代烃",
       "level": "本科",
-      "image": "26-05_Hunsdiecker_KingDraw.png"
+      "image": "26-05_Hunsdiecker_KingDraw.png",
+      "aliases": [
+        "Hunsdiecker reaction",
+        "Hunsdiecker 脱羧",
+        "汉斯迪克反应"
+      ]
     },
     {
       "id": "kochi_decarboxylation",
@@ -2841,7 +3498,12 @@
       "reaction_type": "氧化脱羧氯化",
       "related_groups": "卤代烃",
       "level": "本科",
-      "image": "26-06_Kochi脱羧_KingDraw.png"
+      "image": "26-06_Kochi脱羧_KingDraw.png",
+      "aliases": [
+        "Kochi decarboxylation",
+        "Kochi 脱羧",
+        "Kochi 反应"
+      ]
     },
     {
       "id": "dicarboxylic_acid_heating",
@@ -2865,7 +3527,13 @@
       "reaction_type": "受热反应",
       "related_groups": "羧酸及其衍生物",
       "level": "本科",
-      "image": "26-07_二元酸受热_KingDraw.png"
+      "image": "26-07_二元酸受热_KingDraw.png",
+      "aliases": [
+        "dicarboxylic acid pyrolysis",
+        "二元酸受热",
+        "二元酸受热规律",
+        "脱羧脱水"
+      ]
     },
     {
       "id": "haloacid_reactions",
@@ -2888,7 +3556,12 @@
       "reaction_type": "亲核取代 / 消除",
       "related_groups": "羧酸及其衍生物",
       "level": "本科",
-      "image": "26-08_卤代酸反应_KingDraw.png"
+      "image": "26-08_卤代酸反应_KingDraw.png",
+      "aliases": [
+        "halo acid reactions",
+        "卤代酸反应",
+        "卤代酸"
+      ]
     },
     {
       "id": "hydroxyacid_heating",
@@ -2911,7 +3584,13 @@
       "reaction_type": "受热脱水",
       "related_groups": "羧酸及其衍生物",
       "level": "本科",
-      "image": "26-09_羟基酸受热_KingDraw.png"
+      "image": "26-09_羟基酸受热_KingDraw.png",
+      "aliases": [
+        "hydroxy acid pyrolysis",
+        "羟基酸受热",
+        "交酯",
+        "内酯"
+      ]
     },
     {
       "id": "reformatsky_reaction",
@@ -2933,7 +3612,13 @@
       "reaction_type": "锌烯醇盐加成",
       "related_groups": "醛·酮",
       "level": "本科",
-      "image": "26-10_Reformatsky_KingDraw.png"
+      "image": "26-10_Reformatsky_KingDraw.png",
+      "aliases": [
+        "Reformatsky reaction",
+        "Reformatsky 反应",
+        "雷福尔马茨基",
+        "Reformatsky 烯化"
+      ]
     },
     {
       "id": "phenol_electrophilic_substitution",
@@ -2958,7 +3643,14 @@
       "reaction_type": "亲电取代",
       "related_groups": "芳香烃",
       "level": "本科",
-      "image": "11-01_酚亲电取代_KingDraw.png"
+      "image": "11-01_酚亲电取代_KingDraw.png",
+      "aliases": [
+        "phenol EAS",
+        "酚的亲电取代",
+        "酚卤化",
+        "酚的硝化",
+        "酚的磺化"
+      ]
     },
     {
       "id": "phenol_friedel_crafts_acylation",
@@ -2980,7 +3672,12 @@
       "reaction_type": "Friedel–Crafts 酰基化",
       "related_groups": "芳香烃",
       "level": "本科",
-      "image": "11-02_酚FriedelCrafts_KingDraw.png"
+      "image": "11-02_酚FriedelCrafts_KingDraw.png",
+      "aliases": [
+        "phenol Friedel-Crafts",
+        "酚的傅克酰基化",
+        "酚的 Friedel-Crafts 酰基化"
+      ]
     },
     {
       "id": "reimer_tiemann_reaction",
@@ -3002,7 +3699,13 @@
       "reaction_type": "甲酰化",
       "related_groups": "芳香烃",
       "level": "本科",
-      "image": "11-03_ReimerTiemann_KingDraw.png"
+      "image": "11-03_ReimerTiemann_KingDraw.png",
+      "aliases": [
+        "Reimer-Tiemann",
+        "Reimer–Tiemann 反应",
+        "赖默-蒂曼",
+        "赖默-蒂曼反应"
+      ]
     },
     {
       "id": "kolbe_schmitt_reaction",
@@ -3023,7 +3726,13 @@
       "reaction_type": "羧化",
       "related_groups": "芳香烃",
       "level": "本科",
-      "image": "11-04_KolbeSchmitt_KingDraw.png"
+      "image": "11-04_KolbeSchmitt_KingDraw.png",
+      "aliases": [
+        "Kolbe-Schmitt",
+        "Kolbe–Schmitt 反应",
+        "科尔贝-施密特",
+        "科尔贝-施密特反应"
+      ]
     },
     {
       "id": "phenol_oxidation_quinone",
@@ -3045,7 +3754,13 @@
       "reaction_type": "氧化",
       "related_groups": "醛·酮",
       "level": "本科",
-      "image": "11-05_酚氧化成醌_KingDraw.png"
+      "image": "11-05_酚氧化成醌_KingDraw.png",
+      "aliases": [
+        "phenol oxidation",
+        "酚氧化成醌",
+        "苯酚氧化",
+        "苯酚氧化成醌"
+      ]
     },
     {
       "id": "williamson_ether_synthesis",
@@ -3067,7 +3782,13 @@
       "reaction_type": "亲核取代（SN2）",
       "related_groups": "卤代烃",
       "level": "本科",
-      "image": "11-06_Williamson醚合成_KingDraw.png"
+      "image": "11-06_Williamson醚合成_KingDraw.png",
+      "aliases": [
+        "Williamson ether synthesis",
+        "Williamson 醚合成",
+        "威廉姆森醚合成",
+        "威廉姆逊醚合成"
+      ]
     },
     {
       "id": "ether_hi_cleavage",
@@ -3090,7 +3811,13 @@
       "reaction_type": "醚键断裂",
       "related_groups": "卤代烃",
       "level": "本科",
-      "image": "11-07_醚键HI断裂_KingDraw.png"
+      "image": "11-07_醚键HI断裂_KingDraw.png",
+      "aliases": [
+        "ether cleavage",
+        "HI 断醚",
+        "醚键断裂",
+        "醚键的断裂"
+      ]
     },
     {
       "id": "ether_peroxide_formation",
@@ -3113,7 +3840,13 @@
       "reaction_type": "自动氧化",
       "related_groups": "含硫化合物",
       "level": "本科",
-      "image": "11-08_醚过氧化物_KingDraw.png"
+      "image": "11-08_醚过氧化物_KingDraw.png",
+      "aliases": [
+        "peroxide formation",
+        "ether autoxidation",
+        "醚过氧化物",
+        "醚自动氧化"
+      ]
     },
     {
       "id": "epoxide_acid_opening",
@@ -3134,7 +3867,12 @@
       "reaction_type": "酸催化开环",
       "related_groups": "醚",
       "level": "本科",
-      "image": "11-09_环氧化物酸开环_KingDraw.png"
+      "image": "11-09_环氧化物酸开环_KingDraw.png",
+      "aliases": [
+        "acid-catalyzed epoxide opening",
+        "环氧酸催化开环",
+        "环氧化物酸催化开环"
+      ]
     },
     {
       "id": "epoxide_base_opening",
@@ -3154,7 +3892,12 @@
       "reaction_type": "碱催化开环",
       "related_groups": "醚",
       "level": "本科",
-      "image": "11-10_环氧化物碱开环_KingDraw.png"
+      "image": "11-10_环氧化物碱开环_KingDraw.png",
+      "aliases": [
+        "base-catalyzed epoxide opening",
+        "环氧碱催化开环",
+        "环氧化物碱催化开环"
+      ]
     },
     {
       "id": "phenol_fecl3_test",
@@ -3177,7 +3920,13 @@
       "reaction_type": "显色反应",
       "related_groups": "含氮化合物",
       "level": "本科",
-      "image": "11-11_酚FeCl3显色_KingDraw.png"
+      "image": "11-11_酚FeCl3显色_KingDraw.png",
+      "aliases": [
+        "FeCl3 test",
+        "酚与三氯化铁显色",
+        "三氯化铁显色",
+        "FeCl3 显色"
+      ]
     },
     {
       "id": "nucleophilic_acyl_substitution",
@@ -3200,7 +3949,14 @@
       "reaction_type": "亲核酰基取代",
       "related_groups": "羧酸及其衍生物",
       "level": "本科",
-      "image": "27-01_羧酸衍生物亲核取代_KingDraw.png"
+      "image": "27-01_羧酸衍生物亲核取代_KingDraw.png",
+      "aliases": [
+        "nucleophilic acyl substitution",
+        "亲核酰基取代",
+        "羧酸衍生物水解",
+        "醇解",
+        "氨解"
+      ]
     },
     {
       "id": "acyl_derivative_reactivity_order",
@@ -3222,7 +3978,12 @@
       "reaction_type": "反应活性",
       "related_groups": "羧酸及其衍生物",
       "level": "本科",
-      "image": "27-02_羧酸衍生物活性顺序_KingDraw.png"
+      "image": "27-02_羧酸衍生物活性顺序_KingDraw.png",
+      "aliases": [
+        "reactivity order of acid derivatives",
+        "羧酸衍生物活性顺序",
+        "羧酸衍生物的反应活性顺序"
+      ]
     },
     {
       "id": "dieckmann_condensation",
@@ -3243,7 +4004,13 @@
       "reaction_type": "分子内 Claisen",
       "related_groups": "羧酸及其衍生物",
       "level": "本科",
-      "image": "27-03_Dieckmann缩合_KingDraw.png"
+      "image": "27-03_Dieckmann缩合_KingDraw.png",
+      "aliases": [
+        "Dieckmann condensation",
+        "Dieckmann 缩合",
+        "狄克曼缩合",
+        "分子内 Claisen 缩合"
+      ]
     },
     {
       "id": "acyl_derivative_grignard",
@@ -3266,7 +4033,13 @@
       "reaction_type": "加成–取代",
       "related_groups": "有机金属试剂",
       "level": "本科",
-      "image": "27-04_衍生物加格氏_KingDraw.png"
+      "image": "27-04_衍生物加格氏_KingDraw.png",
+      "aliases": [
+        "Grignard addition to acid derivatives",
+        "RLi 加成",
+        "酰氯加格氏",
+        "羧酸衍生物加格氏"
+      ]
     },
     {
       "id": "transesterification",
@@ -3287,7 +4060,12 @@
       "reaction_type": "酯交换",
       "related_groups": "羧酸及其衍生物",
       "level": "本科",
-      "image": "27-05_酯交换_KingDraw.png"
+      "image": "27-05_酯交换_KingDraw.png",
+      "aliases": [
+        "transesterification",
+        "酯交换反应",
+        "酯交换"
+      ]
     },
     {
       "id": "benzene_sulfonation",
@@ -3308,7 +4086,12 @@
       "reaction_type": "磺化",
       "related_groups": "芳香烃",
       "level": "本科",
-      "image": "10-01_苯磺化_KingDraw.png"
+      "image": "10-01_苯磺化_KingDraw.png",
+      "aliases": [
+        "sulfonation of benzene",
+        "苯磺化",
+        "苯的磺化反应"
+      ]
     },
     {
       "id": "benzene_halogenation",
@@ -3329,7 +4112,13 @@
       "reaction_type": "卤代",
       "related_groups": "芳香烃",
       "level": "本科",
-      "image": "10-02_苯卤代_KingDraw.png"
+      "image": "10-02_苯卤代_KingDraw.png",
+      "aliases": [
+        "halogenation of benzene",
+        "苯卤代",
+        "苯氯化",
+        "苯溴化"
+      ]
     },
     {
       "id": "fc_alkylation",
@@ -3351,7 +4140,13 @@
       "reaction_type": "Friedel–Crafts 烷基化",
       "related_groups": "芳香烃",
       "level": "本科",
-      "image": "10-03_FC烷基化_KingDraw.png"
+      "image": "10-03_FC烷基化_KingDraw.png",
+      "aliases": [
+        "Friedel-Crafts alkylation",
+        "Friedel–Crafts 烷基化",
+        "傅克烷基化",
+        "傅-克烷基化"
+      ]
     },
     {
       "id": "naphthalene_electrophilic_substitution",
@@ -3372,7 +4167,13 @@
       "reaction_type": "亲电取代",
       "related_groups": "芳香烃",
       "level": "本科",
-      "image": "10-04_萘亲电取代_KingDraw.png"
+      "image": "10-04_萘亲电取代_KingDraw.png",
+      "aliases": [
+        "naphthalene EAS",
+        "萘亲电取代",
+        "α-萘取代",
+        "萘的亲电取代"
+      ]
     },
     {
       "id": "naphthalene_redox",
@@ -3392,7 +4193,13 @@
       "reaction_type": "氧化/还原",
       "related_groups": "芳香烃",
       "level": "本科",
-      "image": "10-05_萘氧化还原_KingDraw.png"
+      "image": "10-05_萘氧化还原_KingDraw.png",
+      "aliases": [
+        "naphthalene oxidation",
+        "naphthalene reduction",
+        "萘氧化",
+        "萘还原"
+      ]
     },
     {
       "id": "benzene_addition_oxidation",
@@ -3412,7 +4219,13 @@
       "reaction_type": "加成/氧化",
       "related_groups": "芳香烃",
       "level": "本科",
-      "image": "10-06_苯环氧化加成_KingDraw.png"
+      "image": "10-06_苯环氧化加成_KingDraw.png",
+      "aliases": [
+        "benzene addition",
+        "benzene oxidation",
+        "苯加成",
+        "苯氧化"
+      ]
     },
     {
       "id": "alkene_sulfuric_acid_hydration",
@@ -3433,7 +4246,13 @@
       "reaction_type": "水合",
       "related_groups": "烯烃与二烯烃",
       "level": "本科",
-      "image": "143_烯烃硫酸间接水合_KingDraw.png"
+      "image": "143_烯烃硫酸间接水合_KingDraw.png",
+      "aliases": [
+        "sulfuric acid hydration",
+        "硫酸间接水合",
+        "烷基硫酸氢酯",
+        "烯烃间接水合"
+      ]
     },
     {
       "id": "alkyne_hydroboration_oxidation",
@@ -3457,7 +4276,12 @@
       "reaction_type": "不饱和烃",
       "related_groups": "炔烃",
       "level": "本科",
-      "image": "144_炔烃硼氢化氧化_KingDraw.png"
+      "image": "144_炔烃硼氢化氧化_KingDraw.png",
+      "aliases": [
+        "alkyne hydroboration",
+        "炔烃硼氢化氧化",
+        "炔烃硼氢化-氧化"
+      ]
     },
     {
       "id": "alkyne_alcohol_vinyl_ether",
@@ -3479,7 +4303,12 @@
       "reaction_type": "炔烃",
       "related_groups": "炔烃",
       "level": "本科",
-      "image": "145_炔烃醇乙烯基醚_KingDraw.png"
+      "image": "145_炔烃醇乙烯基醚_KingDraw.png",
+      "aliases": [
+        "vinyl ether synthesis",
+        "乙烯基醚合成",
+        "乙炔与醇加成"
+      ]
     },
     {
       "id": "alkene_addition_polymerization",
@@ -3501,7 +4330,13 @@
       "reaction_type": "聚合",
       "related_groups": "烯烃与二烯烃",
       "level": "本科",
-      "image": "146_烯烃加聚_KingDraw.png"
+      "image": "146_烯烃加聚_KingDraw.png",
+      "aliases": [
+        "addition polymerization",
+        "加聚反应",
+        "聚乙烯",
+        "烯烃加聚"
+      ]
     },
     {
       "id": "acetylene_preparation_cac2",
@@ -3521,7 +4356,13 @@
       "reaction_type": "制备",
       "related_groups": "炔烃",
       "level": "本科",
-      "image": "147_乙炔制备_KingDraw.png"
+      "image": "147_乙炔制备_KingDraw.png",
+      "aliases": [
+        "acetylene preparation",
+        "电石制乙炔",
+        "CaC2 水解",
+        "乙炔制备"
+      ]
     },
     {
       "id": "alkene_alkyne_preparation_overview",
@@ -3543,7 +4384,14 @@
       "reaction_type": "制备",
       "related_groups": "烯烃与二烯烃",
       "level": "本科",
-      "image": "148_烯烃炔烃制法_KingDraw.png"
+      "image": "148_烯烃炔烃制法_KingDraw.png",
+      "aliases": [
+        "alkene alkyne preparation",
+        "醇脱水",
+        "脱卤化氢",
+        "烯烃制备",
+        "炔烃制备"
+      ]
     },
     {
       "id": "tollens_fehling_test",
@@ -3566,7 +4414,14 @@
       "reaction_type": "醛的鉴别",
       "related_groups": "醛·酮",
       "level": "本科",
-      "image": "149_醛的鉴别_TollensFehling_KingDraw.png"
+      "image": "149_醛的鉴别_TollensFehling_KingDraw.png",
+      "aliases": [
+        "Tollens test",
+        "Fehling test",
+        "银镜反应",
+        "斐林反应",
+        "托伦斯反应"
+      ]
     },
     {
       "id": "carbonyl_catalytic_hydrogenation",
@@ -3589,7 +4444,12 @@
       "reaction_type": "还原",
       "related_groups": "醇·酚·醚",
       "level": "本科",
-      "image": "150_醛酮催化加氢_KingDraw.png"
+      "image": "150_醛酮催化加氢_KingDraw.png",
+      "aliases": [
+        "catalytic hydrogenation of carbonyls",
+        "醛酮催化加氢",
+        "醛酮加氢"
+      ]
     },
     {
       "id": "ketone_strong_oxidation",
@@ -3610,7 +4470,13 @@
       "reaction_type": "氧化",
       "related_groups": "羧酸及其衍生物",
       "level": "本科",
-      "image": "151_酮强氧化_KingDraw.png"
+      "image": "151_酮强氧化_KingDraw.png",
+      "aliases": [
+        "ketone oxidation",
+        "酮的强氧化",
+        "C–C 断裂",
+        "酮氧化"
+      ]
     },
     {
       "id": "terminal_alkyne_carbonyl_addition",
@@ -3631,7 +4497,12 @@
       "reaction_type": "炔丙醇",
       "related_groups": "炔烃",
       "level": "本科",
-      "image": "152_端炔加醛酮_KingDraw.png"
+      "image": "152_端炔加醛酮_KingDraw.png",
+      "aliases": [
+        "alkynyl addition to carbonyls",
+        "炔醇合成",
+        "端炔加醛酮"
+      ]
     },
     {
       "id": "alcohol_sodium_alkoxide",
@@ -3652,7 +4523,13 @@
       "reaction_type": "质子转移",
       "related_groups": "有机金属试剂",
       "level": "本科",
-      "image": "153_醇与钠_KingDraw.png"
+      "image": "153_醇与钠_KingDraw.png",
+      "aliases": [
+        "alcohol acidity",
+        "醇与钠",
+        "醇钠制备",
+        "醇钠"
+      ]
     },
     {
       "id": "alcohol_intermolecular_etherification",
@@ -3673,7 +4550,13 @@
       "reaction_type": "取代",
       "related_groups": "醚",
       "level": "本科",
-      "image": "154_醇分子间脱水成醚_KingDraw.png"
+      "image": "154_醇分子间脱水成醚_KingDraw.png",
+      "aliases": [
+        "intermolecular dehydration of alcohols",
+        "醇分子间脱水",
+        "乙醚制备",
+        "成醚"
+      ]
     },
     {
       "id": "phenol_acidity",
@@ -3695,7 +4578,13 @@
       "reaction_type": "酸碱",
       "related_groups": "芳香烃",
       "level": "本科",
-      "image": "155_酚的酸性_KingDraw.png"
+      "image": "155_酚的酸性_KingDraw.png",
+      "aliases": [
+        "phenol acidity",
+        "苯酚酸性",
+        "酚钠",
+        "酚的酸性"
+      ]
     },
     {
       "id": "phenol_etherification_esterification",
@@ -3717,7 +4606,13 @@
       "reaction_type": "取代/酰基化",
       "related_groups": "醚",
       "level": "本科",
-      "image": "156_酚成醚成酯_KingDraw.png"
+      "image": "156_酚成醚成酯_KingDraw.png",
+      "aliases": [
+        "phenol etherification",
+        "phenol esterification",
+        "酚成醚",
+        "酚成酯"
+      ]
     },
     {
       "id": "epoxide_preparation",
@@ -3738,7 +4633,13 @@
       "reaction_type": "成环",
       "related_groups": "烯烃与二烯烃",
       "level": "本科",
-      "image": "157_环氧化物制备_KingDraw.png"
+      "image": "157_环氧化物制备_KingDraw.png",
+      "aliases": [
+        "epoxide preparation",
+        "环氧化物制备",
+        "环氧乙烷制备",
+        "卤代醇闭环"
+      ]
     },
     {
       "id": "haworth_synthesis",
@@ -3760,7 +4661,13 @@
       "reaction_type": "合成",
       "related_groups": "芳香烃",
       "level": "本科",
-      "image": "158_Haworth合成_KingDraw.png"
+      "image": "158_Haworth合成_KingDraw.png",
+      "aliases": [
+        "Haworth synthesis",
+        "Haworth 合成",
+        "稠环芳烃合成",
+        "Haworth 反应"
+      ]
     },
     {
       "id": "naphthalene_fc_acylation",
@@ -3780,7 +4687,12 @@
       "reaction_type": "Friedel–Crafts",
       "related_groups": "芳香烃",
       "level": "本科",
-      "image": "159_萘FC酰化_KingDraw.png"
+      "image": "159_萘FC酰化_KingDraw.png",
+      "aliases": [
+        "naphthalene Friedel-Crafts acylation",
+        "萘傅克酰化",
+        "萘的 Friedel-Crafts 酰化"
+      ]
     },
     {
       "id": "anthracene_oxidation_addition",
@@ -3801,7 +4713,14 @@
       "reaction_type": "氧化/加成",
       "related_groups": "醛·酮",
       "level": "本科",
-      "image": "160_蒽氧化加成_KingDraw.png"
+      "image": "160_蒽氧化加成_KingDraw.png",
+      "aliases": [
+        "anthracene oxidation",
+        "anthracene addition",
+        "蒽氧化",
+        "蒽醌",
+        "蒽 9,10-加成"
+      ]
     },
     {
       "id": "carboxylate_esterification_halide",
@@ -3824,7 +4743,13 @@
       "reaction_type": "SN2",
       "related_groups": "卤代烃",
       "level": "本科",
-      "image": "161_羧酸盐成酯_KingDraw.png"
+      "image": "161_羧酸盐成酯_KingDraw.png",
+      "aliases": [
+        "carboxylate esterification",
+        "carboxylate alkylation",
+        "羧酸盐成酯",
+        "羧酸盐烷基化"
+      ]
     },
     {
       "id": "beta_haloacid_preparation",
@@ -3844,7 +4769,12 @@
       "reaction_type": "亲电加成",
       "related_groups": "羧酸及其衍生物",
       "level": "本科",
-      "image": "162_β卤代酸制备_KingDraw.png"
+      "image": "162_β卤代酸制备_KingDraw.png",
+      "aliases": [
+        "beta-halo acid preparation",
+        "β-卤代酸制备",
+        "β-卤代酸"
+      ]
     },
     {
       "id": "alpha_hydroxyacid_preparation",
@@ -3866,7 +4796,12 @@
       "reaction_type": "亲核加成–水解",
       "related_groups": "醛·酮",
       "level": "本科",
-      "image": "163_α羟基酸制备_KingDraw.png"
+      "image": "163_α羟基酸制备_KingDraw.png",
+      "aliases": [
+        "alpha-hydroxy acid preparation",
+        "α-羟基酸制备",
+        "氰醇水解"
+      ]
     },
     {
       "id": "beta_hydroxyacid_preparation",
@@ -3886,7 +4821,12 @@
       "reaction_type": "羟醛缩合–氧化",
       "related_groups": "醛·酮",
       "level": "本科",
-      "image": "164_β羟基酸制备_KingDraw.png"
+      "image": "164_β羟基酸制备_KingDraw.png",
+      "aliases": [
+        "beta-hydroxy acid preparation",
+        "β-羟基酸制备",
+        "β-羟基酸"
+      ]
     },
     {
       "id": "gamma_haloacid_lactonization",
@@ -3907,7 +4847,14 @@
       "reaction_type": "分子内 SN2",
       "related_groups": "醚",
       "level": "本科",
-      "image": "165_γ卤代酸内酯_KingDraw.png"
+      "image": "165_γ卤代酸内酯_KingDraw.png",
+      "aliases": [
+        "halolactonization",
+        "γ-内酯",
+        "δ-内酯",
+        "卤代酸内酯化",
+        "内酯化"
+      ]
     },
     {
       "id": "alkane_vapor_nitration_sulfonation",
@@ -3929,7 +4876,14 @@
       "reaction_type": "自由基取代",
       "related_groups": "烷烃与环烷烃",
       "level": "本科",
-      "image": "166_烷烃硝化磺化_KingDraw.png"
+      "image": "166_烷烃硝化磺化_KingDraw.png",
+      "aliases": [
+        "vapor phase nitration",
+        "alkane sulfonation",
+        "烷烃硝化",
+        "烷烃磺化",
+        "气相硝化"
+      ]
     },
     {
       "id": "ester_preparation_overview",
@@ -3950,7 +4904,13 @@
       "reaction_type": "酯化",
       "related_groups": "羧酸及其衍生物",
       "level": "本科",
-      "image": "167_酯制备路线汇总_KingDraw.png"
+      "image": "167_酯制备路线汇总_KingDraw.png",
+      "aliases": [
+        "ester preparation",
+        "酯的制备",
+        "酯化路线",
+        "酯的制备汇总"
+      ]
     },
     {
       "id": "amine_acylation",
@@ -3972,7 +4932,14 @@
       "reaction_type": "酰胺化",
       "related_groups": "羧酸及其衍生物",
       "level": "本科",
-      "image": "168_胺酰基化_KingDraw.png"
+      "image": "168_胺酰基化_KingDraw.png",
+      "aliases": [
+        "amine acylation",
+        "amide formation",
+        "胺酰化",
+        "酰胺化",
+        "胺的酰基化"
+      ]
     }
   ]
 }
