@@ -16,6 +16,8 @@
 .rxn-line:before{content:"";position:absolute;left:0;right:9px;top:50%;border-top:2px solid #1a365d}
 .rxn-line:after{content:"";position:absolute;right:0;top:50%;margin-top:-5px;border-left:10px solid #1a365d;border-top:5px solid transparent;border-bottom:5px solid transparent}
 .rxn-type{font-size:11.5px;color:#2a4a7f;font-weight:600;line-height:1.35;margin-top:2px}
+.cond-source{display:inline-block;font-size:11px;font-weight:700;color:#2a4a7f;background:#ebf4ff;border:1px solid #bee3f8;border-radius:99px;padding:2px 9px;margin:-4px 0 8px}
+.cond-source.warn{color:#975a16;background:#fffaf0;border-color:#f6ad55}
 .route-schemes{display:flex;flex-direction:column;gap:2px}
 .route-sub{font-size:11px;color:#718096}
 /* The route panel now owns the per-step reaction scheme; suppress the old duplicate pair in step cards. */

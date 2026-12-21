@@ -19,7 +19,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 CACHE_DIR = PROJECT_ROOT / "cache" / "mechanism_match"
 TTL_SECONDS = int(os.environ.get("ORGCHEMBUDDY_MATCH_CACHE_TTL", str(7 * 24 * 3600)))
 MAX_ENTRIES = 500
-PROMPT_VERSION = "v4"
+# v5: 醇氧化按产物选择机理卡（伯醇→醛优先 PCC/DMP），并让条件表读卡片 condition_profile。
+PROMPT_VERSION = "v5"
 
 _MEM: Dict[str, Dict[str, Any]] = {}
 _MEM_MAX = 100

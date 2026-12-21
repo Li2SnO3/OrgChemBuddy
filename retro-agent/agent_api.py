@@ -165,6 +165,17 @@ class LabManualRequest(BaseModel):
     steps: list[dict] = []
 
 
+def _as_condition_list(value) -> list:
+    """conditions 归一化成 list[str]：字符串不再被逐字符拆开（audit F05）；℃ 统一成 °C。"""
+    if isinstance(value, str):
+        items = [value] if value.strip() else []
+    elif isinstance(value, (list, tuple)):
+        items = [str(x) for x in value if str(x).strip()]
+    else:
+        items = []
+    return [x.replace("℃", "°C") for x in items]
+
+
 @app.post("/api/mechanism/match-route")
 def mechanism_match_route(request: MatchRouteRequest) -> dict:
     return mechanism_match_service.analyze_route(request.text or "")
@@ -189,6 +200,7 @@ def mechanism_conditions(request: ConditionsRequest) -> dict:
     import experiment_design
 
     parsed = []
+    input_conditions = []
     for s in (request.steps or [])[:12]:
         if not isinstance(s, dict):
             continue
@@ -196,11 +208,15 @@ def mechanism_conditions(request: ConditionsRequest) -> dict:
         sb = str(s.get("to_smiles") or s.get("to") or "").strip()
         if not sa or not sb:
             continue
+        cond = _as_condition_list(s.get("conditions"))
+        if cond:
+            input_conditions.append("；".join(cond))
         parsed.append({
             "from_smiles": sa,
             "to_smiles": sb,
             "reaction_type": str(s.get("reaction_type") or ""),
-            "conditions": s.get("conditions") or [],
+            "conditions": cond,
+            "mechanisms": s.get("mechanisms") or [],
         })
     if not parsed:
         return {"ok": False, "error": "没有可用的步骤，无法生成条件表。"}
@@ -215,6 +231,7 @@ def mechanism_conditions(request: ConditionsRequest) -> dict:
             "reaction_type": p["reaction_type"],
             "reaction_condition": p["conditions"],
             "reaction_template": "",
+            "mechanisms": p.get("mechanisms") or [],
         })
 
     synthetic = {
@@ -233,7 +250,12 @@ def mechanism_conditions(request: ConditionsRequest) -> dict:
         design = experiment_design.build_experiment_design(synthetic)
     except Exception as exc:
         return {"ok": False, "error": f"条件表生成失败：{exc}"}
-    return {"ok": True, "design": design}
+    return {
+        "ok": True,
+        "design": design,
+        "safety_notice": mechanism_match_service.SAFETY_NOTICE,
+        "credibility": mechanism_match_service.conditions_credibility(input_conditions),
+    }
 
 
 def _steps_to_synthetic(steps: list) -> tuple[list, dict]:
@@ -249,7 +271,8 @@ def _steps_to_synthetic(steps: list) -> tuple[list, dict]:
             "from_smiles": sa,
             "to_smiles": sb,
             "reaction_type": str(s.get("reaction_type") or ""),
-            "conditions": s.get("conditions") or [],
+            "conditions": _as_condition_list(s.get("conditions")),
+            "mechanisms": s.get("mechanisms") or [],
         })
     steps_history = []
     for i, p in enumerate(reversed(parsed)):
@@ -260,6 +283,7 @@ def _steps_to_synthetic(steps: list) -> tuple[list, dict]:
             "reaction_type": p["reaction_type"],
             "reaction_condition": p["conditions"],
             "reaction_template": "",
+            "mechanisms": p.get("mechanisms") or [],
         })
     synthetic = {
         "parsed_request": {"target_name": parsed[-1].get("to_smiles") if parsed else ""},
@@ -345,7 +369,13 @@ def mechanism_lab_manual(request: LabManualRequest) -> dict:
         )
         if not path:
             return {"ok": False, "error": "实验报告生成失败。"}
-        return {"ok": True, "url": f"/lab-manual/{path.name}", "filename": path.name}
+        return {
+            "ok": True,
+            "url": f"/lab-manual/{path.name}",
+            "filename": path.name,
+            "safety_notice": mechanism_match_service.SAFETY_NOTICE,
+            "credibility": mechanism_match_service.conditions_credibility([]),
+        }
     except Exception as exc:
         return {"ok": False, "error": f"实验报告生成失败：{exc}"}
 
@@ -426,6 +456,8 @@ def complete_route(request: CompleteRouteRequest) -> dict:
         return {"ok": False, "error": "路线补全结果缺少有效步骤。"}
 
     matched = mechanism_match_service._match_parsed(parsed)
+    if str(route.get("source") or "").strip().lower() == "llm":
+        matched = mechanism_match_service.add_llm_route_source(matched)
     route_text = "\n".join(route_lines)
 
     # 补全路线也写入匹配缓存，这样左侧历史会立即出现，点开还能秒回结果。
@@ -454,6 +486,7 @@ def complete_route(request: CompleteRouteRequest) -> dict:
         "source": route.get("source") or "unknown",
         "n_steps": len(parsed),
         "steps": matched.get("steps") or [],
+        "credibility": matched.get("credibility") or {},
         "error": matched.get("error") or "",
     }
 

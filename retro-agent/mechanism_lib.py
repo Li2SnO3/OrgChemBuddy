@@ -40,7 +40,7 @@ FAMILY_TO_MECH: Dict[str, List[str]] = {
     "ester_reduction": ["64"],
     "amide_reduction": ["64"],
     "carboxylic_acid_reduction": ["64"],
-    "alcohol_oxidation": ["18", "35"],
+    "alcohol_oxidation": ["18", "35", "36", "39"],
     "aromatic_sidechain_oxidation": ["31"],
     "alkene_hydrogenation": ["21"],
     "alkyne_reduction": ["21"],
@@ -302,7 +302,8 @@ def _delta_ids(step: Dict[str, Any]) -> set:
     if "amide" in p and (("carboxylic_acid" in r) or ("acyl_halide" in r)):
         ids |= {"63"}
     if "aldehyde" in p and "primary_alcohol" in r:
-        ids |= {"18"}
+        # 伯醇→醛要停在醛：PCC / Dess–Martin，而不是 Jones 的强氧化条件。
+        ids |= {"36", "39"}
     if "ketone" in p and "secondary_alcohol" in r:
         ids |= {"18"}
     if "carboxylic_acid" in p and ("aldehyde" in r or "primary_alcohol" in r):
@@ -389,6 +390,7 @@ def match_step(step: Dict[str, Any], limit: int = 2) -> List[Dict[str, Any]]:
                     "group": it.get("functional_group", ""),
                     "related": it.get("related_groups", ""),
                     "score": score,
+                    "match_source": "local_rule",
                 }
                 for score, it in kw_rank[:limit]
             ]
@@ -398,6 +400,7 @@ def match_step(step: Dict[str, Any], limit: int = 2) -> List[Dict[str, Any]]:
             "id": it["id"], "title": it["title"], "url": it["url"],
             "group": it.get("functional_group", ""), "related": it.get("related_groups", ""),
             "score": score,
+            "match_source": "local_rule",
         }
         for score, it in scored[:limit]
     ]
@@ -472,7 +475,11 @@ def catalog(limit: int = 120) -> str:
 
 
 def by_ids(ids: List[str]) -> List[Dict[str, Any]]:
-    """严格按 AI 选中的 id 返回条目；不存在或空列表就返回空。"""
+    """严格按 AI 选中的 id 返回条目；不存在或空列表就返回空。
+
+    可信度规范 v0.1 §5.3：AI 自选 ≠ 规则命中。不得再写 score=20 / confidence="高"，
+    统一标为 match_source="llm_selected"、score=None、confidence="未复核"。
+    """
     wanted = [str(x).strip() for x in (ids or []) if str(x).strip()]
     if not wanted:
         return []
@@ -485,6 +492,24 @@ def by_ids(ids: List[str]) -> List[Dict[str, Any]]:
         out.append({
             "id": it["id"], "title": it["title"], "url": it["url"],
             "group": it.get("functional_group", ""),
-            "score": 20, "confidence": "高",
+            "score": None, "confidence": "未复核",
+            "match_source": "llm_selected",
         })
     return out
+
+
+def index_source(item_id: str) -> Optional[Dict[str, Any]]:
+    """按 mechanism_library/index.json 中的真实条目构造 credibility.sources 条目。
+
+    只给出 index 里实际存在的 id / title / no；不编造书名、页码、URL 或 DOI。
+    """
+    for it in load_items():
+        if it.get("id") == item_id:
+            return {
+                "source_type": "mechanism_library",
+                "title": it["title"],
+                "locator": "mechanism_library/index.json#items[id=" + str(it["id"]) + "]",
+                "evidence_level": "mechanism_library",
+                "note": "自建图库条目 no=" + str(it.get("no", "")) + "；该条目无逐条一手出处",
+            }
+    return None

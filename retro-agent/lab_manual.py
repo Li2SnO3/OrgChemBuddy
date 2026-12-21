@@ -216,6 +216,19 @@ def generate_lab_manual(
             )
         else:
             parts.append(f"<div class='rxn-scheme'><div class='rxn-mol'>{_structure_html(product, structures)}</div></div>")
+        csrc = str(row.get("condition_source") or "reaction_type_rule")
+        if csrc == "mechanism_card":
+            parts.append(
+                "<div class='cond-source' data-card-id='" + _esc(row.get("condition_card_id") or "") + "'>"
+                "条件依据：机理卡《" + _esc(row.get("condition_card_title") or "") + "》</div>"
+            )
+        elif csrc == "unmapped_card":
+            parts.append(
+                "<div class='cond-source warn' data-card-id='" + _esc(row.get("condition_card_id") or "") + "'>"
+                "条件依据：未绑定（命中的机理卡暂无对应条件模板，下面为反应类型通用建议）</div>"
+            )
+        else:
+            parts.append("<div class='cond-source warn'>条件依据：未绑定机理卡（以下为反应类型通用建议，需教师审核）</div>")
         parts.append("<ul>")
         if reagent_text:
             parts.append(f"<li><b>推荐试剂：</b>{_esc(reagent_text)}</li>")

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -274,6 +274,35 @@
   @media(max-width:900px){ header{padding:16px 128px 16px 18px;min-height:auto} .hd-row{flex-wrap:wrap;gap:12px} .brand-emblem{height:60px;top:20px} .brand-logo{display:block;width:54px;height:54px;right:14px;top:50%} .header-actions{right:78px;gap:6px} .header-actions a,.header-actions button{width:34px;height:34px;font-size:16px} .hd-meta{flex:1 1 100%} header h1{white-space:normal;font-size:1.8rem} .hd-actions{width:100%;justify-content:flex-start;margin-left:0;flex-wrap:wrap;align-self:flex-start;margin-bottom:0} .wrap.chat-wrap{padding:14px} }
   @media(max-width:600px){ header{padding:14px 106px 14px 14px} .brand-emblem{height:52px;top:16px} .brand-logo{width:44px;height:44px;right:10px} .header-actions{right:62px;gap:5px} .header-actions a,.header-actions button{width:30px;height:30px;font-size:14px} header h1{font-size:1.5rem} }
 </style>
+
+<style>
+  /* ── 可信度层（credibility spec v0.1）：学生可见的证据等级 / 来源 / 未验证 / 局限 / 安全提示 ── */
+  .credibility-banner{margin:0 0 14px;padding:11px 16px;border:1px solid #f6ad55;border-left:5px solid #dd6b20;border-radius:10px;background:#fffaf0;color:#7b341e;font-size:13px;line-height:1.65;font-weight:700}
+  .cred-panel{margin:0 0 12px;padding:10px 12px;border:1px solid #cbd5e0;border-left:4px solid #4a5568;border-radius:9px;background:#f7fafc;font-size:12px;line-height:1.65;white-space:normal}
+  .cred-panel[data-evidence-level="llm_inference"]{border-left-color:#dd6b20;background:#fffaf0}
+  .cred-panel[data-evidence-level="missing"]{border-left-color:#a0aec0;background:#f7fafc}
+  .cred-panel[data-evidence-level="rule"]{border-left-color:#3182ce;background:#ebf8ff}
+  .cred-panel[data-evidence-level="mechanism_library"]{border-left-color:#38a169;background:#f0fff4}
+  .cred-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:3px}
+  .cred-badge{display:inline-block;padding:1px 8px;border-radius:99px;background:#1a365d;color:#fff;font-size:11px;font-weight:700}
+  .cred-conf{font-weight:700;color:#2d3748}
+  .cred-conf-reason{color:#4a5568}
+  .cred-partial{font-weight:700;color:#975a16}
+  .cred-sub{font-weight:700;color:#4a5568;margin-top:6px}
+  .cred-sources,.cred-unverified,.cred-limitations{margin:4px 0 0;padding-left:18px}
+  .cred-sources li,.cred-unverified li,.cred-limitations li{margin:2px 0}
+  .cred-sources code{font-family:Consolas,monospace;font-size:11px;word-break:break-all}
+  .cred-flags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+  .cred-flag{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:99px;background:#edf2f7;border:1px solid #cbd5e0;color:#4a5568}
+  .cred-flag.warn{background:#fff5f5;border-color:#feb2b2;color:#9b2c2c;font-weight:700}
+  .safety-notice{margin:8px 0 10px;padding:10px 12px;border:1px solid #f6ad55;border-left:5px solid #dd6b20;border-radius:8px;background:#fffaf0;color:#7b341e;font-size:13px;line-height:1.65;font-weight:700}
+  .mech-source-chip{display:inline-block;font-size:10px;border-radius:99px;padding:1px 7px;margin-bottom:4px}
+  .mech-source-chip.local{background:#ebf4ff;color:#1a365d;border:1px solid #90cdf4}
+  .mech-source-chip.llm{background:#fff5f5;color:#9b2c2c;border:1px solid #feb2b2;font-weight:700}
+  .mech-source-chip.unknown{background:#f7fafc;color:#718096;border:1px solid #e2e8f0}
+  .ai-unverified{display:inline-block;margin-top:6px;font-size:10.5px;border-radius:99px;padding:1px 8px;background:#fff5f5;border:1px solid #feb2b2;color:#9b2c2c;font-weight:700}
+  .answer-text{white-space:pre-wrap}
+</style>
 </head>
 <body>
 
@@ -302,6 +331,7 @@
 </header>
 
 <div class="wrap chat-wrap">
+  <div id="credibility-disclaimer" class="credibility-banner" role="note">⚠️ 本页机理图与实验条件由自建图库、规则与 AI 生成，未经实验验证，需教师审核，不构成实验操作方案。</div>
   <div class="chat-shell">
     <div class="composer">
       <div class="composer-head"><b>① 输入区</b><span>输入目标让 AI 设计路线，或粘贴一条已有路线；结果出来后可直接追问</span></div>
@@ -393,6 +423,67 @@
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ── 可信度层（credibility spec v0.1）：所有文案都来自响应字段，不再只放一行脚注 ── */
+const CRED_EVIDENCE_LABELS={textbook:'教材',mechanism_library:'自建图库',rule:'规则',llm_inference:'模型推测',missing:'暂无来源'};
+const CRED_FLAG_LABELS={
+  no_match:'未匹配',partial_match:'部分步骤暂无匹配',weak_match:'弱相关候选 · 未核实',
+  llm_parsed_route:'AI 解析路线',llm_designed_route:'AI 设计路线 · 未验证',llm_selected_mechanism:'AI 自选 · 未复核',
+  llm_generated_conditions:'AI 条件 · 未验证',llm_generated_answer:'AI 生成 · 待核对',unverified_route:'路线未验证',
+  smiles_unverified:'SMILES 未验证',smiles_parse_failed:'SMILES 解析失败',input_conditions_unverified:'输入条件未核对',
+  rule_only:'规则建议',not_sop:'不是实验 SOP',no_safety_screening:'未做试剂危害筛查',
+  library_no_primary_source:'图库无逐条出处',no_source:'暂无来源',local_fallback:'本地规则回退'
+};
+const CRED_FLAG_WARN=new Set(['no_match','partial_match','weak_match','llm_parsed_route','llm_designed_route','llm_selected_mechanism','llm_generated_conditions','unverified_route','smiles_unverified','smiles_parse_failed','input_conditions_unverified','not_sop','no_safety_screening']);
+const SAFETY_NOTICE_FALLBACK='⚠️ 条件为规则建议或模型生成，仅供学习参考，不是可直接照做的实验 SOP；须经任课教师审核，并核对教材、试剂安全数据（SDS）与实验室条件后方可安排实验。系统不预测产率，未做试剂危害筛查。';
+
+function credPanelHtml(cred, steps){
+  if(!cred || typeof cred!=='object'){
+    return '<section class="cred-panel cred-legacy" data-evidence-level="unknown">'
+      +'<div class="cred-head"><span class="cred-badge">暂无来源 · 未验证</span></div>'
+      +'<div class="cred-unverified">旧记录或旧版响应：没有可信度信息，建议重新匹配；本结果未经实验验证，需教师审核，不构成实验操作方案。</div>'
+      +'</section>';
+  }
+  const level=String(cred.evidence_level||'missing');
+  const label=cred.evidence_label||CRED_EVIDENCE_LABELS[level]||level;
+  const sources=Array.isArray(cred.sources)?cred.sources:[];
+  const flags=Array.isArray(cred.flags)?cred.flags:[];
+  const claims=Array.isArray(cred.unverified_claims)?cred.unverified_claims:[];
+  const lims=Array.isArray(cred.limitations)?cred.limitations:[];
+  const srcLabel=s=>CRED_EVIDENCE_LABELS[s&&s.source_type]||(s&&s.source_type)||'来源';
+  const srcHtml=sources.length?('<div class="cred-sub">来源</div><ul class="cred-sources">'+sources.map(s=>{
+    const loc=s&&s.locator?(' · <code>'+esc(s.locator)+'</code>'):'';
+    const note=s&&s.note?(' <span class="hint">（'+esc(s.note)+'）</span>'):'';
+    return '<li><b>'+esc(srcLabel(s))+'</b> · '+esc(s&&s.title||'')+loc+note+'</li>';
+  }).join('')+'</ul>'):'';
+  const flagHtml=flags.length?('<div class="cred-flags">'+flags.map(f=>'<span class="cred-flag'+(CRED_FLAG_WARN.has(f)?' warn':'')+'" data-flag="'+esc(f)+'">'+esc(CRED_FLAG_LABELS[f]||f)+'</span>').join('')+'</div>'):'';
+  const claimHtml=claims.length?('<div class="cred-sub">未验证 / 待核对</div><ul class="cred-unverified">'+claims.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>'):'';
+  const limHtml=lims.length?('<div class="cred-sub">局限</div><ul class="cred-limitations">'+lims.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>'):'';
+  let partial='';
+  if(flags.indexOf('partial_match')>=0 && Array.isArray(steps)){
+    const m=steps.filter(s=>s&&Array.isArray(s.mechanisms)&&s.mechanisms.length).length;
+    partial='<span class="cred-partial">部分步骤暂无匹配（'+m+'/'+steps.length+' 步有候选）</span>';
+  }
+  return '<section class="cred-panel" data-evidence-level="'+esc(level)+'">'
+    +'<div class="cred-head"><span class="cred-badge">证据等级：'+esc(label)+'</span>'
+    +'<span class="cred-conf">定性可信度：'+esc(cred.confidence||'未评级')+'</span>'+partial+'</div>'
+    +'<div class="cred-conf-reason">'+esc(cred.confidence_reason||'')+'</div>'
+    +flagHtml+srcHtml+claimHtml+limHtml+'</section>';
+}
+
+function mechSourceChip(m){
+  const ms=m&&m.match_source||'';
+  if(ms==='llm_selected'){
+    return '<span class="mech-source-chip llm" data-match-source="llm_selected">AI 自选 · 未复核</span>';
+  }
+  if(ms==='local_rule'||ms==='local_fallback'){
+    const sc=(m.score==null)?'未评分':('规则分 '+m.score+'，非概率');
+    const tag=ms==='local_fallback'?'本地匹配 · 回退':'本地匹配';
+    return '<span class="mech-source-chip local" data-match-source="'+esc(ms)+'">'+tag+' · '+esc(m.confidence||'—')+'（'+esc(sc)+'）</span>';
+  }
+  return '<span class="mech-source-chip unknown" data-match-source="unknown">来源未标注 · 未复核</span>';
+}
+
 let FU={steps:[],route:'',history:[],request:'',changeCount:0};
 function setMsg(t,ok){const m=$('msg');m.className='msg '+(ok?'ok':'err');m.textContent=t;if(!t)m.className='msg';}
 
@@ -552,7 +643,7 @@ async function quickDesign(text,displayText,baseRequest,isChange){
     const d=await r.json();
     if(!r.ok||!d.ok) throw new Error(d.error||('HTTP '+r.status));
     bubble.innerHTML='';
-    render(d.steps,bubble,d.route_text||text);
+    render(d.steps,bubble,d.route_text||text,d.credibility,d.safety_notice);
     FU.request=baseRequest||text;
     FU.changeCount=isChange?(prevChange+1):0;
     setMsg('',false);
@@ -581,8 +672,10 @@ async function sendFollowup(q){
     });
     const d=await r.json();
     if(!r.ok||!d.ok) throw new Error(d.error||('HTTP '+r.status));
-    bubble.style.whiteSpace='pre-wrap';
-    bubble.textContent=d.answer||'（没有返回内容）';
+    bubble.style.whiteSpace='normal';
+    bubble.innerHTML='<div class="answer-text">'+esc(d.answer||'（没有返回内容）')+'</div>'
+      +'<div class="ai-unverified">AI 生成 · 待核对（可能不含教材出处）</div>'
+      +(d.credibility?credPanelHtml(d.credibility,FU.steps):'');
     FU.history.push({role:'assistant',content:d.answer||''});
   }catch(e){
     bubble.style.whiteSpace='pre-wrap';
@@ -626,7 +719,7 @@ async function matchRoute(){
     const d=await r.json();
     if(!r.ok||!d.ok) throw new Error(d.error||('HTTP '+r.status));
     bubble.innerHTML='';
-    render(d.steps,bubble,text);
+    render(d.steps,bubble,text,d.credibility);
     $('route').value='';
     setMsg('',false);
     try{ if(typeof sbLoadHistory==='function') sbLoadHistory(); }catch(_e){}
@@ -655,7 +748,7 @@ $('complete').onclick=async()=>{
     $('route').value=d.route_text||text;
     if((d.steps||[]).length){
       bubble.innerHTML='';
-      render(d.steps,bubble,d.route_text||text);
+      render(d.steps,bubble,d.route_text||text,d.credibility);
       setMsg('',false);
       try{ if(typeof sbLoadHistory==='function') sbLoadHistory(); }catch(_e){}
     }else{
@@ -681,14 +774,17 @@ function routeFlow(steps){
   return `<div class="route-panel"><div class="route-title">🧭 路线图</div><div class="route-flow">${html}</div></div>`;
 }
 
-function render(steps, container, routeText){
-  container.innerHTML=routeFlow(steps)+steps.map(s=>{
+function render(steps, container, routeText, credibility, safetyNotice){
+  steps=Array.isArray(steps)?steps:[];
+  const noticeHtml=(safetyNotice&&String(safetyNotice).trim())?('<div class="safety-notice" role="note">'+esc(safetyNotice)+'</div>'):'';
+  container.innerHTML=credPanelHtml(credibility, steps)+noticeHtml+routeFlow(steps)+steps.map(s=>{
     const mechs=(s.mechanisms||[]).length? s.mechanisms.map(m=>`
-      <a class="mcard" href="${esc(m.url)}" data-title="${esc(m.title)}" onclick="return openMechModal(event,this)">
+      <a class="mcard" href="${esc(m.url)}" data-title="${esc(m.title)}" data-match-source="${esc(m.match_source||'')}" onclick="return openMechModal(event,this)">
         <img src="${esc(m.url)}" alt="${esc(m.title)}" loading="lazy">
         <div class="cap">
+        ${mechSourceChip(m)}
         <div>${esc(m.title)}</div><div class="hint">${esc(m.group||'')}</div></div>
-      </a>`).join('') : '<div class="none">未匹配：机理库里没有对应这一步的机理图。</div>';
+      </a>`).join('') : '<div class="none">暂无匹配结果：本次未找到可确认的机理图（可能原因：图库未收录 / 模型未选中 / 本地匹配未命中）；这不等于该反应没有机理。</div>';
     return `<div class="step">
       <div class="step-head"><span class="step-no">第 ${s.index} 步</span>
         <span class="rxn">${esc(s.from)} → ${esc(s.to)}</span>
@@ -706,7 +802,7 @@ function render(steps, container, routeText){
   container.insertAdjacentHTML('beforeend','<div class="design-box"></div>');
   window.__lastSteps=steps||[];
   FU={steps:steps||[],route:(routeText||$('route').value||'').trim(),history:[],request:'',changeCount:0};
-  try{localStorage.setItem('ocb_last_match',JSON.stringify({steps:steps||[],route:FU.route,ts:Date.now()}));}catch(_e){}
+  try{localStorage.setItem('ocb_last_match',JSON.stringify({steps:steps||[],route:FU.route,ts:Date.now(),credibility:credibility||null,safetyNotice:safetyNotice||null}));}catch(_e){}
   loadDesign(steps, container.querySelector('.design-box'));
 }
 
@@ -720,20 +816,29 @@ async function loadDesign(steps, box){
     if(!r.ok||!d.ok) throw new Error(d.error||('HTTP '+r.status));
     const route=((d.design||{}).routes||[])[0];
     if(!route){box.innerHTML='';return;}
-    const rows=(route.steps||[]).map(s=>`<tr>
+    const rows=(route.steps||[]).map(s=>{
+      const src=s.condition_source||'';
+      const card=s.condition_card_title?('《'+s.condition_card_title+'》'):'';
+      const srcText=src==='mechanism_card'?('机理卡 '+card):(src==='unmapped_card'?'未绑定卡（通用）':'未绑定（通用）');
+      return `<tr>
       <td>${esc(String(s.step))}</td>
       <td>${esc(s.reaction_type||'')}</td>
       <td>${esc(s.reagents_text||'')}</td>
       <td>${esc(s.solvent||'')}</td>
       <td>${esc(s.temperature||'')}</td>
-      <td>${esc(s.time||'')}</td></tr>`).join('');
+      <td>${esc(s.time||'')}</td>
+      <td style="font-size:11px;max-width:150px" title="${esc(s.condition_card_id||'')}">${esc(srcText)}</td></tr>`;
+    }).join('');
     const gaps=(route.equipment_gaps||[]).length?`<div class="design-warn">设备缺口：${route.equipment_gaps.map(esc).join('、')}</div>`:'';
     const buy=(route.purchase_list||[]).length?`<div class="design-warn">需采购/补充：${route.purchase_list.map(esc).join('、')}</div>`:'';
+    const notice=(d.safety_notice&&String(d.safety_notice).trim())?String(d.safety_notice):SAFETY_NOTICE_FALLBACK;
     box.innerHTML=`<div class="design-section">
-      <h2>🧪 实验条件参数表</h2>
+      <h2>🧪 实验条件参数表（规则建议 · 待教师确认）</h2>
+      <div class="safety-notice" role="note">${esc(notice)}</div>
+      ${credPanelHtml(d.credibility, steps)}
       <div class="design-note">${esc((d.design||{}).note||'条件为规则建议值，需教师审核。')}</div>
       <div class="design-table-wrap"><table class="design-table">
-        <tr><th>步</th><th>反应类型</th><th>试剂</th><th>溶剂</th><th>温度</th><th>时间</th></tr>
+        <tr><th>步</th><th>反应类型</th><th>试剂</th><th>溶剂</th><th>温度</th><th>时间</th><th>条件依据</th></tr>
         ${rows}
       </table></div>
       ${gaps}${buy}
@@ -903,7 +1008,7 @@ sbLoadHistory();
     if(typeof data.ts==='number'&&Date.now()-data.ts>24*3600*1000) return;
     addChat('user',data.route||'上次路线');
     const bubble=addChat('ai');
-    render(data.steps,bubble,data.route||'');
+    render(data.steps,bubble,data.route||'',data.credibility,data.safetyNotice);
   }catch(_e){}
 })();
 </script>

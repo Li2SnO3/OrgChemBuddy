@@ -29,6 +29,217 @@ from chem_resolution import canonicalize_smiles, resolve_identifier
 
 _ARROWS = ["->", "→", "⟶", "—>", "=>", "⇒"]
 
+# ── 最小可信度层（credibility spec v0.1）─────────────────────────────────
+CRED_SPEC_VERSION = "0.1"
+EVIDENCE_LABELS: Dict[str, str] = {
+    "textbook": "教材",
+    "mechanism_library": "自建图库",
+    "rule": "规则",
+    "llm_inference": "模型推测",
+    "missing": "暂无来源",
+}
+_EVIDENCE_RANK = {
+    "textbook": 4,
+    "mechanism_library": 3,
+    "rule": 2,
+    "llm_inference": 1,
+    "missing": 0,
+}
+_CRED_REQUIRED_KEYS = (
+    "evidence_level", "confidence", "confidence_reason", "sources",
+    "unverified_claims", "flags", "limitations",
+)
+SAFETY_NOTICE = (
+    "⚠️ 条件为规则建议或模型生成，仅供学习参考，不是可直接照做的实验 SOP；"
+    "须经任课教师审核，并核对教材、试剂安全数据（SDS）与实验室条件后方可安排实验。"
+    "系统不预测产率，未做试剂危害筛查。"
+)
+
+
+def _uniq(items: List[Any]) -> List[Any]:
+    seen = set()
+    out = []
+    for x in items:
+        if x in seen:
+            continue
+        seen.add(x)
+        out.append(x)
+    return out
+
+
+def _llm_source(title: str, locator: str) -> Dict[str, Any]:
+    return {
+        "source_type": "llm_inference",
+        "title": title,
+        "locator": locator,
+        "evidence_level": "llm_inference",
+    }
+
+
+def _missing_source(note: str = "no_match") -> Dict[str, Any]:
+    return {
+        "source_type": "missing",
+        "title": "暂无来源",
+        "locator": "",
+        "evidence_level": "missing",
+        "note": note,
+    }
+
+
+def _dedupe_sources(sources: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    seen = set()
+    out = []
+    for s in sources:
+        if not isinstance(s, dict):
+            continue
+        key = (s.get("source_type"), s.get("locator"), s.get("title"))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(s)
+    return out
+
+
+def aggregate_evidence_level(sources: List[Dict[str, Any]]) -> str:
+    """§3.2：忽略 missing 后取最弱来源；全部 missing（或没有来源）→ missing。"""
+    levels = [
+        str(s.get("evidence_level") or "")
+        for s in (sources or [])
+        if isinstance(s, dict) and s.get("evidence_level") not in (None, "", "missing")
+    ]
+    if not levels:
+        return "missing"
+    return min(levels, key=lambda lv: _EVIDENCE_RANK.get(lv, 0))
+
+
+def _confidence_for(level: str) -> str:
+    """v0.1：confidence 只能是定性标签，并与 evidence_level 绑定（不得上调）。"""
+    if level == "textbook":
+        return "高"
+    if level == "mechanism_library":
+        return "中"
+    if level in ("rule", "llm_inference"):
+        return "低"
+    return "未评级"
+
+
+def _make_credibility(
+    sources: List[Dict[str, Any]],
+    flags: List[str],
+    unverified_claims: List[str],
+    limitations: List[str],
+    confidence_reason: str,
+) -> Dict[str, Any]:
+    sources = _dedupe_sources(list(sources or []))
+    if not sources:
+        sources = [_missing_source("not_provided")]
+    level = aggregate_evidence_level(sources)
+    return {
+        "spec_version": CRED_SPEC_VERSION,
+        "evidence_level": level,
+        "evidence_label": EVIDENCE_LABELS.get(level, ""),
+        "confidence": _confidence_for(level),
+        "confidence_reason": str(confidence_reason or "").strip() or "由来源等级确定（定性标签，不是概率）。",
+        "sources": sources,
+        "unverified_claims": _uniq([str(x) for x in (unverified_claims or []) if str(x).strip()]),
+        "flags": _uniq([str(x) for x in (flags or []) if str(x).strip()]),
+        "limitations": _uniq([str(x) for x in (limitations or []) if str(x).strip()])
+        or ["来源等级与未验证项以响应字段为准；本结果不构成实验方案。"],
+    }
+
+
+def _has_valid_credibility(result: Any) -> bool:
+    """缓存命中前的合法性检查：旧缓存（无 credibility）必须当作未命中重算。"""
+    if not isinstance(result, dict):
+        return False
+    cred = result.get("credibility")
+    if not isinstance(cred, dict):
+        return False
+    if any(k not in cred for k in _CRED_REQUIRED_KEYS):
+        return False
+    if cred.get("confidence") not in ("高", "中", "低", "未评级"):
+        return False
+    if not isinstance(cred.get("sources"), list) or not cred.get("sources"):
+        return False
+    if not isinstance(cred.get("limitations"), list) or not cred.get("limitations"):
+        return False
+    if not isinstance(cred.get("evidence_level"), str) or not cred.get("evidence_level"):
+        return False
+    return True
+
+
+def _format_mech(it: Dict[str, Any], match_source: Optional[str] = None) -> Dict[str, Any]:
+    """把检索条目规范成 mechanisms[]：
+
+    - LLM 自选：score=None、confidence="未复核"、match_source="llm_selected"；
+    - 本地规则：沿用旧规则分档（高/中/参考），match_source 为 local_rule / local_fallback。
+    """
+    ms = match_source or it.get("match_source") or "local_rule"
+    if ms == "llm_selected":
+        return {
+            "id": it["id"], "title": it["title"], "url": it["url"],
+            "group": it.get("group", ""),
+            "score": None, "confidence": "未复核",
+            "match_source": "llm_selected",
+        }
+    score = int(it.get("score") or 0)
+    if _is_generic_mechanism(it):
+        conf = "参考"
+    elif score >= 20:
+        conf = "高"
+    elif score >= 10:
+        conf = "中"
+    else:
+        conf = "参考"
+    return {
+        "id": it["id"], "title": it["title"], "url": it["url"],
+        "group": it.get("group", ""), "score": score, "confidence": conf,
+        "match_source": ms,
+    }
+
+
+def _prepare_step_items(items: List[Dict[str, Any]], rtype: str) -> List[Dict[str, Any]]:
+    """与旧逻辑一致的三道过滤：试剂制备图 → 通用机理让位 → 反应类型硬过滤。"""
+    items = [it for it in (items or []) if not _is_reagent_prep(it, rtype)]
+    specific = [it for it in items if not _is_generic_mechanism(it)]
+    if specific:
+        items = specific
+    return _guard_mechanisms(rtype, items)
+
+
+_ALDEHYDE_SAFE_ALCOHOL_OXIDATION = {
+    "pcc-氧化-氯铬酸吡啶盐",
+    "dess-martin-氧化-dmp",
+}
+
+
+def _is_aldehyde_smiles(smiles: str) -> bool:
+    try:
+        from fg_fingerprint import fingerprint
+        return "aldehyde" in set(fingerprint(smiles or ""))
+    except Exception:
+        return False
+
+
+def _aldehyde_safe_mechs(mechs: List[Dict[str, Any]], target_smiles: str,
+                         expanded_smiles: str, rtype: str) -> Tuple[List[Dict[str, Any]], bool]:
+    """伯醇→醛不能用 Jones 卡冒充“停在醛”；没有 PCC/DMP 时改为本地安全候选。"""
+    if "醇氧化" not in str(rtype or "") or not _is_aldehyde_smiles(target_smiles or ""):
+        return mechs, False
+    safe = [m for m in (mechs or []) if m.get("id") in _ALDEHYDE_SAFE_ALCOHOL_OXIDATION]
+    if safe:
+        return safe, False
+    fb = mechanism_lib.match_step({
+        "target_smiles": target_smiles or "",
+        "expanded_smiles": expanded_smiles or "",
+        "reaction_type": rtype or "",
+    }, limit=4)
+    fb_safe = [it for it in _prepare_step_items(fb, rtype)
+               if it.get("id") in _ALDEHYDE_SAFE_ALCOHOL_OXIDATION][:2]
+    if not fb_safe:
+        return mechs, False
+    return [_format_mech(it, "local_fallback") for it in fb_safe], True
+
 
 def _norm(text: str) -> str:
     t = text or ""
@@ -195,7 +406,7 @@ def _analyze_route_uncached(route_text: str) -> Dict[str, Any]:
             parsed = _llm_parse(route_text)
         except Exception as exc:
             return {"ok": False, "error": f"无法识别路线：{exc}"}
-        return _match_parsed(parsed)
+        return _match_parsed(parsed, llm_parsed=True)
 
     # 先尝试本地解析（SMILES 或本地名称库）
     resolved: List[Dict[str, Any]] = []
@@ -220,7 +431,7 @@ def _analyze_route_uncached(route_text: str) -> Dict[str, Any]:
         except Exception as exc:
             names = "、".join(f"{a}→{b}" for a, b in unresolved)
             return {"ok": False, "error": f"这些名称无法解析成结构：{names}（{exc}）"}
-        return _match_parsed(parsed)
+        return _match_parsed(parsed, llm_parsed=True)
 
     parsed = []
     for item in resolved:
@@ -290,12 +501,168 @@ def _guard_mechanisms(reaction_type: str, items: List[Dict[str, Any]]) -> List[D
     return items
 
 
-def _match_parsed(parsed: List[Dict[str, Any]]) -> Dict[str, Any]:
-    out = []
-    for idx, st in enumerate(parsed, 1):
-        sa = canonicalize_smiles(st.get("substrate_smiles") or "") or st.get("substrate_smiles") or ""
-        sb = canonicalize_smiles(st.get("product_smiles") or "") or st.get("product_smiles") or ""
+def _match_credibility(
+    steps: List[Dict[str, Any]],
+    llm_parsed: bool = False,
+    smiles_parse_failed: int = 0,
+) -> Dict[str, Any]:
+    """match-route 响应的 credibility block（spec §5.2–§5.4）。"""
+    sources: List[Dict[str, Any]] = []
+    flags: List[str] = []
+    claims: List[str] = []
+    limitations: List[str] = []
+
+    total = len(steps)
+    matched_steps = [s for s in steps if s.get("mechanisms")]
+    matched = len(matched_steps)
+    all_mechs = [m for s in steps for m in (s.get("mechanisms") or [])]
+    llm_selected = [m for m in all_mechs if m.get("match_source") == "llm_selected"]
+    fallback_mechs = [m for m in all_mechs if m.get("match_source") == "local_fallback"]
+    local_mechs = [m for m in all_mechs if m.get("match_source") != "llm_selected"]
+    library_ids: List[str] = []
+    for m in all_mechs:
+        mid = m.get("id")
+        if mid and mid not in library_ids:
+            library_ids.append(mid)
+
+    if llm_parsed:
+        sources.append(_llm_source("AI 路线解析（LLM）", "llm:_llm_parse"))
+    if llm_selected:
+        sources.append(_llm_source(
+            "AI 自选机理（LLM 从图库目录挑选 id）",
+            "llm:_ai_mechanism_analysis.mechanism_ids",
+        ))
+    for mid in library_ids:
+        src = mechanism_lib.index_source(mid)
+        if src:
+            sources.append(src)
+    has_missing = matched < total
+    if has_missing:
+        sources.append(_missing_source("no_match"))
+    if not sources:
+        sources.append(_missing_source("no_match"))
+
+    # flags（§5.2）
+    if llm_parsed:
+        flags += ["llm_parsed_route", "smiles_unverified"]
+    if llm_selected:
+        flags.append("llm_selected_mechanism")
+    weak = False
+    for m in all_mechs:
+        if m.get("match_source") == "llm_selected":
+            continue
+        if m.get("confidence") == "参考" or (
+            m.get("score") is not None and int(m.get("score") or 0) < 10
+        ):
+            weak = True
+    if weak:
+        flags.append("weak_match")
+    if smiles_parse_failed:
+        flags.append("smiles_parse_failed")
+    if fallback_mechs:
+        flags.append("local_fallback")
+    if library_ids:
+        flags.append("library_no_primary_source")
+    if matched == 0:
+        flags.append("no_match")
+    elif matched < total:
+        flags.append("partial_match")
+    if has_missing:
+        flags.append("no_source")
+
+    # unverified_claims（§7.3）
+    if llm_parsed:
+        claims.append("步骤名称、SMILES 与反应类型由 AI 解析，未经核对")
+    if llm_selected:
+        ids = "、".join(str(m.get("id")) for m in llm_selected)
+        claims.append("机理图由 AI 自选（id=" + ids + "），未复核")
+    if smiles_parse_failed:
+        claims.append(
+            "有 " + str(smiles_parse_failed) + " 个步骤的 SMILES 无法被 RDKit 解析，已剔除，未纳入匹配"
+        )
+    if fallback_mechs:
+        claims.append("部分步骤 LLM 未选中机理（或选中被过滤），由本地规则回退匹配，未复核")
+    if weak:
+        claims.append("含弱相关候选（规则分较低，仅供参考，未核实）")
+    if matched == 0:
+        claims.append("未匹配到机理图，不能据此断定该反应没有机理，也不能断定图库一定未收录。")
+    elif matched < total:
+        miss = [s for s in steps if not s.get("mechanisms")]
+        labels = "、".join(
+            "第 " + str(s.get("index")) + " 步（" + str(s.get("reaction_type") or "未标注类型") + "）"
+            for s in miss[:4]
+        )
+        claims.append(labels + "未匹配到可确认的机理图")
+
+    # limitations
+    if llm_parsed:
+        limitations.append("路线解析结果未核对名称↔结构一致性、原子守恒或步骤衔接。")
+    if library_ids:
+        limitations.append("自建图库共 168 条且未逐条标注教材出处，证据等级为“自建图库”而非“教材”。")
+        limitations.append("匹配由反应类型/关键词/官能团规则评分得出（规则分不是概率），不代表机理已被教材或实验核实。")
+    if llm_selected:
+        limitations.append("自建图库条目无逐条教材出处；“AI 选中图库条目”不等于教材结论。")
+    if matched == 0:
+        limitations.append("暂无匹配结果：本次未找到可确认的机理图（可能原因：图库未收录 / 模型未选中 / 本地匹配未命中）。")
+        limitations.append("自建图库共 168 条且覆盖不均，不代表该反应没有机理。")
+        limitations.append("本结果不构成实验方案。")
+    elif matched < total:
+        limitations.append(
+            "部分步骤暂无匹配：" + str(matched) + "/" + str(total) +
+            " 步有候选机理图；未匹配原因可能是图库未收录 / 模型未选中 / 本地匹配未命中，这不等于该反应没有机理。"
+        )
+        limitations.append("自建图库共 168 条且未逐条标注教材出处。")
+        limitations.append("本结果不构成实验方案，不预测产率。")
+    else:
+        limitations.append("条件表与实验建议需另行查看 safety_notice；本结果不预测产率。")
+
+    # 定性 confidence_reason（不是概率）
+    level = aggregate_evidence_level(sources)
+    if level == "missing":
+        reason = "本次未匹配到任何可确认的来源，无法评级（不是概率）。"
+    elif level == "llm_inference":
+        parts = []
+        if llm_parsed:
+            parts.append("步骤名称/SMILES/反应类型由 LLM 解析")
+        if llm_selected:
+            parts.append("机理图由 LLM 自选")
+        if not parts:
+            parts.append("响应含 LLM 生成或选择的内容")
+        reason = "、".join(parts) + "，均未经核对；证据等级为“模型推测”，故为定性“低”。"
+    else:
+        detail = "、".join(
+            str(m.get("id")) + "（规则分 " + str(m.get("score")) + "，档位“" + str(m.get("confidence")) + "”）"
+            for m in local_mechs[:3]
+        )
+        if matched < total:
+            idxs = "、".join(str(s.get("index")) for s in matched_steps)
+            reason = (
+                "第 " + idxs + " 步由本地规则匹配到自建图库条目；其余步骤暂无来源；"
+                "整体取最弱有效来源“自建图库”，并非全部步骤都有候选。"
+            )
+        else:
+            reason = (
+                "本地规则匹配到自建图库条目 " + detail +
+                "；无 LLM 参与主要结论，但图库条目未逐条标注教材出处。"
+            )
+
+    return _make_credibility(sources, flags, claims, limitations, reason)
+
+
+def _match_parsed(parsed: List[Dict[str, Any]], llm_parsed: bool = False) -> Dict[str, Any]:
+    out: List[Dict[str, Any]] = []
+    smiles_parse_failed = 0
+    for st in parsed:
+        if not isinstance(st, dict):
+            continue
+        sa_raw = str(st.get("substrate_smiles") or "").strip()
+        sb_raw = str(st.get("product_smiles") or "").strip()
+        sa = canonicalize_smiles(sa_raw) if sa_raw else None
+        sb = canonicalize_smiles(sb_raw) if sb_raw else None
         if not sa or not sb:
+            # 非法 SMILES 不能原样当正常步骤输出（audit F03 / AC-12）：剔除并记 flag
+            if (sa_raw and not sa) or (sb_raw and not sb):
+                smiles_parse_failed += 1
             continue
         rtype = (st.get("reaction_type") or "").strip() or _infer_type(sa, sb)
         raw_kw = st.get("mechanism_keywords") or []
@@ -311,36 +678,30 @@ def _match_parsed(parsed: List[Dict[str, Any]]) -> Dict[str, Any]:
             "reaction_condition": [],
             "reaction_template": "",
         }
+        llm_selected_here = False
         if "mechanism_ids" in st:
-            items = mechanism_lib.by_ids(st.get("mechanism_ids") or [])
+            ids = st.get("mechanism_ids") or []
+            if isinstance(ids, str):
+                ids = [x.strip() for x in ids.replace("，", ",").split(",") if x.strip()]
+            items = _prepare_step_items(mechanism_lib.by_ids(ids), rtype)
+            if items:
+                llm_selected_here = True
+            else:
+                # LLM 没选中 / 全被过滤 → 本地 match_step 回退（audit F02, SHOULD）
+                fb = [dict(it, match_source="local_fallback") for it in mechanism_lib.match_step(step, limit=4)]
+                items = _prepare_step_items(fb, rtype)
         else:
-            items = mechanism_lib.match_step(step, limit=4)
-        # 1) 试剂制备图不是路线步骤本身，先剔除
-        items = [it for it in items if not _is_reagent_prep(it, rtype)]
-        # 2) 有具体机理时，不再把“通用机理”放在前面
-        specific = [it for it in items if not _is_generic_mechanism(it)]
-        if specific:
-            items = specific
-        # 3) 按反应类型做硬过滤，防止“羟醛缩合配成 Michael”这类张冠李戴
-        items = _guard_mechanisms(rtype, items)
+            items = _prepare_step_items(mechanism_lib.match_step(step, limit=4), rtype)
+
         mechs = []
         for it in items[:2]:
-            score = int(it.get("score") or 0)
-            generic = _is_generic_mechanism(it)
-            if generic:
-                conf = "参考"
-            elif score >= 20:
-                conf = "高"
-            elif score >= 10:
-                conf = "中"
-            else:
-                conf = "参考"
-            mechs.append({
-                "id": it["id"], "title": it["title"], "url": it["url"],
-                "group": it.get("group", ""), "score": score, "confidence": conf,
-            })
+            ms = "llm_selected" if llm_selected_here else (it.get("match_source") or "local_rule")
+            mechs.append(_format_mech(it, ms))
+        mechs, _replaced = _aldehyde_safe_mechs(mechs, sb, sa, rtype)
+        if _replaced:
+            llm_selected_here = False
         out.append({
-            "index": idx,
+            "index": len(out) + 1,
             "from": st.get("substrate_name") or sa,
             "to": st.get("product_name") or sb,
             "from_smiles": sa,
@@ -350,8 +711,195 @@ def _match_parsed(parsed: List[Dict[str, Any]]) -> Dict[str, Any]:
             "mechanisms": mechs,
         })
     if not out:
-        return {"ok": False, "error": "没有解析出有效步骤。"}
-    return {"ok": True, "steps": out}
+        err = "没有解析出有效步骤。"
+        res: Dict[str, Any] = {"ok": False, "error": err}
+        if smiles_parse_failed:
+            res["error"] = "没有解析出有效步骤：SMILES 无法被 RDKit 解析。"
+            res["flags"] = ["smiles_parse_failed"]
+        return res
+    return {
+        "ok": True,
+        "steps": out,
+        "credibility": _match_credibility(
+            out, llm_parsed=llm_parsed, smiles_parse_failed=smiles_parse_failed
+        ),
+    }
+
+
+def _quick_design_credibility(steps: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """quick-design 响应的 credibility block（spec §5.2–§5.4 / 示例 3）。"""
+    sources: List[Dict[str, Any]] = [
+        _llm_source("AI 快速设计（LLM，路线/名称/SMILES）", "llm:quick_design.route_design")
+    ]
+    flags: List[str] = ["llm_designed_route", "unverified_route", "not_sop", "no_safety_screening"]
+    claims: List[str] = [
+        "路线步骤、底物/产物名称与 SMILES 由 AI 生成，未经文献或实验核对",
+        "反应类型与机理关键词由 AI 判断，未经核对",
+    ]
+    limitations: List[str] = []
+    total = len(steps)
+    matched_steps = [s for s in steps if s.get("mechanisms")]
+    matched = len(matched_steps)
+    all_mechs = [m for s in steps for m in (s.get("mechanisms") or [])]
+    llm_selected = [m for m in all_mechs if m.get("match_source") == "llm_selected"]
+    fallback_mechs = [m for m in all_mechs if m.get("match_source") == "local_fallback"]
+    local_mechs = [m for m in all_mechs if m.get("match_source") != "llm_selected"]
+
+    conditions = [str(s.get("conditions") or "").strip() for s in steps if str(s.get("conditions") or "").strip()]
+    if conditions:
+        sources.append(_llm_source("AI 条件建议（LLM）", "llm:quick_design.conditions"))
+        flags.append("llm_generated_conditions")
+        for cond in conditions:
+            claims.append("反应条件“" + cond + "”由 AI 给出，未经核对")
+
+    if llm_selected:
+        sources.append(_llm_source(
+            "AI 自选机理（LLM 从图库目录挑选 id）",
+            "llm:_ai_mechanism_analysis.mechanism_ids",
+        ))
+        flags.append("llm_selected_mechanism")
+        for m in llm_selected:
+            claims.append("机理图由 AI 从图库目录中自选（id=" + str(m.get("id")) + "），未复核")
+
+    library_ids: List[str] = []
+    for m in all_mechs:
+        mid = m.get("id")
+        if mid and mid not in library_ids:
+            library_ids.append(mid)
+    for mid in library_ids:
+        src = mechanism_lib.index_source(mid)
+        if src:
+            sources.append(src)
+    if library_ids:
+        flags.append("library_no_primary_source")
+
+    has_missing = matched < total
+    if has_missing:
+        sources.append(_missing_source("no_match"))
+        flags.append("no_source")
+    if any(str(s.get("from_smiles") or "").strip() or str(s.get("to_smiles") or "").strip() for s in steps):
+        flags.append("smiles_unverified")
+    bad_steps = [s for s in steps if not s.get("drawable")]
+    if bad_steps:
+        flags.append("smiles_parse_failed")
+        for s in bad_steps:
+            claims.append(
+                "第 " + str(s.get("index")) + " 步的 SMILES 无法被 RDKit 解析或缺失（drawable=false），结构不可绘制"
+            )
+    if fallback_mechs:
+        flags.append("local_fallback")
+        claims.append("部分步骤 LLM 未选中机理（或选中被过滤），由本地规则回退匹配，未复核")
+    weak = any(
+        m.get("confidence") == "参考" or (m.get("score") is not None and int(m.get("score") or 0) < 10)
+        for m in local_mechs
+    )
+    if weak:
+        flags.append("weak_match")
+        claims.append("含弱相关候选（规则分较低，仅供参考，未核实）")
+    if matched == 0:
+        flags.append("no_match")
+        claims.append("未匹配到机理图，不能据此断定该反应没有机理，也不能断定图库一定未收录。")
+    elif matched < total:
+        flags.append("partial_match")
+        miss = [s for s in steps if not s.get("mechanisms")]
+        labels = "、".join(
+            "第 " + str(s.get("index")) + " 步（" + str(s.get("reaction_type") or "未标注类型") + "）"
+            for s in miss[:4]
+        )
+        claims.append(labels + "未匹配到可确认的机理图")
+
+    limitations.append(
+        "路线仅做了 SMILES 可解析性与可绘制性检查（RDKit）；未做原子守恒、终产物一致性、步骤衔接或可行性验证。"
+    )
+    limitations.append("名称与 SMILES 的对应关系未核对；SMILES 可解析不代表化学上正确。")
+    if library_ids:
+        limitations.append("自建图库条目无逐条教材出处；“AI 选中图库条目”不等于教材结论。")
+    if bad_steps:
+        limitations.append("部分步骤的 SMILES 不可解析或缺失（drawable=false），不能据此绘制结构。")
+    if matched == 0:
+        limitations.append("暂无匹配结果：本次未找到可确认的机理图（可能原因：图库未收录 / 模型未选中 / 本地匹配未命中）。")
+    elif matched < total:
+        limitations.append("部分步骤暂无匹配：" + str(matched) + "/" + str(total) + " 步有候选机理图；其余步骤暂无来源。")
+    limitations.append("未预测产率；未做试剂危害筛查；不构成实验操作方案。")
+
+    reason = "路线、SMILES、反应类型、条件与机理选图均含 LLM 输出且未核对，证据等级为“模型推测”，故为定性“低”。"
+    return _make_credibility(sources, flags, claims, limitations, reason)
+
+
+def conditions_credibility(input_conditions: Optional[List[str]] = None) -> Dict[str, Any]:
+    """conditions / lab-manual 等「规则条件表」响应的 credibility（spec 示例 4 / 7）。"""
+    texts = [str(x).strip() for x in (input_conditions or []) if str(x).strip()]
+    sources = [{
+        "source_type": "rule",
+        "title": "条件表规则模板（_profile_for / _PROFILE_REAGENTS）",
+        "locator": "retro-agent/experiment_design.py#_profile_for",
+        "evidence_level": "rule",
+        "note": "优先取选中机理卡的 condition_profile；未绑定则回退 reaction_type/family 子串规则；具体来源见响应行 condition_source",
+    }]
+    claims = [
+        "试剂、溶剂、温度、时间、后处理与表征为经验模板建议值，或从输入文本启发式解析，未经实验验证",
+        "未绑定 condition_profile 的步骤会回退为反应类型规则/通用占位，不代表该步真实条件",
+    ]
+    flags = ["rule_only", "not_sop", "no_safety_screening"]
+    if texts:
+        flags.append("input_conditions_unverified")
+        sample = texts[0][:60]
+        claims.insert(0, "输入步骤中的 conditions 文本（如“" + sample + "”）由上游提供，可能来自模型或用户，未经核对")
+        reason = "条件表优先按选中机理卡的 condition_profile 取模板，未绑定则按反应类型规则回退；其中 conditions 文本可能来自模型/用户，均未核对，故为定性“低”。"
+    else:
+        reason = "条件表优先按选中机理卡的 condition_profile 取模板，未绑定则回退反应类型规则；均属规则建议而非文献/实验值，故为定性“低”。"
+    limitations = [
+        "条件模板来自人工整理的规则表；机理卡绑定也是启发式，不是从该路线或文献推导，可能错配。",
+        "textbook_ref / local_textbook_ref 只是章节级指引（页码待核对），不是已核实的教材出处；未生成 textbook 来源。",
+        "未给出试剂用量/浓度/当量；未做试剂危害筛查；不预测产率；不构成实验操作方案。",
+    ]
+    return _make_credibility(sources, flags, claims, limitations, reason)
+
+
+def _followup_credibility() -> Dict[str, Any]:
+    """answer_follow_up 成功响应的 credibility（spec 示例 8，SHOULD）。"""
+    return _make_credibility(
+        [_llm_source("AI 追问回答（LLM）", "llm:answer_follow_up")],
+        ["llm_generated_answer"],
+        [
+            "回答内容由 AI 生成，可能不准确或遗漏，请以教材与教师讲解为准",
+            "回答未引用具体教材页码或机理图条目正文",
+        ],
+        ["仅基于当前路线步骤与机理图标题生成，未检索教材原文；不能作为有出处的教材结论引用。"],
+        "追问回答由 LLM 基于当前步骤与机理图标题生成，无逐条出处引用，故为定性“低”。",
+    )
+
+
+def add_llm_route_source(
+    result: Dict[str, Any],
+    title: str = "AI 路线补全（LLM）",
+    locator: str = "llm:complete_route",
+) -> Dict[str, Any]:
+    """/api/route/complete：当路线来自 LLM 补全时，补 llm_inference 来源并重算证据等级（SHOULD）。"""
+    cred = result.get("credibility")
+    if not isinstance(result, dict) or not isinstance(cred, dict):
+        return result
+    sources = list(cred.get("sources") or [])
+    if not any(s.get("locator") == locator for s in sources):
+        sources.insert(0, _llm_source(title, locator))
+    claims = list(cred.get("unverified_claims") or [])
+    claim = "路线补全结果由 LLM 生成或改写，步骤名称、SMILES 与反应类型未经核对"
+    if claim not in claims:
+        claims.insert(0, claim)
+    flags = list(cred.get("flags") or [])
+    for f in ("unverified_route", "smiles_unverified"):
+        if f not in flags:
+            flags.append(f)
+    limitations = list(cred.get("limitations") or [])
+    lim = "补全路线未核对名称↔结构一致性、原子守恒、步骤衔接与终产物。"
+    if lim not in limitations:
+        limitations.insert(0, lim)
+    out = dict(result)
+    out["credibility"] = _make_credibility(
+        sources, flags, claims, limitations,
+        "路线补全含 LLM 输出，步骤与选图未经核对；证据等级为“模型推测”，故为定性“低”。",
+    )
+    return out
 
 
 def extract_pdf_text(path: Path) -> str:
@@ -404,7 +952,8 @@ def analyze_route(route_text: str) -> Dict[str, Any]:
     """带缓存的入口：同一条路线第二次直接返回。"""
     started = time.time()
     cached = match_cache.get(route_text)
-    if cached is not None:
+    # 旧缓存没有 credibility / 不合法 → 当作未命中重算（spec §5.5 / AC-27）
+    if cached is not None and _has_valid_credibility(cached):
         out = dict(cached)
         out["cached"] = True
         out["elapsed_ms"] = int((time.time() - started) * 1000)
@@ -455,7 +1004,11 @@ def answer_follow_up(
             timeout=120,
             model=_parse_model(),
         )
-        return {"ok": True, "answer": (answer or "").strip()}
+        return {
+            "ok": True,
+            "answer": (answer or "").strip(),
+            "credibility": _followup_credibility(),
+        }
     except Exception as exc:
         return {"ok": False, "error": f"追问失败：{exc}"}
 
@@ -507,15 +1060,18 @@ def _ai_mechanism_analysis(steps: List[Dict[str, Any]]) -> Dict[int, Dict[str, A
 
 def quick_design(text: str) -> Dict[str, Any]:
     """快速设计：AI 设计路线 → 画图校验 → AI 分析机理关键词 → 机理库检索。"""
-    from rdkit import Chem
-
     text = (text or "").strip()
     if not text:
         return {"ok": False, "error": "请先输入目标或起点+目标。"}
 
     try:
         cached = match_cache.get("quick-design||" + text)
-        if cached is not None:
+        # 旧缓存没有 credibility / safety_notice → 当作未命中重算（spec §5.5 / AC-27）
+        if (
+            cached is not None
+            and _has_valid_credibility(cached)
+            and str(cached.get("safety_notice") or "").strip()
+        ):
             out = dict(cached)
             out["cached"] = True
             return out
@@ -556,15 +1112,20 @@ JSON 格式：
             continue
         frm = str(s.get("from") or "").strip()
         to = str(s.get("to") or "").strip()
-        fs = canonicalize_smiles(str(s.get("from_smiles") or "")) or ""
-        ts = canonicalize_smiles(str(s.get("to_smiles") or "")) or ""
-        if not frm and fs:
-            frm = fs
-        if not to and ts:
-            to = ts
+        raw_fs = str(s.get("from_smiles") or "").strip()
+        raw_ts = str(s.get("to_smiles") or "").strip()
+        canon_fs = canonicalize_smiles(raw_fs) if raw_fs else None
+        canon_ts = canonicalize_smiles(raw_ts) if raw_ts else None
+        # 非法 SMILES 保留原串供展示，但 drawable=False；不再把它当可绘制结构（audit F03）
+        fs = canon_fs or raw_fs
+        ts = canon_ts or raw_ts
+        if not frm and canon_fs:
+            frm = canon_fs
+        if not to and canon_ts:
+            to = canon_ts
         if not frm or not to:
             continue
-        drawable = bool(fs and ts and Chem.MolFromSmiles(fs) and Chem.MolFromSmiles(ts))
+        drawable = bool(canon_fs and canon_ts)
         drafts.append({
             "index": i, "from": frm, "to": to,
             "from_smiles": fs, "to_smiles": ts, "drawable": drawable,
@@ -585,8 +1146,31 @@ JSON 格式：
         rtype = info.get("reaction_type") or d["reaction_type"]
         if not rtype and d["drawable"]:
             rtype = _infer_type(d["from_smiles"], d["to_smiles"])
-        # 只有 AI 从目录中选中的 id 才展示；没有就是未匹配
-        mechs = mechanism_lib.by_ids(info.get("mechanism_ids") or [])
+        # AI 从目录中选中的 id → match_source=llm_selected / confidence=未复核 / score=None
+        llm_items = mechanism_lib.by_ids(info.get("mechanism_ids") or [])
+        if llm_items:
+            mechs = [_format_mech(it, "llm_selected") for it in llm_items[:2]]
+        else:
+            # AI 没选中 → 本地 match_step 回退（SHOULD，audit F02），仍标 local_fallback 不是高
+            step_payload = {
+                "target_smiles": d["to_smiles"] if d["drawable"] else "",
+                "expanded_smiles": d["from_smiles"] if d["drawable"] else "",
+                "reaction_type": rtype,
+                "mechanism_keywords": kws,
+                "reaction_condition": [d["conditions"]] if d["conditions"] else [],
+                "reaction_template": "",
+            }
+            fb = [
+                dict(it, match_source="local_fallback")
+                for it in mechanism_lib.match_step(step_payload, limit=4)
+            ]
+            mechs = [_format_mech(it, "local_fallback") for it in fb[:2]]
+        mechs, _replaced = _aldehyde_safe_mechs(
+            mechs,
+            d["to_smiles"] if d["drawable"] else "",
+            d["from_smiles"] if d["drawable"] else "",
+            rtype,
+        )
         out_steps.append({
             "index": d["index"], "from": d["from"], "to": d["to"],
             "from_smiles": d["from_smiles"], "to_smiles": d["to_smiles"],
@@ -601,6 +1185,8 @@ JSON 格式：
     result = {
         "ok": True, "steps": out_steps, "route_text": route_text,
         "source": "AI 快速设计", "cached": False,
+        "safety_notice": SAFETY_NOTICE,
+        "credibility": _quick_design_credibility(out_steps),
     }
     try:
         match_cache.put("quick-design||" + text, {**result, "cached": False})

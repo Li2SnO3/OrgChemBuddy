@@ -382,3 +382,13 @@ file=<image>
 - [ ] 调整 A4 分页：标题/小节不孤行，反应式不跨页，图与条件同页，页边距/页脚统一。
 - [ ] 基于现有“打印 / 导出 PDF”按钮和打印 CSS 打磨，不另写服务端 PDF 引擎。
 - [ ] 验收：A4 打印/另存 PDF 时无结构截断、无文字压线、反应式与条件不拆页；页面观感接近课程讲义/文献图。
+
+---
+
+## 9. 机理卡 ↔ 实验条件映射（2026-12-21 已补）
+
+- `mechanism_library/index.json` 的 168 条均加 `condition_profile` 字段；当前 **43 条**绑定到明确条件模板，其余为空字符串（显式未绑定，不再冒充已有映射）。
+- 条件表 / 实验预习报告会从 `steps[].mechanisms[].id` 读取命中机理卡的 `condition_profile`；没有绑定时回退到 reaction_type 规则，响应里 `condition_source` 标为 `unmapped_card` / `reaction_type_rule`，报告和条件表显示“未绑定”。
+- 新增 `alcohol_oxidation_dynamic`：PCC / DMP 卡对伯醇→醛、仲醇→酮按产物官能团选对应条件；伯醇→醛优先匹配 PCC / DMP（DMP 或 PCC），不再拿 Jones 卡充数。
+- 条件表 UI 与实验预习报告均显示“条件依据：机理卡《…》”或“未绑定（通用规则）”。
+- `match_cache.PROMPT_VERSION` 升至 v5，避免旧缓存绕过新的伯醇→醛机理卡选择。

@@ -58,7 +58,8 @@
         "SN2 反应",
         "双分子亲核取代",
         "双分子亲核取代反应"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "sn1",
@@ -85,7 +86,8 @@
         "SN1 反应",
         "单分子亲核取代",
         "单分子亲核取代反应"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "e2",
@@ -112,7 +114,8 @@
         "E2 反应",
         "双分子消除",
         "反式共平面消除"
-      ]
+      ],
+      "condition_profile": "elimination"
     },
     {
       "id": "electrophilic_addition",
@@ -138,7 +141,8 @@
         "烯烃亲电加成",
         "溴鎓离子",
         "bromonium ion"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "eas",
@@ -168,7 +172,8 @@
         "electrophilic aromatic substitution",
         "芳环亲电取代",
         "芳香亲电取代反应"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "carbonyl_addition",
@@ -198,7 +203,8 @@
         "carbonyl nucleophilic addition",
         "羰基亲核加成",
         "亲核加成"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "esterification",
@@ -228,7 +234,8 @@
         "Fischer 酯化",
         "费歇尔酯化",
         "酸催化酯化"
-      ]
+      ],
+      "condition_profile": "fischer"
     },
     {
       "id": "grignard",
@@ -258,7 +265,8 @@
         "格氏加成",
         "格氏试剂加成",
         "格氏反应"
-      ]
+      ],
+      "condition_profile": "grignard_addition"
     },
     {
       "id": "claisen_condensation",
@@ -287,7 +295,8 @@
         "Claisen condensation",
         "克莱森缩合",
         "酯缩合"
-      ]
+      ],
+      "condition_profile": "claisen"
     },
     {
       "id": "aldol_condensation",
@@ -317,7 +326,8 @@
         "Aldol 缩合",
         "羟醛反应",
         "醇醛缩合"
-      ]
+      ],
+      "condition_profile": "aldol"
     },
     {
       "id": "cannizzaro",
@@ -348,7 +358,8 @@
         "坎尼扎罗反应",
         "康尼查罗反应",
         "歧化反应"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "wittig",
@@ -376,7 +387,8 @@
         "Wittig reaction",
         "维蒂希反应",
         "磷叶立德反应"
-      ]
+      ],
+      "condition_profile": "wittig"
     },
     {
       "id": "diels_alder",
@@ -402,7 +414,8 @@
         "Diels–Alder",
         "双烯合成",
         "[4+2] 环加成"
-      ]
+      ],
+      "condition_profile": "diels"
     },
     {
       "id": "fc_acylation",
@@ -431,7 +444,8 @@
         "傅克酰基化",
         "傅-克酰基化",
         "傅克反应"
-      ]
+      ],
+      "condition_profile": "friedel"
     },
     {
       "id": "nitration",
@@ -457,7 +471,8 @@
         "nitration of benzene",
         "苯硝化",
         "硝化反应"
-      ]
+      ],
+      "condition_profile": "nitration"
     },
     {
       "id": "ester_hydrolysis",
@@ -486,7 +501,8 @@
         "皂化",
         "皂化反应",
         "酯的碱性水解"
-      ]
+      ],
+      "condition_profile": "hydrolysis"
     },
     {
       "id": "alkyne_hydration",
@@ -511,7 +527,8 @@
         "Kucherov 水合",
         "乙炔水合",
         "炔烃水合反应"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "alcohol_oxidation",
@@ -544,7 +561,8 @@
         "Jones 氧化",
         "铬酸氧化",
         "铬酸氧化醇"
-      ]
+      ],
+      "condition_profile": "alcohol_oxidation_ketone"
     },
     {
       "id": "aldehyde_oxidation",
@@ -573,7 +591,8 @@
         "醛氧化",
         "Tollens 氧化",
         "银镜反应"
-      ]
+      ],
+      "condition_profile": "oxidation"
     },
     {
       "id": "nitro_reduction",
@@ -608,7 +627,8 @@
         "Béchamp reduction",
         "贝尚还原",
         "贝尚反应"
-      ]
+      ],
+      "condition_profile": "reduction"
     },
     {
       "id": "hydrogenation",
@@ -636,7 +656,8 @@
         "催化氢化",
         "H2/Pd",
         "烯烃加氢"
-      ]
+      ],
+      "condition_profile": "hydrogenation"
     },
     {
       "id": "环烷烃开环反应",
@@ -662,7 +683,8 @@
         "环丙烷开环",
         "小环开环",
         "环烷烃开环反应"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "格式试剂",
@@ -692,7 +714,8 @@
         "Grignard reaction scope",
         "格氏试剂与亲电试剂",
         "格氏试剂总览"
-      ]
+      ],
+      "condition_profile": "grignard_addition"
     },
     {
       "id": "不饱和键的加成-通式",
@@ -721,7 +744,8 @@
         "addition to unsaturated bonds",
         "π键加成",
         "不饱和键加成"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "克莱门森还原-clemmensen-还原",
@@ -751,7 +775,8 @@
         "Clemmensen 还原",
         "克莱门森",
         "克莱门森还原反应"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "黄鸣龙还原-huang-minlon-改良法",
@@ -782,7 +807,8 @@
         "黄鸣龙",
         "黄鸣龙还原反应",
         "Wolff-Kishner-Huang Minlon"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "vilsmeier-haack-甲酰化",
@@ -811,7 +837,8 @@
         "Vilsmeier–Haack",
         "维尔斯迈尔-哈克甲酰化",
         "Vilsmeier 甲酰化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "blanc-氯甲基化",
@@ -840,7 +867,8 @@
         "Blanc 氯甲基化",
         "布兰克氯甲基化",
         "Blanc 反应"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "birch-还原-以苯甲醚为例",
@@ -870,7 +898,8 @@
         "Birch reduction",
         "Birch 还原",
         "伯奇还原"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "苯的侧链反应-自由基取代-甲苯氯化",
@@ -901,7 +930,8 @@
         "甲苯侧链氯化",
         "甲苯氯化",
         "侧链自由基卤代"
-      ]
+      ],
+      "condition_profile": "halogenation"
     },
     {
       "id": "苯的侧链反应-氧化-甲苯-苯甲酸",
@@ -927,7 +957,8 @@
         "benzylic oxidation",
         "甲苯侧链氧化",
         "甲苯氧化成苯甲酸"
-      ]
+      ],
+      "condition_profile": "oxidation"
     },
     {
       "id": "苯环定位规则-邻对位-间位",
@@ -962,7 +993,8 @@
         "邻对位定位",
         "间位定位",
         "苯环定位"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "邻对位定位的共振解释-苯甲醚为例",
@@ -993,7 +1025,8 @@
         "邻对位定位共振",
         "苯甲醚共振解释",
         "定位基共振"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "e1-消除-单分子消除",
@@ -1025,7 +1058,8 @@
         "E1 reaction",
         "E1 反应",
         "单分子消除"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "sarett-试剂氧化-cro3-吡啶",
@@ -1056,7 +1090,8 @@
         "Sarett oxidation",
         "Sarett 氧化",
         "萨雷特氧化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "pcc-氧化-氯铬酸吡啶盐",
@@ -1087,7 +1122,8 @@
         "PCC 氧化",
         "Pyridinium chlorochromate",
         "氯铬酸吡啶"
-      ]
+      ],
+      "condition_profile": "alcohol_oxidation_dynamic"
     },
     {
       "id": "oppenauer-氧化-欧芬脑尔氧化",
@@ -1116,7 +1152,8 @@
         "Oppenauer oxidation",
         "Oppenauer 氧化",
         "欧芬脑尔氧化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "swern-氧化-dmso-草酰氯",
@@ -1146,7 +1183,8 @@
         "Swern oxidation",
         "Swern 氧化",
         "斯文氧化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "dess-martin-氧化-dmp",
@@ -1177,7 +1215,8 @@
         "Dess-Martin",
         "DMP oxidation",
         "戴斯-马丁氧化"
-      ]
+      ],
+      "condition_profile": "alcohol_oxidation_dynamic"
     },
     {
       "id": "pinacol-重排-邻二醇-酮",
@@ -1206,7 +1245,8 @@
         "Pinacol rearrangement",
         "Pinacol 重排",
         "频哪醇重排"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "醇的取代-socl2-氯化亚砜",
@@ -1236,7 +1276,8 @@
         "SOCl2 氯化",
         "氯化亚砜取代",
         "alcohol chlorination with SOCl2"
-      ]
+      ],
+      "condition_profile": "alcohol_chlorination"
     },
     {
       "id": "醇的取代-pbr3-三溴化磷",
@@ -1264,7 +1305,8 @@
         "PBr3 溴代",
         "三溴化磷取代",
         "alcohol bromination with PBr3"
-      ]
+      ],
+      "condition_profile": "alcohol_bromination"
     },
     {
       "id": "醇的氧化脱氢-催化脱氢",
@@ -1294,7 +1336,8 @@
         "catalytic dehydrogenation",
         "醇催化脱氢",
         "催化脱氢"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "醇的取代试剂对比-hx-socl2-pbr3-tscl",
@@ -1324,7 +1367,8 @@
         "醇取代试剂对比",
         "TsCl 磺酸酯",
         "HX SOCl2 PBr3 TsCl"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "醇的脱水与消除-酸催化-e1",
@@ -1354,7 +1398,8 @@
         "醇脱水",
         "酸催化脱水",
         "醇的分子内脱水"
-      ]
+      ],
+      "condition_profile": "acid_dehydration"
     },
     {
       "id": "硫醇与硫醇盐的反应",
@@ -1386,7 +1431,8 @@
         "硫醇盐亲核取代",
         "二硫化物",
         "硫醇反应"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "claisen-重排-脂肪族-3-3-迁移",
@@ -1415,7 +1461,8 @@
         "Claisen 重排",
         "克莱森重排",
         "脂肪族 Claisen 重排"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "claisen-重排-芳香族-烯丙基苯基醚",
@@ -1441,7 +1488,8 @@
         "aromatic Claisen rearrangement",
         "芳香族 Claisen 重排",
         "烯丙基苯基醚重排"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "负氢加成-nabh4-还原羰基",
@@ -1477,7 +1525,8 @@
         "硼氢化钠还原",
         "负氢还原",
         "NaBH4 还原"
-      ]
+      ],
+      "condition_profile": "hydride_reduction"
     },
     {
       "id": "baylis-hillman-反应-醛-活化烯烃",
@@ -1505,7 +1554,8 @@
         "Baylis–Hillman",
         "Baylis Hillman",
         "Morita-Baylis-Hillman"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "缩醛与缩酮的形成",
@@ -1536,7 +1586,8 @@
         "缩醛化",
         "缩酮化",
         "缩醛反应"
-      ]
+      ],
+      "condition_profile": "acetal"
     },
     {
       "id": "硫代缩醛-缩硫醛-的形成",
@@ -1565,7 +1616,8 @@
         "thioacetalization",
         "硫代缩醛化",
         "缩硫酮"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "硼氢化-氧化-烯烃反马氏水合",
@@ -1596,7 +1648,8 @@
         "hydroboration-oxidation",
         "硼氢化氧化",
         "硼氢化-氧化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "过氧化物效应-hbr-自由基反马氏加成",
@@ -1625,7 +1678,8 @@
         "Kharasch effect",
         "反马氏 HBr 加成",
         "过氧化物自由基加成"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "羧酸的脱羧反应",
@@ -1656,7 +1710,8 @@
         "decarboxylation",
         "脱羧",
         "脱羧反应"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "酰卤的制备-socl2",
@@ -1686,7 +1741,8 @@
         "acyl chloride preparation",
         "SOCl2 制备酰氯",
         "酰氯制备"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "fries-重排-酚酯-酰基酚",
@@ -1717,7 +1773,8 @@
         "Fries rearrangement",
         "Fries 重排",
         "弗里斯重排"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "hofmann-降级-酰胺-伯胺",
@@ -1753,7 +1810,8 @@
         "Hofmann 降解",
         "霍夫曼降级",
         "霍夫曼降解"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "rosenmund-还原-酰氯-醛",
@@ -1782,7 +1840,8 @@
         "Rosenmund reduction",
         "Rosenmund 还原",
         "罗森蒙德还原"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "michael-加成-1-4-共轭加成",
@@ -1811,7 +1870,8 @@
         "Michael 加成",
         "迈克尔加成",
         "1,4-共轭加成"
-      ]
+      ],
+      "condition_profile": "michael"
     },
     {
       "id": "robinson-环化-螺环-六元环构建",
@@ -1837,7 +1897,8 @@
         "Robinson annulation",
         "Robinson 环化",
         "罗宾逊环化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "酸酐的制备",
@@ -1866,7 +1927,8 @@
         "acid anhydride preparation",
         "酸酐制备",
         "酸酐化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "酰胺的制备",
@@ -1897,7 +1959,8 @@
         "amide preparation",
         "酰胺化",
         "酰胺制备"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "金属氢化物还原-lialh4-nabh4",
@@ -1931,7 +1994,8 @@
         "NaBH4 reduction",
         "氢化物还原",
         "金属氢化物还原"
-      ]
+      ],
+      "condition_profile": "hydride_reduction"
     },
     {
       "id": "1-3-二羰基化合物的碳负离子",
@@ -1962,7 +2026,8 @@
         "β-二羰基碳负离子",
         "乙酰乙酸乙酯碳负离子",
         "1,3-二羰基化合物"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "酚的制备-碱熔-氯苯水解-异丙苯法-重氮盐水解",
@@ -1994,7 +2059,8 @@
         "酚的制备",
         "异丙苯法",
         "碱熔法"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "ozonolysis",
@@ -2024,7 +2090,8 @@
         "Criegee mechanism",
         "臭氧分解",
         "臭氧化"
-      ]
+      ],
+      "condition_profile": "臭氧"
     },
     {
       "id": "alkane_radical_halogenation",
@@ -2057,7 +2124,8 @@
         "自由基卤代",
         "自由基取代",
         "链反应"
-      ]
+      ],
+      "condition_profile": "halogenation"
     },
     {
       "id": "alkane_halogenation_selectivity",
@@ -2087,7 +2155,8 @@
         "chlorination vs bromination",
         "卤代选择性",
         "氯化溴化选择性"
-      ]
+      ],
+      "condition_profile": "halogenation"
     },
     {
       "id": "grignard_preparation",
@@ -2124,7 +2193,8 @@
         "格氏试剂制备",
         "格氏试剂",
         "格氏试剂制备反应"
-      ]
+      ],
+      "condition_profile": "grignard"
     },
     {
       "id": "hofmann_elimination",
@@ -2157,7 +2227,8 @@
         "季铵碱消除",
         "霍夫曼消除",
         "Hofmann 消除"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "perkin_reaction",
@@ -2188,7 +2259,8 @@
         "Perkin 缩合",
         "珀金反应",
         "珀金缩合"
-      ]
+      ],
+      "condition_profile": "perkin"
     },
     {
       "id": "knoevenagel_reaction",
@@ -2219,7 +2291,8 @@
         "Knoevenagel condensation",
         "Knoevenagel 缩合",
         "克脑文盖尔缩合"
-      ]
+      ],
+      "condition_profile": "knoevenagel"
     },
     {
       "id": "hx_addition_markovnikov",
@@ -2250,7 +2323,8 @@
         "Markovnikov 规则",
         "马氏规则",
         "马氏加成"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "epoxidation_hydrolysis",
@@ -2282,7 +2356,8 @@
         "过氧酸环氧化",
         "Prilezhaev 环氧化",
         "烯烃环氧化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "conjugated_diene_addition",
@@ -2313,7 +2388,8 @@
         "1,4-加成",
         "1,2-加成",
         "共轭二烯加成"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "acid_catalyzed_hydration",
@@ -2343,7 +2419,8 @@
         "acid-catalyzed hydration",
         "酸催化水合",
         "烯烃水合"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "halohydrin_formation",
@@ -2373,7 +2450,8 @@
         "卤代醇",
         "次卤酸加成",
         "卤代醇形成"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "cis_dihydroxylation",
@@ -2403,7 +2481,8 @@
         "顺式双羟基化",
         "OsO4 二羟基化",
         "KMnO4 顺式双羟基化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "kmno4_oxidative_cleavage",
@@ -2433,7 +2512,8 @@
         "KMnO4 氧化断裂",
         "烯烃氧化裂解",
         "高锰酸钾氧化断裂"
-      ]
+      ],
+      "condition_profile": "oxidation"
     },
     {
       "id": "lindlar_hydrogenation",
@@ -2464,7 +2544,8 @@
         "Lindlar 氢化",
         "Lindlar 催化氢化",
         "林德拉催化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "dissolving_metal_reduction",
@@ -2494,7 +2575,8 @@
         "Na/NH3 还原",
         "液氨钠还原",
         "Birch-type 还原"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "acetylene_dimerization_trimerization",
@@ -2524,7 +2606,8 @@
         "乙炔二聚",
         "乙炔三聚",
         "乙烯基乙炔"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "allylic_halogenation",
@@ -2554,7 +2637,8 @@
         "烯丙位卤化",
         "α-H 卤化",
         "烯丙位取代"
-      ]
+      ],
+      "condition_profile": "halogenation"
     },
     {
       "id": "alkyne_hcn_addition",
@@ -2583,7 +2667,8 @@
         "HCN 加成",
         "丙烯腈",
         "乙炔氢氰化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "terminal_alkyne_silver_copper_test",
@@ -2615,7 +2700,8 @@
         "炔银",
         "炔亚铜",
         "端炔鉴别"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "sodium_acetylide_sn2",
@@ -2646,7 +2732,8 @@
         "端炔烷基化",
         "炔钠烷基化",
         "碳链延长"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "alkyne_formaldehyde_addition",
@@ -2677,7 +2764,8 @@
         "炔丙醇",
         "Reppe 炔醇合成",
         "炔负离子加成"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "vicinal_dihalide_to_alkyne",
@@ -2706,7 +2794,8 @@
         "dihaloalkane dehydrohalogenation",
         "两次消除制炔",
         "邻二卤代烷制炔"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "hcn_addition_cyanohydrin",
@@ -2737,7 +2826,8 @@
         "氰醇",
         "HCN 加成",
         "氰醇合成"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "bisulfite_addition",
@@ -2767,7 +2857,8 @@
         "bisulfite addition",
         "亚硫酸氢钠加成",
         "α-羟基磺酸钠"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "nitrogen_nucleophile_condensation",
@@ -2803,7 +2894,8 @@
         "亚胺",
         "肟",
         "腙"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "beckmann_rearrangement",
@@ -2833,7 +2925,8 @@
         "Beckmann rearrangement",
         "Beckmann 重排",
         "贝克曼重排"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "pinacol_coupling",
@@ -2863,7 +2956,8 @@
         "频哪醇偶联",
         "双分子还原",
         "频哪醇偶联反应"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "keto_enol_tautomerism",
@@ -2892,7 +2986,8 @@
         "酮-烯醇互变",
         "酮式和烯醇式",
         "互变异构"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "alpha_halogenation",
@@ -2924,7 +3019,8 @@
         "α-卤化",
         "烯醇卤化",
         "α-H 卤化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "haloform_reaction",
@@ -2955,7 +3051,8 @@
         "haloform reaction",
         "卤仿反应",
         "碘仿反应"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "baeyer_villiger_oxidation",
@@ -2987,7 +3084,8 @@
         "Baeyer–Villiger 氧化",
         "拜耳-维利格氧化",
         "Baeyer-Villiger"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "gabriel_synthesis",
@@ -3017,7 +3115,8 @@
         "Gabriel synthesis",
         "Gabriel 合成",
         "加布里埃尔合成"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "amine_alkylation",
@@ -3045,7 +3144,8 @@
         "amine alkylation",
         "胺的烷基化",
         "胺烃基化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "amide_nitrile_reduction",
@@ -3073,7 +3173,8 @@
         "nitrile reduction",
         "酰胺还原",
         "腈还原"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "reductive_amination",
@@ -3099,7 +3200,8 @@
         "reductive amination",
         "还原胺化",
         "还原胺化反应"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "leuckart_eschweiler_clarke",
@@ -3127,7 +3229,8 @@
         "Eschweiler-Clarke",
         "Leuckart 还原胺化",
         "Eschweiler–Clarke 甲基化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "curtius_rearrangement",
@@ -3155,7 +3258,8 @@
         "Curtius rearrangement",
         "Curtius 重排",
         "库尔提斯重排"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "schmidt_rearrangement",
@@ -3182,7 +3286,8 @@
         "Schmidt reaction",
         "Schmidt 重排",
         "施密特重排"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "hinsberg_reaction",
@@ -3211,7 +3316,8 @@
         "Hinsberg 反应",
         "兴斯堡反应",
         "兴斯伯格反应"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "nitrosation_primary_amine",
@@ -3238,7 +3344,8 @@
         "diazotization",
         "伯胺重氮化",
         "重氮化反应"
-      ]
+      ],
+      "condition_profile": "diazonium"
     },
     {
       "id": "nitrosation_secondary_tertiary",
@@ -3266,7 +3373,8 @@
         "N-亚硝胺",
         "亚硝胺",
         "亚硝化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "diazonium_substitution",
@@ -3297,7 +3405,8 @@
         "Sandmeyer 反应",
         "重氮盐取代",
         "脱氨基"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "azo_coupling",
@@ -3325,7 +3434,8 @@
         "azo coupling",
         "偶氮偶联",
         "重氮偶联"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "carboxylic_acid_preparation",
@@ -3356,7 +3466,8 @@
         "羧酸制备",
         "腈水解",
         "羧酸制备通法"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "grignard_co2_carboxylation",
@@ -3386,7 +3497,8 @@
         "Grignard + CO2",
         "格氏试剂制备羧酸",
         "格氏试剂加二氧化碳"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "hvz_alpha_halogenation",
@@ -3417,7 +3529,8 @@
         "HVZ 反应",
         "Hell–Volhard–Zelinsky",
         "羧酸 α-H 卤化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "kolbe_electrolysis",
@@ -3446,7 +3559,8 @@
         "Kolbe 电解",
         "脱羧偶联",
         "科尔贝电解"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "hunsdiecker_reaction",
@@ -3474,7 +3588,8 @@
         "Hunsdiecker reaction",
         "Hunsdiecker 脱羧",
         "汉斯迪克反应"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "kochi_decarboxylation",
@@ -3503,7 +3618,8 @@
         "Kochi decarboxylation",
         "Kochi 脱羧",
         "Kochi 反应"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "dicarboxylic_acid_heating",
@@ -3533,7 +3649,8 @@
         "二元酸受热",
         "二元酸受热规律",
         "脱羧脱水"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "haloacid_reactions",
@@ -3561,7 +3678,8 @@
         "halo acid reactions",
         "卤代酸反应",
         "卤代酸"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "hydroxyacid_heating",
@@ -3590,7 +3708,8 @@
         "羟基酸受热",
         "交酯",
         "内酯"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "reformatsky_reaction",
@@ -3618,7 +3737,8 @@
         "Reformatsky 反应",
         "雷福尔马茨基",
         "Reformatsky 烯化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "phenol_electrophilic_substitution",
@@ -3650,7 +3770,8 @@
         "酚卤化",
         "酚的硝化",
         "酚的磺化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "phenol_friedel_crafts_acylation",
@@ -3677,7 +3798,8 @@
         "phenol Friedel-Crafts",
         "酚的傅克酰基化",
         "酚的 Friedel-Crafts 酰基化"
-      ]
+      ],
+      "condition_profile": "friedel"
     },
     {
       "id": "reimer_tiemann_reaction",
@@ -3705,7 +3827,8 @@
         "Reimer–Tiemann 反应",
         "赖默-蒂曼",
         "赖默-蒂曼反应"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "kolbe_schmitt_reaction",
@@ -3732,7 +3855,8 @@
         "Kolbe–Schmitt 反应",
         "科尔贝-施密特",
         "科尔贝-施密特反应"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "phenol_oxidation_quinone",
@@ -3760,7 +3884,8 @@
         "酚氧化成醌",
         "苯酚氧化",
         "苯酚氧化成醌"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "williamson_ether_synthesis",
@@ -3788,7 +3913,8 @@
         "Williamson 醚合成",
         "威廉姆森醚合成",
         "威廉姆逊醚合成"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "ether_hi_cleavage",
@@ -3817,7 +3943,8 @@
         "HI 断醚",
         "醚键断裂",
         "醚键的断裂"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "ether_peroxide_formation",
@@ -3846,7 +3973,8 @@
         "ether autoxidation",
         "醚过氧化物",
         "醚自动氧化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "epoxide_acid_opening",
@@ -3872,7 +4000,8 @@
         "acid-catalyzed epoxide opening",
         "环氧酸催化开环",
         "环氧化物酸催化开环"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "epoxide_base_opening",
@@ -3897,7 +4026,8 @@
         "base-catalyzed epoxide opening",
         "环氧碱催化开环",
         "环氧化物碱催化开环"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "phenol_fecl3_test",
@@ -3926,7 +4056,8 @@
         "酚与三氯化铁显色",
         "三氯化铁显色",
         "FeCl3 显色"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "nucleophilic_acyl_substitution",
@@ -3956,7 +4087,8 @@
         "羧酸衍生物水解",
         "醇解",
         "氨解"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "acyl_derivative_reactivity_order",
@@ -3983,7 +4115,8 @@
         "reactivity order of acid derivatives",
         "羧酸衍生物活性顺序",
         "羧酸衍生物的反应活性顺序"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "dieckmann_condensation",
@@ -4010,7 +4143,8 @@
         "Dieckmann 缩合",
         "狄克曼缩合",
         "分子内 Claisen 缩合"
-      ]
+      ],
+      "condition_profile": "claisen"
     },
     {
       "id": "acyl_derivative_grignard",
@@ -4039,7 +4173,8 @@
         "RLi 加成",
         "酰氯加格氏",
         "羧酸衍生物加格氏"
-      ]
+      ],
+      "condition_profile": "grignard_addition"
     },
     {
       "id": "transesterification",
@@ -4065,7 +4200,8 @@
         "transesterification",
         "酯交换反应",
         "酯交换"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "benzene_sulfonation",
@@ -4091,7 +4227,8 @@
         "sulfonation of benzene",
         "苯磺化",
         "苯的磺化反应"
-      ]
+      ],
+      "condition_profile": "sulfonation"
     },
     {
       "id": "benzene_halogenation",
@@ -4118,7 +4255,8 @@
         "苯卤代",
         "苯氯化",
         "苯溴化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "fc_alkylation",
@@ -4146,7 +4284,8 @@
         "Friedel–Crafts 烷基化",
         "傅克烷基化",
         "傅-克烷基化"
-      ]
+      ],
+      "condition_profile": "friedel"
     },
     {
       "id": "naphthalene_electrophilic_substitution",
@@ -4173,7 +4312,8 @@
         "萘亲电取代",
         "α-萘取代",
         "萘的亲电取代"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "naphthalene_redox",
@@ -4199,7 +4339,8 @@
         "naphthalene reduction",
         "萘氧化",
         "萘还原"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "benzene_addition_oxidation",
@@ -4225,7 +4366,8 @@
         "benzene oxidation",
         "苯加成",
         "苯氧化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "alkene_sulfuric_acid_hydration",
@@ -4252,7 +4394,8 @@
         "硫酸间接水合",
         "烷基硫酸氢酯",
         "烯烃间接水合"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "alkyne_hydroboration_oxidation",
@@ -4281,7 +4424,8 @@
         "alkyne hydroboration",
         "炔烃硼氢化氧化",
         "炔烃硼氢化-氧化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "alkyne_alcohol_vinyl_ether",
@@ -4308,7 +4452,8 @@
         "vinyl ether synthesis",
         "乙烯基醚合成",
         "乙炔与醇加成"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "alkene_addition_polymerization",
@@ -4336,7 +4481,8 @@
         "加聚反应",
         "聚乙烯",
         "烯烃加聚"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "acetylene_preparation_cac2",
@@ -4362,7 +4508,8 @@
         "电石制乙炔",
         "CaC2 水解",
         "乙炔制备"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "alkene_alkyne_preparation_overview",
@@ -4391,7 +4538,8 @@
         "脱卤化氢",
         "烯烃制备",
         "炔烃制备"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "tollens_fehling_test",
@@ -4421,7 +4569,8 @@
         "银镜反应",
         "斐林反应",
         "托伦斯反应"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "carbonyl_catalytic_hydrogenation",
@@ -4449,7 +4598,8 @@
         "catalytic hydrogenation of carbonyls",
         "醛酮催化加氢",
         "醛酮加氢"
-      ]
+      ],
+      "condition_profile": "hydrogenation"
     },
     {
       "id": "ketone_strong_oxidation",
@@ -4476,7 +4626,8 @@
         "酮的强氧化",
         "C–C 断裂",
         "酮氧化"
-      ]
+      ],
+      "condition_profile": "oxidation"
     },
     {
       "id": "terminal_alkyne_carbonyl_addition",
@@ -4502,7 +4653,8 @@
         "alkynyl addition to carbonyls",
         "炔醇合成",
         "端炔加醛酮"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "alcohol_sodium_alkoxide",
@@ -4529,7 +4681,8 @@
         "醇与钠",
         "醇钠制备",
         "醇钠"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "alcohol_intermolecular_etherification",
@@ -4556,7 +4709,8 @@
         "醇分子间脱水",
         "乙醚制备",
         "成醚"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "phenol_acidity",
@@ -4584,7 +4738,8 @@
         "苯酚酸性",
         "酚钠",
         "酚的酸性"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "phenol_etherification_esterification",
@@ -4612,7 +4767,8 @@
         "phenol esterification",
         "酚成醚",
         "酚成酯"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "epoxide_preparation",
@@ -4639,7 +4795,8 @@
         "环氧化物制备",
         "环氧乙烷制备",
         "卤代醇闭环"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "haworth_synthesis",
@@ -4667,7 +4824,8 @@
         "Haworth 合成",
         "稠环芳烃合成",
         "Haworth 反应"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "naphthalene_fc_acylation",
@@ -4692,7 +4850,8 @@
         "naphthalene Friedel-Crafts acylation",
         "萘傅克酰化",
         "萘的 Friedel-Crafts 酰化"
-      ]
+      ],
+      "condition_profile": "friedel"
     },
     {
       "id": "anthracene_oxidation_addition",
@@ -4720,7 +4879,8 @@
         "蒽氧化",
         "蒽醌",
         "蒽 9,10-加成"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "carboxylate_esterification_halide",
@@ -4749,7 +4909,8 @@
         "carboxylate alkylation",
         "羧酸盐成酯",
         "羧酸盐烷基化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "beta_haloacid_preparation",
@@ -4774,7 +4935,8 @@
         "beta-halo acid preparation",
         "β-卤代酸制备",
         "β-卤代酸"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "alpha_hydroxyacid_preparation",
@@ -4801,7 +4963,8 @@
         "alpha-hydroxy acid preparation",
         "α-羟基酸制备",
         "氰醇水解"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "beta_hydroxyacid_preparation",
@@ -4826,7 +4989,8 @@
         "beta-hydroxy acid preparation",
         "β-羟基酸制备",
         "β-羟基酸"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "gamma_haloacid_lactonization",
@@ -4854,7 +5018,8 @@
         "δ-内酯",
         "卤代酸内酯化",
         "内酯化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "alkane_vapor_nitration_sulfonation",
@@ -4883,7 +5048,8 @@
         "烷烃硝化",
         "烷烃磺化",
         "气相硝化"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "ester_preparation_overview",
@@ -4910,7 +5076,8 @@
         "酯的制备",
         "酯化路线",
         "酯的制备汇总"
-      ]
+      ],
+      "condition_profile": ""
     },
     {
       "id": "amine_acylation",
@@ -4939,7 +5106,8 @@
         "胺酰化",
         "酰胺化",
         "胺的酰基化"
-      ]
+      ],
+      "condition_profile": ""
     }
   ]
 }

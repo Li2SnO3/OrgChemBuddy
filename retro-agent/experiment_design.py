@@ -60,6 +60,9 @@ _KNOWN_PROFILES: List[Tuple[str, Dict[str, Any]]] = [
     ("grignard", dict(solvent="无水 THF/乙醚", temp="0 °C → 室温（必要时 -78 °C）", time="2–4 h",
                       workup="0 °C 下缓慢淬灭（饱和 NH4Cl），分液，干燥，浓缩，柱层析",
                       characterization="TLC、IR、1H NMR（可选）", hours=3.0)),
+    ("grignard_addition", dict(solvent="无水乙醚或 THF", temp="0 °C → 室温", time="1–3 h",
+                               workup="0 °C 下缓慢加入饱和 NH4Cl 淬灭，分液，干燥，浓缩，柱层析/蒸馏",
+                               characterization="TLC、IR（C=O 消失）、1H NMR（可选）", hours=2.5)),
     ("organolithium", dict(solvent="无水 THF/乙醚", temp="-78 °C → 0 °C", time="1–2 h",
                            workup="低温淬灭（饱和 NH4Cl/水），萃取，干燥，浓缩，柱层析",
                            characterization="TLC、1H NMR（可选）", hours=2.5)),
@@ -82,6 +85,10 @@ _KNOWN_PROFILES: List[Tuple[str, Dict[str, Any]]] = [
                                   workup="减压除去多余 SOCl2，萃取，干燥，蒸馏", characterization="TLC、IR、1H NMR", hours=2.5)),
     ("elimination", dict(solvent="乙醇", temp="加热回流", time="1–2 h",
                          workup="蒸馏收集产物，洗涤，干燥", characterization="TLC、IR", hours=1.5)),
+    ("acid_dehydration", dict(solvent="浓 H₂SO₄ 或 H₃PO₄（催化）", temp="170 °C 或回流", time="1–2 h",
+                             workup="蒸出烯烃，洗涤，干燥，蒸馏", characterization="TLC、IR（C=C）", hours=1.5)),
+    ("hydride_reduction", dict(solvent="THF 或乙醚（LiAlH₄）；甲醇/乙醇（NaBH₄）", temp="0 °C → 室温", time="1–3 h",
+                               workup="冰浴缓慢加水/稀酸淬灭，萃取，干燥，浓缩", characterization="TLC、IR（C=O 消失）", hours=2.0)),
     ("acetal", dict(solvent="甲苯（带水）", temp="回流", time="2–4 h",
                     workup="冷却，萃取，干燥，浓缩", characterization="TLC、IR", hours=2.0)),
     ("deprotection", dict(solvent="水/酸或 TBAF/THF", temp="室温～回流", time="1–3 h",
@@ -152,6 +159,7 @@ _PROFILE_REAGENTS = {
     "hydrogenation": "H2/Pd-C",
     "reduction": "Fe/盐酸（或 Fe/NH4Cl）",
     "grignard": "Mg、无水乙醚",
+    "grignard_addition": "RMgX（如 C₂H₅MgBr）/ 无水乙醚或 THF",
     "organolithium": "n-BuLi",
     "aldol": "NaOH/KOH（催化）",
     "claisen": "NaOEt",
@@ -162,6 +170,8 @@ _PROFILE_REAGENTS = {
     "alcohol_bromination": "HBr（或 PBr3）",
     "alcohol_chlorination": "SOCl2（或 PCl3）",
     "elimination": "NaOH/KOH 醇溶液",
+    "acid_dehydration": "浓 H₂SO₄ 或 H₃PO₄，加热",
+    "hydride_reduction": "NaBH₄（醛酮）或 LiAlH₄（酯、羧酸、酰胺）",
     "acetal": "对甲苯磺酸（催化）",
     "deprotection": "HCl 或 TBAF",
     "protection": "TMSCl/咪唑 或 Ac2O",
@@ -236,6 +246,41 @@ def _alcohol_oxidation_kind(product_smiles: Any) -> str:
     return ""
 
 
+def _step_mechanisms(step: Dict[str, Any]) -> List[Dict[str, Any]]:
+    mechs = step.get("mechanisms") or []
+    if not isinstance(mechs, list):
+        return []
+    return [m for m in mechs if isinstance(m, dict)]
+
+
+def _profile_from_mechanism(step: Dict[str, Any], mechs: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """优先按匹配到的机理卡读取 condition_profile；无绑定则返回 None。"""
+    if not mechs:
+        return None
+    try:
+        from mechanism_lib import load_items
+        cards = {str(it.get("id")): it for it in load_items()}
+    except Exception:
+        cards = {}
+    for m in mechs:
+        mid = str(m.get("id") or "")
+        card = cards.get(mid) or {}
+        key = str(card.get("condition_profile") or m.get("condition_profile") or "").strip()
+        if key == "alcohol_oxidation_dynamic":
+            kind = _alcohol_oxidation_kind(step.get("target_smiles"))
+            key = {"aldehyde": "alcohol_oxidation_aldehyde", "ketone": "alcohol_oxidation_ketone"}.get(kind, "")
+        if not key:
+            continue
+        for keyword, profile in _KNOWN_PROFILES:
+            if keyword == key:
+                title = str(card.get("title") or m.get("title") or "")
+                return dict(profile, matched=title or key, key=key,
+                            condition_source="mechanism_card",
+                            condition_card_id=mid, condition_card_title=title,
+                            condition_profile=key)
+    return None
+
+
 def _profile_for(step: Dict[str, Any], family: str = "") -> Dict[str, Any]:
     text = " ".join([
         _norm(step.get("reaction_type", "")),
@@ -243,6 +288,17 @@ def _profile_for(step: Dict[str, Any], family: str = "") -> Dict[str, Any]:
         _norm(" ".join(step.get("reaction_condition") or [])),
         _norm(step.get("reaction_template", "")),
     ])
+    mechs = _step_mechanisms(step)
+    first = mechs[0] if mechs else {}
+    fallback_meta = {
+        "condition_source": "unmapped_card" if mechs else "reaction_type_rule",
+        "condition_card_id": str(first.get("id") or ""),
+        "condition_card_title": str(first.get("title") or ""),
+        "condition_profile": "",
+    }
+    from_card = _profile_from_mechanism(step, mechs)
+    if from_card:
+        return from_card
     # 醇氧化必须按产物区分：伯醇→醛用 PCC/DMP（无水，避免过氧化成酸），
     # 仲醇→酮可用 Jones/PCC；原来的强氧化/回流条件只适用于伯醇→羧酸。
     if "醇氧化" in text or "醇的氧化" in text or "alcohol oxidation" in text:
@@ -251,17 +307,17 @@ def _profile_for(step: Dict[str, Any], family: str = "") -> Dict[str, Any]:
         if key:
             for keyword, profile in _KNOWN_PROFILES:
                 if keyword == key:
-                    return dict(profile, matched="醇氧化", key=key)
+                    return dict(profile, matched="醇氧化", key=key, **fallback_meta)
     # 先按中文反应类型匹配；否则中文类型永远落到默认经验表，导致所有步骤条件相同。
     for zh, key in _PROFILE_ALIASES:
         if zh in text:
             for keyword, profile in _KNOWN_PROFILES:
                 if keyword == key:
-                    return dict(profile, matched=zh, key=key)
+                    return dict(profile, matched=zh, key=key, **fallback_meta)
     for keyword, profile in _KNOWN_PROFILES:
         if keyword in text:
-            return dict(profile, matched=keyword, key=keyword)
-    return dict(_DEFAULT_PROFILE, matched="default", key="default")
+            return dict(profile, matched=keyword, key=keyword, **fallback_meta)
+    return dict(_DEFAULT_PROFILE, matched="default", key="default", **fallback_meta)
 
 
 def _parse_conditions(conditions: List[str]) -> Dict[str, str]:
@@ -630,6 +686,10 @@ def build_experiment_design(
                 "product_smiles": step.get("target_smiles", ""),
                 "reaction_type": _zh_type(step.get("reaction_type", "") or profile.get("matched", "")),
                 "conditions": "；".join(str(c) for c in conditions) or "（路线未给出，建议按教材条件）",
+                "condition_source": profile.get("condition_source") or "reaction_type_rule",
+                "condition_profile": profile.get("key") or "",
+                "condition_card_id": profile.get("condition_card_id") or "",
+                "condition_card_title": profile.get("condition_card_title") or "",
                 "reagents_text": _PROFILE_REAGENTS.get(profile.get("key") or "", ""),
                 "solvent": profile.get("solvent", ""),
                 "temperature": parsed.get("temp") or profile.get("temp", ""),
