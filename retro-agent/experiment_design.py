@@ -45,6 +45,12 @@ _KNOWN_PROFILES: List[Tuple[str, Dict[str, Any]]] = [
                      characterization="TLC、熔点、IR", hours=2.5)),
     ("hydrolysis", dict(solvent="水/乙醇混合", temp="回流或室温", time="1–3 h",
                         workup="调 pH 至中性/酸性，萃取，干燥，浓缩", characterization="TLC、IR", hours=2.0)),
+    ("alcohol_oxidation_aldehyde", dict(solvent="无水二氯甲烷（DCM）", temp="0 °C → 室温", time="1–3 h",
+                                        workup="加乙醚稀释，硅藻土抽滤，滤液水洗/干燥，浓缩，柱层析",
+                                        characterization="TLC、IR（醛 C=O 约 1720 cm⁻¹）", hours=2.5)),
+    ("alcohol_oxidation_ketone", dict(solvent="丙酮（Jones 试剂）或无水二氯甲烷（PCC）", temp="0–25 °C", time="0.5–2 h",
+                                      workup="异丙醇淬灭过量氧化剂，硅藻土抽滤，萃取，干燥，浓缩",
+                                      characterization="TLC、IR（酮 C=O 约 1715 cm⁻¹）", hours=2.0)),
     ("oxidation", dict(solvent="水（或丙酮/水）", temp="加热回流或 0–25 °C", time="1–3 h",
                        workup="抽滤除去氧化剂残渣，调 pH，萃取/重结晶", characterization="TLC、熔点、IR", hours=3.0)),
     ("hydrogenation", dict(solvent="乙醇/乙酸乙酯", temp="室温～40 °C，H2 常压/加压", time="2–6 h",
@@ -140,6 +146,8 @@ _PROFILE_REAGENTS = {
     "esterification": "浓硫酸（催化）",
     "fischer": "浓硫酸（催化）",
     "hydrolysis": "NaOH 或 HCl（按目标）",
+    "alcohol_oxidation_aldehyde": "PCC（氯铬酸吡啶盐）或 Dess–Martin 高碘烷（无水 DCM）",
+    "alcohol_oxidation_ketone": "Jones 试剂（CrO3/H2SO4/丙酮）或 PCC",
     "oxidation": "KMnO4 或 K2Cr2O7/H2SO4",
     "hydrogenation": "H2/Pd-C",
     "reduction": "Fe/盐酸（或 Fe/NH4Cl）",
@@ -209,6 +217,25 @@ def _zh_type(text: str) -> str:
     return text
 
 
+def _alcohol_oxidation_kind(product_smiles: Any) -> str:
+    """按产物官能团判断醇氧化的去向：aldehyde / ketone / acid。"""
+    smi = str(product_smiles or "").strip()
+    if not smi:
+        return ""
+    try:
+        from fg_fingerprint import fingerprint
+        groups = set(fingerprint(smi))
+    except Exception:
+        return ""
+    if "aldehyde" in groups:
+        return "aldehyde"
+    if "ketone" in groups:
+        return "ketone"
+    if "carboxylic_acid" in groups:
+        return "acid"
+    return ""
+
+
 def _profile_for(step: Dict[str, Any], family: str = "") -> Dict[str, Any]:
     text = " ".join([
         _norm(step.get("reaction_type", "")),
@@ -216,6 +243,15 @@ def _profile_for(step: Dict[str, Any], family: str = "") -> Dict[str, Any]:
         _norm(" ".join(step.get("reaction_condition") or [])),
         _norm(step.get("reaction_template", "")),
     ])
+    # 醇氧化必须按产物区分：伯醇→醛用 PCC/DMP（无水，避免过氧化成酸），
+    # 仲醇→酮可用 Jones/PCC；原来的强氧化/回流条件只适用于伯醇→羧酸。
+    if "醇氧化" in text or "醇的氧化" in text or "alcohol oxidation" in text:
+        kind = _alcohol_oxidation_kind(step.get("target_smiles"))
+        key = {"aldehyde": "alcohol_oxidation_aldehyde", "ketone": "alcohol_oxidation_ketone"}.get(kind)
+        if key:
+            for keyword, profile in _KNOWN_PROFILES:
+                if keyword == key:
+                    return dict(profile, matched="醇氧化", key=key)
     # 先按中文反应类型匹配；否则中文类型永远落到默认经验表，导致所有步骤条件相同。
     for zh, key in _PROFILE_ALIASES:
         if zh in text:
