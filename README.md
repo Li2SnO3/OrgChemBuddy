@@ -113,4 +113,4 @@ APK 由 GitHub Actions 云端构建，签名 Secrets 保存在仓库设置中；
 
 - 北京大学 Retro-Learn / SimpRetro4Learn 团队的开源工作
 - RDKit、pypdf、FastAPI、WebView2
-- 感谢 KingDraw 提供的化学结构式绘制工具（第8章部分机理图的结构式由 KingDraw 绘制）
+- KingDraw 提供的化学结构式绘制工具（机理图的结构式主要由 KingDraw 绘制）
