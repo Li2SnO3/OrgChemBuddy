@@ -10,6 +10,7 @@ python quality_work/eval_runner.py --run-local --strict --summary-only --json-ou
 
 本地模式调用机理匹配、条件接口和模拟的快速设计。99 题包括 73 道正例、11 道负例、9 道对抗题和 6 道需真实回答记录的 unknown 题。可在本地评分的 93 题中，正例涉及 67 张不同的卡，覆盖 11 个机理组。另有单元测试逐张检查图像文件、标题检索、来源和两处模型请求中的完整目录。
 
+- v3.1.1 阶段的历史审计档案也保存在本目录：`audit.md`（可信度审计）、`credibility_spec.md`（可信度规范 v0.1）、`verification.md`（独立复核）、`eval_README.md`（v1 评测说明，77 题阶段）。它们保留当时验收情境，不代表当前所有数字。
 - 评测器按 category 评分。旧 ID 供跨版本对照，前缀不决定题目分类。新增的精确匹配模式 exact 同时检查遗漏和多余的卡。旧题的 all 和 any 语义保留。
 - 本地模式仍在 JSON 中列出缺失的 6 条 unknown 记录，并报告 complete=false。严格模式只豁免明确留给在线验证的 unknown 缺项。其他缺失、重复和结构问题仍会报错。
 - 如已取得完整的 99 条输出，可运行 `python quality_work/eval_runner.py --results results.jsonl --strict --json-out full-report.json`。每行包含 id 和 output。真实模型、自然语言解析及教师判定的化学正确性需要独立测量。
