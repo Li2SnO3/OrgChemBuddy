@@ -56,7 +56,7 @@
       <h1>🔬 机理图库</h1>
       <p>按官能团分类 · 与路线每一步自动关联 · 共 <b id="total">—</b> 张</p>
     </div>
-    <a href="/">← 返回合成设计</a>
+    <a id="back-to-design" href="/">← 返回合成设计</a>
   </div>
 </header>
 
@@ -148,6 +148,13 @@ $('q').addEventListener('input',e=>{state.q=e.target.value;render()});
 $('close').addEventListener('click',close);
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+/* 从路线页的 iframe 弹窗打开时，“返回合成设计”只关弹窗，不把弹窗自己导航成路线页。 */
+document.getElementById('back-to-design').addEventListener('click',function(e){
+  if(window.parent===window) return; // 独立打开时保留普通链接行为
+  e.preventDefault();
+  try{ window.parent.postMessage({type:'ocb:close-app-page'}, window.location.origin); }catch(_e){}
+});
 load();
 </script>
 </body>

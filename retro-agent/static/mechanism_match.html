@@ -793,6 +793,12 @@ window.openAppPage=function(path,title){
   if(close) close.addEventListener('click',hide);
   modal.addEventListener('click',e=>{if(e.target===modal) hide();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape') hide();});
+  window.addEventListener('message',function(ev){
+    const f=document.getElementById('app-page-frame');
+    if(!f||ev.source!==f.contentWindow) return;
+    if(ev.origin!==window.location.origin) return;
+    if(ev.data&&ev.data.type==='ocb:close-app-page') hide();
+  });
 })();
 
 window.openMechModal=function(e,el){
