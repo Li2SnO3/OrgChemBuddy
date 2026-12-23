@@ -23,10 +23,14 @@
   .fgbtn:hover { background:#fffaf0 }
   .fgbar kbd { display:inline-block;padding:0 5px;border:1px solid #cbd5e0;border-bottom-width:2px;border-radius:4px;background:#fff;font-family:Consolas,monospace;font-size:11px;color:#2d3748 }
   .fgbar .fg-tip { color:#975a16 }
+  body.inline { background:#fff; }
+  .inline .top,.inline .smilesbar,.inline .fgbar {display:none}
+  .inline #jsmeContainer {margin:0;min-height:0;border-radius:0}
 </style>
 <link rel="icon" type="image/png" href="/static/icon.png">
 </head>
 <body>
+<script>if(new URLSearchParams(location.search).get('role')==='inline') document.body.classList.add('inline');</script>
 <div class="top">
   <div>
     <h1>✏️ 画结构（JSME 开源编辑器）</h1>
@@ -53,6 +57,47 @@
 <script type="text/javascript" src="/static/jsme/jsme.nocache.js"></script>
 <script>
 var jsmeApplet = null;
+// In image review, the parent owns the SMILES field and the approval state.
+let settingStructure = false, shown = '';
+function displayStructure(molblock) {
+  if (!jsmeApplet) return '';
+  settingStructure = true;
+  try {
+    jsmeApplet.reset();
+    if (molblock) {
+      jsmeApplet.readMolFile(molblock);
+      const n = jsmeApplet.totalNumberOfAtoms();
+      jsmeApplet.setMolecularAreaScale(n < 10 ? 1.9 : n < 18 ? 1.45 : 1);
+    }
+  } catch (_) {
+    jsmeApplet.reset();
+  } finally {
+    shown = currentSmiles();
+    settingStructure = false;
+  }
+  return shown;
+}
+function setupReview() {
+  if (!jsmeApplet) {
+    window.parent.postMessage({type: 'jsme-error'}, location.origin);
+    return;
+  }
+  jsmeApplet.setAfterStructureModifiedCallback(() => {
+    if (settingStructure) return;
+    const value = currentSmiles();
+    if (value === shown) return;
+    shown = value;
+    window.parent.postMessage({type: 'jsme-edit', smiles: value}, location.origin);
+  });
+  const container = document.getElementById('jsmeContainer');
+  new ResizeObserver(() => {
+    if (container.clientWidth && container.clientHeight) {
+      jsmeApplet.setSize(container.clientWidth + 'px', container.clientHeight + 'px');
+    }
+  }).observe(container);
+  window.parent.postMessage({type: 'jsme-ready'}, location.origin);
+}
+
 function jsmeOnLoad() {
   try {
     var el = document.getElementById("jsmeContainer");
@@ -69,6 +114,7 @@ function jsmeOnLoad() {
   } catch (e) { console.error("JSME 初始化失败", e); }
   var params = new URLSearchParams(location.search);
   window._role = params.get('role') || 'target';
+  if (window._role === "inline") return setupReview();
   var initial = params.get("smiles") || "";
   if (window._role === "image-review") {
     document.querySelector(".top .hint").textContent = "完成后返回原图核对，确认后才会插入路线。";

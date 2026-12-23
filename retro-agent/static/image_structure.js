@@ -5,7 +5,9 @@
   const dialog = document.getElementById('osra');
   const route = document.getElementById('route');
   const canvas = el('source'), ctx = canvas.getContext('2d');
-  const editor = el('editor'), field = el('smiles'), confirm = el('insert');
+  const editor = el('drawing'), field = el('smiles'), insert = el('insert'), next = el('next');
+  const chain = [];
+  let ready = false, waiting, requiresCrop = false;
   let original, file, crop, start, cursor, before, approved, timer, controller, revision = 0;
 
   function status(message, state = 'info') {
@@ -13,18 +15,17 @@
     el('status').textContent = message;
   }
 
-  function invalidate(label = '等待识别') {
+  function invalidate(label = '等待识别', keepDrawing = false) {
     ++revision;
     clearTimeout(timer);
     controller?.abort();
-    approved = '';
-    confirm.disabled = true;
+    waiting = approved = null;
+    el('assist').hidden = true;
+    insert.disabled = next.disabled = true;
     el('method').textContent = '';
-    el('preview').hidden = true;
-    el('preview').removeAttribute('src');
     el('pending').textContent = label;
-    el('pending').hidden = false;
-    el('retry').disabled = false;
+    el('retry').disabled = requiresCrop && !crop;
+    if (ready && !keepDrawing) editor.contentWindow.displayStructure('');
     return revision;
   }
 
@@ -39,10 +40,16 @@
     invalidate();
     status('');
     start = crop = original = file = null;
+    ready = requiresCrop = false;
+    editor.src = 'about:blank';
+    chain.length = 0;
+    renderChain();
+    dialog.classList.remove('has-image');
     canvas.width = canvas.height = 0;
     field.value = '';
     el('work').hidden = el('retry').hidden = el('reset').hidden = true;
     el('choose').hidden = false;
+    el('draw').hidden = false;
   });
   el('open').onclick = open;
   el('close').onclick = () => dialog.close();
@@ -71,8 +78,16 @@
 
   async function load(chosen) {
     open();
+    if (!['127.0.0.1', '[::1]', 'localhost'].includes(location.hostname)) {
+      status('请在运行 OrgChemBuddy 的本机打开识别窗口。未发送图片。', 'error');
+      return;
+    }
     const id = invalidate();
     field.value = '';
+    original = file = crop = start = null;
+    el('work').hidden = el('retry').hidden = true;
+    el('choose').hidden = false;
+    el('draw').hidden = true;
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(chosen.type) ||
         !chosen.size || chosen.size > 10 * 1024 * 1024) {
       status('请选择 10 MB 以内的 PNG、JPG 或 WebP 图片。', 'error');
@@ -91,12 +106,20 @@
       file = chosen;
       original = image;
       start = crop = null;
+      dialog.classList.add('has-image');
       el('work').hidden = el('retry').hidden = false;
       el('choose').hidden = el('reset').hidden = true;
+      el('frame').classList.remove('zoomed');
+      el('zoom').textContent = '放大';
+      if (!ready) editor.src = '/static/jsme_draw.html?role=inline';
       canvas.width = w;
       canvas.height = h;
       paint();
-      recognize();
+      // Wide textbook strips often contain several molecules. Keep the full image
+      // in the browser until the user has marked the region to recognize.
+      requiresCrop = w / h >= 2.8;
+      if (requiresCrop) promptCrop();
+      else recognize();
     } catch {
       if (id === revision) status('图片无法打开，请换一张清晰的结构图。', 'error');
     } finally {
@@ -132,15 +155,24 @@
     el('reset').hidden = false;
     paint();
     field.value = '';
-    invalidate('已选取区域');
-    status('已框选区域。点击「重新识别」检查选中的分子。');
+    recognize();
   };
   canvas.onpointercancel = () => { start = null; if (original) paint(); };
+  el('zoom').onclick = () => {
+    el('zoom').textContent = el('frame').classList.toggle('zoomed') ? '适应窗口' : '放大';
+    paint();
+  };
+  function promptCrop() {
+    invalidate('请在左侧框选，或直接在画板绘制');
+    status('这是长图或含有多个结构。请拖框选中一个完整分子，避开箭头和反应条件。');
+  }
   el('reset').onclick = () => {
-    crop = null;
+    start = crop = null;
+    field.value = '';
     el('reset').hidden = true;
     paint();
-    recognize();
+    if (requiresCrop) promptCrop();
+    else recognize();
   };
 
   function selectedFile() {
@@ -153,103 +185,188 @@
     return new Promise(resolve => cut.toBlob(resolve, 'image/png'));
   }
 
-  async function request(id, path, options, manual) {
+  const checkOptions = smiles => ({
+    headers: {'Content-Type': 'application/json'}, body: JSON.stringify({smiles})
+  });
+  async function post(path, options, signal) {
+    const response = await fetch('/api/mechanism/' + path,
+      {...options, method: 'POST', signal, mode: 'same-origin', redirect: 'error'});
+    const data = await response.json();
+    if (!response.ok || !data.ok || !data.smiles || !data.svg) {
+      const error = new Error(data.error || data.detail || '无法确认单个结构，请重新框选或在右侧绘制。');
+      error.draft = data.draft_molblock;
+      error.draftSmiles = data.draft_smiles;
+      error.canAssist = data.can_assist;
+      throw error;
+    }
+    return data;
+  }
+  function failed(id, error, source) {
+    if (id !== revision) return;
+    if (source === 'image' && !crop && /多个结构|分开的区域|反应式/.test(error.message)) requiresCrop = true;
+    el('assist').hidden = !error.canAssist || (requiresCrop && !crop);
+    el('retry').disabled = requiresCrop && !crop;
+    el('pending').textContent = '可直接在右侧画板上修正';
+    status(error instanceof TypeError ? '本机服务不可用，请重试。' : error.message, 'error');
+  }
+  async function review(id, data, source, signal) {
+    if (id !== revision) return;
+    if (!ready) {
+      waiting = {id, data, source, signal};
+      el('pending').textContent = '正在加载 JSME…';
+      return;
+    }
+    const editorWindow = editor.contentWindow;
+    const shown = source === 'drawing' ? editorWindow.currentSmiles() :
+      editorWindow.displayStructure(data.molblock);
+    if (!shown) throw new Error('画板未能载入该结构，请直接在右侧绘制。');
+    // JSME and RDKit can serialize the same graph differently. Check the graph
+    // after loading rather than approving an unseen or altered candidate.
+    if (source !== 'drawing' && shown !== data.smiles) {
+      const roundTrip = await post('structure-preview', checkOptions(shown), signal);
+      if (id !== revision) return;
+      if (roundTrip.smiles !== data.smiles) {
+        throw new Error('画板显示与原始结构不一致，请检查电荷、立体构型或键级后手动修正。');
+      }
+    }
+    if (id !== revision || editorWindow.currentSmiles() !== shown) return;
+    if (source !== 'text') field.value = data.smiles;
+    approved = {smiles: data.smiles, svg: data.svg, shown};
+    el('method').textContent = source === 'image' ? 'OSRA · 待核对' :
+      source === 'assist' ? '本机模型 · 请核对' : 'RDKit · 已校验格式';
+    el('pending').textContent = 'JSME 编辑器 · 可直接修改原子和化学键';
+    status(data.warnings.join(' '), 'warning');
+    insert.disabled = next.disabled = false;
+  }
+  async function request(id, options, source) {
     if (id !== revision) return;
     controller = new AbortController();
+    const {signal} = controller;
     try {
-      const resp = await fetch('/api/mechanism/' + path, {...options, method: 'POST', signal: controller.signal});
-      const data = await resp.json();
-      if (id !== revision) return;
-      if (!resp.ok || !data.ok || !data.smiles || !data.svg) {
-        el('pending').textContent = manual ? '请检查 SMILES' : '未能确认结构';
-        status(data.error || data.detail || '暂时无法识别，请重新尝试。', 'error');
-        return;
+      const path = source === 'image' ? 'image-to-structure' :
+        source === 'assist' ? 'image-to-structure?assist=true' : 'structure-preview';
+      const data = await post(path, options, signal);
+      await review(id, data, source, signal);
+    } catch (error) {
+      if (id === revision && error.draft && source !== 'drawing') {
+        if (source !== 'text' && error.draftSmiles) field.value = error.draftSmiles;
+        if (ready) editor.contentWindow.displayStructure(error.draft);
+        else waiting = {id, draft: error.draft};
       }
-      if (!manual) field.value = data.smiles;
-      const preview = el('preview');
-      preview.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(data.svg);
-      await preview.decode();
-      if (id !== revision) return;
-      approved = data.smiles;
-      preview.hidden = false;
-      el('pending').hidden = true;
-      el('method').textContent = manual ? '手动校验 · RDKit' : 'OSRA · 待核对';
-      status(data.warnings.join(' '), 'warning');
-      confirm.disabled = false;
-    } catch {
-      if (id !== revision) return;
-      el('pending').textContent = '预览不可用';
-      status('无法完成结构预览，请检查服务后重试。', 'error');
+      failed(id, error, source);
     } finally {
-      if (id === revision) el('retry').disabled = false;
+      if (id === revision) el('retry').disabled = requiresCrop && !crop;
     }
   }
-
-  async function recognize() {
+  async function recognize(assist = false) {
     if (!original) return;
-    const id = invalidate('识别中…');
-    field.value = '';
+    if (!crop && requiresCrop) return promptCrop();
+    const id = invalidate('识别中…', assist);
+    if (!assist) field.value = '';
     el('retry').disabled = true;
-    status('正在识别结构并用 RDKit 校验…');
+    status(assist ? '本机模型正在复读单个分子，约需几十秒。也可直接在画板修改。' : '正在本机识别单个分子并校验结构…');
     const blob = await selectedFile();
     if (id !== revision) return;
-    if (!blob) {
-      invalidate();
-      status('未能读取选区，请重新框选。', 'error');
+    if (!blob || blob.size > 10 * 1024 * 1024) {
+      failed(id, new Error('选区无法读取或大于 10 MB，请重新框选。'));
       return;
     }
-    const data = new FormData();
-    data.append('file', blob, 'structure');
-    await request(id, 'image-to-structure', {body: data}, false);
+    const form = new FormData();
+    form.append('file', blob, 'structure');
+    await request(id, {body: form}, assist ? 'assist' : 'image');
   }
-  el('retry').onclick = recognize;
-  field.oninput = () => {
-    const smiles = field.value.trim();
-    const id = invalidate(smiles ? '校验中…' : '等待输入');
+  el('retry').onclick = () => recognize();
+  el('assist').onclick = () => recognize(true);
+  function validate(source) {
+    const value = field.value.trim();
+    const id = invalidate(value ? '正在校验…' : '在画板绘制，或框选一个分子', source === 'drawing');
     status('');
-    if (smiles) timer = setTimeout(() => request(id, 'structure-preview', {
-      headers: {'Content-Type': 'application/json'}, body: JSON.stringify({smiles})
-    }, true), 350);
+    if (value) timer = setTimeout(() => request(id, checkOptions(value), source), 240);
+  }
+  field.oninput = () => validate('text');
+  el('clear').onclick = () => {
+    field.value = '';
+    validate('text');
   };
-
   el('draw').onclick = () => {
-    if (!original) {
-      dialog.close();
-      route.setSelectionRange(cursor, cursor);
-      document.getElementById("draw").click();
-      return;
-    }
-    invalidate();
-    editor.showModal();
-    el('drawing').src = '/static/jsme_draw.html?role=image-review#smiles=' + encodeURIComponent(field.value);
+    dialog.close();
+    route.setSelectionRange(cursor, cursor);
+    document.getElementById('draw').click();
   };
   window.addEventListener('message', event => {
-    if (!editor.open || event.source !== el('drawing').contentWindow || event.origin !== location.origin) return;
+    if (!dialog.open || event.source !== editor.contentWindow || event.origin !== location.origin) return;
     const data = event.data || {};
-    if (data.type === 'jsme-smiles' && data.smiles) {
-      field.value = data.smiles;
-      editor.close();
-    } else if (data.type === 'jsme-close') editor.close();
+    if (data.type === 'jsme-ready') {
+      ready = true;
+      if (waiting) {
+        const job = waiting;
+        waiting = null;
+        if (job.draft) { editor.contentWindow.displayStructure(job.draft); return; }
+        review(job.id, job.data, job.source, job.signal).catch(error => failed(job.id, error));
+      }
+    } else if (data.type === 'jsme-error') {
+      invalidate('JSME 未加载');
+      status('画板未能加载，请重新打开识别窗口。', 'error');
+    } else if (data.type === 'jsme-edit' && ready &&
+               data.smiles === editor.contentWindow.currentSmiles()) {
+      field.value = data.smiles.replace(/\[R\]/g, '*');
+      validate('drawing');
+    }
   });
-  editor.onclose = () => {
-    el('drawing').src = 'about:blank';
-    field.oninput();
-  };
 
-  confirm.onclick = () => {
-    if (!approved || confirm.disabled) return;
-    // A highlighted preview can select the entire route. Insert after it, never replace it.
-    const smile = approved;
+  function renderChain() {
+    const list = el('chain');
+    list.replaceChildren();
+    el('queue').hidden = !chain.length;
+    insert.textContent = chain.length ? '插入整条路线' : '确认插入';
+    for (const item of chain) {
+      const figure = document.createElement('figure');
+      const img = document.createElement('img'), caption = document.createElement('figcaption');
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(item.svg);
+      img.alt = caption.textContent = figure.title = item.smiles;
+      figure.append(img, caption);
+      list.append(figure, '→');
+    }
+    list.scrollLeft = list.scrollWidth;
+  }
+  function current() {
+    return approved && ready && approved.shown === editor.contentWindow.currentSmiles();
+  }
+  next.onclick = () => {
+    if (!current()) return;
+    chain.push(approved);
+    renderChain();
+    field.value = '';
+    start = crop = null;
+    el('reset').hidden = true;
+    paint();
+    invalidate('框选或绘制下一个分子');
+    status('已保留 ' + chain.length + ' 个分子。请继续框选或更换图片，最后一步点「插入整条路线」。');
+  };
+  el('undo').onclick = () => {
+    if (!chain.length) return;
+    field.value = chain.pop().smiles;
+    renderChain();
+    validate('text');
+  };
+  insert.onclick = () => {
+    if (!current()) return;
+    const molecules = [...chain, approved].map(item => item.smiles);
     const pos = route.value === before ? cursor : route.value.length;
     dialog.close();
     route.setSelectionRange(pos, pos);
-    _insertSmilesAtCursor(smile);
+    for (const molecule of molecules) _knownSmiles.add(molecule);
+    _insertSmilesAtCursor(molecules.join('→'));
     const end = route.selectionEnd;
-    _showSmilesPreview(smile, end - smile.length, end);
+    if (molecules.length === 1) _showSmilesPreview(molecules[0], end - molecules[0].length, end);
+    else {
+      _hideSmilesPreview(false);
+      setMsg('已插入 ' + molecules.length + ' 个分子。核对顺序后再选择设计方式。', true);
+    }
   };
 
   document.addEventListener('paste', event => {
-    if (editor.open || (!dialog.open && event.target !== route)) return;
+    if (!dialog.open && event.target !== route) return;
     const image = Array.from(event.clipboardData?.files || []).find(item => item.type.startsWith('image/'));
     if (!image) return;
     event.preventDefault();

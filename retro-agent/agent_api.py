@@ -9,13 +9,14 @@ import hashlib
 import hmac
 import os
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import image_structure
+import molecule_vision
 import match_cache
 import mechanism_lib
 import mechanism_match_service
@@ -46,7 +47,7 @@ button{{width:100%;padding:13px;border:0;border-radius:10px;background:#d4b06a;c
 app = FastAPI(
     title="OrgChemBuddy · 机理匹配",
     description="路线 → 反应机理图库检索",
-    version="3.2.0",
+    version="3.2.1",
 )
 
 app.add_middleware(
@@ -110,7 +111,7 @@ def access_gate_page(key: str = ""):
 
 @app.get("/health")
 def healthcheck() -> dict:
-    return {"status": "ok", "mode": "mechanism-only", "version": "3.2.0"}
+    return {"status": "ok", "mode": "mechanism-only", "version": "3.2.1"}
 
 
 @app.get("/api/structure")
@@ -402,12 +403,18 @@ def complete_route(request: CompleteRouteRequest) -> dict:
     text = (request.text or "").strip()
     if not text:
         return {"ok": False, "error": "请先输入起点和目标分子。"}
-    if "→" in text or ">>" in text:
-        return {"ok": False, "error": "输入里已经有步骤箭头；请直接点「快速设计」，不需要补全。"}
-
-    prompt = re.sub(r"为起点", "为原料", text)
-    if "步" not in prompt:
-        prompt += "，请补全为 2-5 步完整路线"
+    parts = [part.strip() for part in re.split(r"→|>>|->", text)]
+    if len(parts) > 2:
+        return {"ok": False, "error": "深度设计只需要起点和终点。已有中间体请使用快速设计。"}
+    if len(parts) == 2:
+        if not all(parts):
+            return {"ok": False, "error": "请补齐箭头两端的分子。"}
+        # Keep both SMILES intact at the end so fast_parse can read them directly.
+        prompt = f"请设计 2-5 步路线，以 {parts[0]} 为原料，合成 {parts[1]}"
+    else:
+        prompt = re.sub(r"为起点", "为原料", text)
+        if "步" not in prompt:
+            prompt += "，请补全为 2-5 步完整路线"
 
     try:
         import pipeline
@@ -493,9 +500,21 @@ def complete_route(request: CompleteRouteRequest) -> dict:
 
 
 @app.post("/api/mechanism/image-to-structure")
-def mechanism_image_to_structure(file: UploadFile = File(...)) -> dict:
-    # Synchronous handler keeps CPU work and OSRA off the ASGI event loop.
-    return image_structure.image_to_smiles(file.file.read(image_structure.MAX_BYTES + 1))
+def mechanism_image_to_structure(request: Request, file: UploadFile = File(...), assist: bool = False) -> dict:
+    # The optional vision model is only run by an explicit request from the local UI.
+    origin = request.headers.get("origin")
+    local = (request.client is not None and request.client.host in ("127.0.0.1", "::1")
+             and request.url.hostname in ("127.0.0.1", "::1", "localhost")
+             and (not origin or origin == str(request.base_url).rstrip("/")))
+    if assist and not local:
+        raise HTTPException(status_code=403, detail="请在本机使用辅助识别。")
+    data = file.file.read(image_structure.MAX_BYTES + 1)
+    if assist:
+        return molecule_vision.read_single(data)
+    result = image_structure.image_to_smiles(data)
+    if local and not result["ok"] and molecule_vision.available():
+        result["can_assist"] = True
+    return result
 
 
 class StructurePreviewRequest(BaseModel):

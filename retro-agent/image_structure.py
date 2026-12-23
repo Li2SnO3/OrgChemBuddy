@@ -68,7 +68,7 @@ def _has_separated_regions(grey) -> bool:
     return False
 
 
-def _prepare(data: bytes):
+def load_image(data: bytes):
     from PIL import Image, ImageOps
     if not data or len(data) > MAX_BYTES:
         raise StructureError("请选择非空图片，文件大小不能超过 10 MB。")
@@ -83,11 +83,18 @@ def _prepare(data: bytes):
                 rgba = image.convert("RGBA")
                 image = Image.new("RGB", rgba.size, "white")
                 image.paste(rgba, mask=rgba.getchannel("A"))
-            grey = image.convert("L")
+            rgb = image.convert("RGB")
     except StructureError:
         raise
     except (OSError, SyntaxError, Image.DecompressionBombError, ValueError) as exc:
         raise StructureError("无法读取图片，请选择有效的 PNG、JPG 或 WebP 文件。") from exc
+    rgb.info.clear()
+    return rgb
+
+
+def normalise(image):
+    from PIL import ImageOps
+    grey = image.convert("L")
     if min(grey.size) < 24 or max(grey.size) < 72:
         raise StructureError("图片分辨率过低，请换用更清晰的原图。")
     low, high = grey.getextrema()
@@ -96,9 +103,16 @@ def _prepare(data: bytes):
     if sum(grey.histogram()[:100]) > grey.width * grey.height * .65:
         grey = ImageOps.invert(grey)
     grey = ImageOps.autocontrast(grey)
+    grey.info.clear()
+    return grey, high - low
+
+
+def _prepare(data: bytes):
+    from PIL import Image
+    grey, contrast = normalise(load_image(data))
     hist = grey.histogram()
     # Thin blurred strokes contain many more grey pixels than dark ink.
-    poor = max(grey.size) < 230 or high - low < 90 or sum(hist[75:210]) > sum(hist[:75]) * 2
+    poor = max(grey.size) < 230 or contrast < 90 or sum(hist[75:210]) > sum(hist[:75]) * 2
     if max(grey.size) > 1200:
         grey.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
     elif max(grey.size) < 230:
@@ -119,14 +133,18 @@ def _recognize(executable: Path, image) -> tuple[str, float | None]:
             for config in executable.parent.glob("*.mgk"):
                 shutil.copyfile(config, work / config.name)
             env["MAGICK_CONFIGURE_PATH"] = "."
-        for name in ("spelling.txt", "superatom.txt"):
+        # OSRA 1.4 truncates long Windows executable paths when locating its
+        # dictionaries. Explicit relative names use the copies in this job.
+        dictionaries = []
+        for flag, name in (("-l", "spelling.txt"), ("-a", "superatom.txt")):
             source = executable.parent / name
             if source.is_file():
                 shutil.copyfile(source, work / name)
+                dictionaries.extend((flag, name))
         image.save(work / "input.png", format="PNG")
         try:
             proc = subprocess.run(
-                [str(executable), "-f", "smi", "-p", "input.png"],
+                [str(executable), *dictionaries, "-f", "smi", "-p", "input.png"],
                 cwd=work, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL, timeout=TIMEOUT, check=False,
                 env=env,
@@ -172,8 +190,12 @@ def _preview(smiles: str) -> dict:
     if mol is None or not 1 <= mol.GetNumAtoms() <= 180:
         raise StructureError(INVALID)
     atoms = list(mol.GetAtoms())
+    if any(not atom.GetAtomicNum() for atom in atoms):
+        # Unknown groups can be corrected in the editor, never approved as a molecule.
+        return {"ok": False, "draft_molblock": Chem.MolToMolBlock(mol), "draft_smiles": smiles,
+                "error": "含未定义的 R 基或未识别原子（*）。画板仅供修正，请补成具体分子后再录入。"}
     if (not any(a.GetAtomicNum() == 6 for a in atoms) or Chem.GetFormalCharge(mol)
-            or any(not a.GetAtomicNum() or a.GetNumRadicalElectrons() or a.GetAtomMapNum() for a in atoms)):
+            or any(a.GetNumRadicalElectrons() or a.GetAtomMapNum() for a in atoms)):
         raise StructureError("目前仅支持完整的单个中性有机分子，请核对电荷、取代基和标记。")
     canonical = Chem.MolToSmiles(mol, isomericSmiles=True)
     warnings = [CHECK]
@@ -184,7 +206,8 @@ def _preview(smiles: str) -> dict:
     drawer = rdMolDraw2D.MolDraw2DSVG(360, 220)
     rdMolDraw2D.PrepareAndDrawMolecule(drawer, mol)
     drawer.FinishDrawing()
-    return dict(ok=True, smiles=canonical, svg=drawer.GetDrawingText(), warnings=warnings)
+    return dict(ok=True, smiles=canonical, molblock=Chem.MolToMolBlock(mol),
+                svg=drawer.GetDrawingText(), warnings=warnings)
 
 
 def structure_preview(smiles: str) -> dict:

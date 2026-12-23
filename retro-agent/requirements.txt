@@ -5,4 +5,5 @@ python-multipart>=0.0.9
 rdkit>=2023.9
 openai>=1.0.0,<2
 Pillow>=10.0.0
+numpy>=1.24
 pypdf>=4.0

@@ -1,26 +1,35 @@
 # OrgChemBuddy
 
-> **路线 → 反应机理匹配 · 面向有机实验预习的 AI 学习伙伴**  
-> **v3.2.0 · 2026-12-22 · OSRA 结构式图片识别**
-> OCB Team（Nano-Dragon & OrgMolecule）  
+**v3.2.1 · 2026-12-23 · Windows 桌面版**
+OCB Team（Nano-Dragon & OrgMolecule）
 
-OrgChemBuddy 不是一个“替学生算路线”的黑盒，而是把一条有机合成路线拆成学生能核对的每一步：路线怎么走、每一步对应什么机理、实验条件从哪里来、预习报告怎么生成。AI 负责提出候选和提炼关键词，确定性模块负责结构、机理图与条件，教师保留最终审核权。
+OrgChemBuddy 帮助本科生复习有机反应和预习实验。把教材路线按“底物 → 中间体 → 产物”录入，即可逐步查阅反应机理、结构变化和条件依据。
 
-## v3.2.0 更新摘要
+## 下载与升级
 
-- **识别结构式**：上传 / 拖拽 / Ctrl+V 截图 → 本地 OSRA 1.4.0 + RDKit 校验 → 原图与结构预览并排对照，支持框选重识、修改 SMILES、JSME 手动画，确认后插入路线输入框且不自动提交。
-- 完整变更见 [CHANGELOG.md](CHANGELOG.md)，安装和逐图准确率见 [docs/OSRA.md](docs/OSRA.md)，应用使用说明见 [docs/README_APP.md](docs/README_APP.md)。
-- **实测边界**：原生 Windows 20 张合成图 14 完全正确 / 4 错认 / 2 未识别；33 项单元测试、93 项本地机理回归通过。识别结果必须人工逐处确认。
+[下载 Windows x64 便携版](https://github.com/Li2SnO3/OrgChemBuddy/releases/download/v3.2.1/OrgChemBuddy-v3.2.1.zip) · [版本说明与 SHA-256](https://github.com/Li2SnO3/OrgChemBuddy/releases/tag/v3.2.1)
+
+退出旧程序和本地服务，将 ZIP 解压到新目录，双击 OrgChemBuddy.exe。若已有桌面快捷方式，请运行「创建桌面快捷方式.cmd」更新指向。用户配置和历史记录保存在本机用户目录。公开包包含 Python 和 OSRA，完整章节引擎需按下文另行获取 SimpRetro4Learn。
+
+## v3.2.1 更新
+
+- 在路线图中逐个框选分子，松开后自动识别。右侧 JSME 画板与 SMILES 同步，可局部修改、撤回上一个分子，再用「加入并继续 →」组装路线。
+- 内置 OSRA 的 Windows 包支持本机识别。可选本机视觉辅助需另备模型，手写结构仍可能错认。含未定义 R 基的草图仅供修正。
+- 新增 128 条有机化学缩写与基团字典，112 条带图。手写支链模块已使用字典。简式解析器目前通过命令行或 Python 调用，尚未接入网页 OCR。
+
+打开包内 chemical-glossary.html 可离线搜索中英文名称、别名及结构。参阅[字典与简式示例](docs/CHEMICAL_ABBREVIATIONS.md)、[框选操作与识别局限](docs/OSRA.md)和[更新日志](CHANGELOG.md)。
+
+旧版 OSRA 在 20 张合成图中识别正确 14 张、错认 4 张、未识别 2 张。这组结果不能代表新版手写图片准确率。请对照原图检查原子、键级和取代基。
 
 ## 核心能力
 
-- **快速设计 / 深度设计**：快速设计由 AI 直接给路线；深度设计先补全 2–5 步中间体，再逐步匹配机理。
+- **快速设计 / 深度设计**：快速设计按已有路线逐步匹配机理。深度设计从起点和终点规划中间步骤。
 - **路线—机理联动**：每一步显示反应类型、机理图与匹配置信度；没有对应图时明确提示“未匹配”，不硬配。
 - **实验条件参数表**：按反应类型匹配试剂、溶剂、温度、时间。
 - **实验预习报告**：结构式、实验步骤、条件与注意事项，一键生成、可打印 / 导出 PDF。
 - **历史与追问**：匹配记录自动入库，可回看、单条删除，也可继续追问某一步的依据。
 - **多入口输入**：目标分子、起点 + 目标、已有路线、图片 / PDF 均可进入。
-- **结构式图片识别（v3.2.0）**：上传 / 拖拽 / 粘贴结构截图，本地 OSRA 1.4.0 识别 + RDKit 校验，框选重识与手动修正，确认后插入。
+- **结构式图片识别（v3.2.1）**：上传 / 拖拽 / 粘贴结构截图，本地 OSRA 1.4.0 识别 + RDKit 校验，框选重识与手动修正，确认后插入。
 - **桌面端体验**：C# WinForms + WebView2，本机启动，不依赖浏览器。
 
 ## 技术架构
@@ -54,7 +63,7 @@ docs/               使用说明、版本记录
 scripts/            可选第三方引擎获取脚本
 *.ps1 / *.cmd       便携版启动、停止、快捷方式脚本
 VERSION.txt         版本记录
-CHANGELOG.md        v3.2.0 及 v3.1.1 变更日志
+CHANGELOG.md        历次 变更日志
 quality_work/       本地评测集、OSRA 小测与单元测试
 docs/OSRA.md        OSRA 安装、接口与逐图准确率
 ```
@@ -84,7 +93,7 @@ http://127.0.0.1:8000/mechanism-match
 完整路线补全 / 章节引擎依赖 `SimpRetro4Learn`。由于上游仓库当前未附许可证，本仓库不直接分发其代码与数据；可自行从上游获取并放到仓库根目录：
 
 ```powershell
-.\scripts\fetch-simp-retro.ps1
+git clone https://github.com/wzhstat/SimpRetro4Learn.git SimpRetro4Learn
 ```
 
 上游：<https://github.com/wzhstat/SimpRetro4Learn>

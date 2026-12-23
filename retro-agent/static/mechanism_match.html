@@ -200,7 +200,7 @@
 </style>
 
 <style>
-  /* ── v3.2.0 UI：沿用初赛前版本的深蓝顶栏 / 大标题 / 卡片式布局 ── */
+  /* ── v3.2.1 UI：沿用初赛前版本的深蓝顶栏 / 大标题 / 卡片式布局 ── */
   :root{
     --bg:#eef3f8;--surface:#fff;--primary:#1e3a5f;--primary-lt:#2c5282;
     --accent:#3182ce;--accent-hover:#2b6cb0;--text:#1a202c;--text-sec:#4a5568;
@@ -321,7 +321,7 @@
       <div class="hd-meta">
         <h1>路线 → 反应机理匹配</h1>
         <p>OrgChemBuddy · 有机化学路线设计与机理分析 · Simp4Retro+OCB</p>
-        <p>版本 v3.2.0 · 论文模板 + OCB 机理库</p>
+        <p>版本 v3.2.1 · 论文模板 + OCB 机理库</p>
       </div>
     </div>
     <span class="header-actions">
@@ -336,10 +336,10 @@
   <div id="credibility-disclaimer" class="credibility-banner" role="note">⚠️ 本页机理图与实验条件由自建图库、规则与 AI 生成，未经实验验证，需教师审核，不构成实验操作方案。</div>
   <div class="chat-shell">
     <div class="composer">
-      <div class="composer-head"><b>① 输入区</b><span>输入目标让 AI 设计路线，或粘贴一条已有路线；结果出来后可直接追问</span></div>
+      <div class="composer-head"><b>① 输入区</b><span>用 → 连接分子，不必填写试剂和反应条件</span></div>
       <div class="input-wrap">
         <div id="smiles-overlay" class="smiles-overlay" aria-hidden="true"></div>
-        <textarea id="route" placeholder="输入目标（AI 直接设计路线），或粘贴含 → 的路线；结果出来后可直接追问"></textarea>
+        <textarea id="route" spellcheck="false" placeholder="快速设计示例　苯→硝基苯→苯胺　　深度设计示例　苯→苯胺"></textarea>
       </div>
       <div id="smiles-preview" class="smiles-preview hidden">
         <img id="smiles-preview-img" alt="结构式预览">
@@ -352,15 +352,16 @@
       </div>
       <div id="smiles-preview-hint" class="smiles-preview-hint hidden">点击输入框任意位置或按 Esc 可关闭</div>
       <div class="row2">
-        <button class="btn primary" id="go">快速设计</button>
+        <button class="btn primary" id="go" title="按输入的分子顺序逐步匹配机理">快速设计</button>
         <button class="btn outline" id="complete" title="从起点+目标补全 2–5 步，并直接完成机理匹配">深度设计</button>
         <button class="btn outline" id="draw">✏️ 画结构</button>
         <button class="btn outline" id="osra-open" type="button">
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5"/><path d="m12 6 5 3v6l-5 3-5-3V9zM9.5 10.5v3"/></svg>识别结构式</button>
+        <button type="button" class="btn outline" id="route-arrow" aria-label="插入反应箭头" title="在光标处插入反应箭头">→</button>
         <button class="btn outline" id="pick" title="从图片或 PDF 中提取路线文字">提取文字 / PDF</button>
         <button class="btn outline" id="new-chat" title="开始新对话">＋ 新对话</button>
         <input type="file" id="file" class="file" accept=".pdf,image/*">
-        <span class="hint" id="hint">输入目标会 AI 直接设计；含 → 的路线直接匹配；结果后可继续追问</span>
+        <span class="hint" id="hint">快速设计按顺序匹配每一步，深度设计按起点和终点补全路线。</span>
       </div>
       <div class="chips">
         <button class="chip" data-v="苯 → 硝基苯 → 苯胺">苯 → 硝基苯 → 苯胺</button>
@@ -373,10 +374,10 @@
 
     <div class="chat-empty" id="chat-empty">
       <div class="ce-icon">🧪</div>
-      <div class="ce-title">输入目标，或粘贴一条已有路线</div>
+      <div class="ce-title">输入分子，选择设计方式</div>
       <div class="ce-sub">
-        <b>快速设计</b>：AI 直接设计方案并逐步匹配机理；含 <code>→</code> 的路线会直接匹配、不改写。<br>
-        <b>深度设计</b>：只给起点 + 目标时，先补全 2–5 步再匹配机理。<br>
+        <b>快速设计</b>　输入「底物 → 中间体 → 产物」，逐步匹配机理。也可以只输入一个目标。<br>
+        <b>深度设计</b>　输入「起点 → 终点」，补全中间步骤并匹配机理。<br>
         结果以对话形式展示，可以继续追问“第 2 步为什么用这个条件”。
       </div>
     </div>
@@ -391,7 +392,7 @@
     <h2 id="osra-title">识别结构式</h2>
     <button type="button" id="osra-close" aria-label="关闭识别窗口">×</button>
   </div>
-  <p class="oi-note">仅识别单个中性有机分子。图片由当前 OrgChemBuddy 服务处理，不会转发给第三方。</p>
+  <p class="oi-note">每次识别一个分子。整张路线图可连续框选，图片只在本机处理。</p>
   <input type="file" hidden id="osra-file" accept="image/png,image/jpeg,image/webp">
   <button type="button" id="osra-choose" autofocus>
     <svg width="38" height="38" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M12 16V3m-5 5 5-5 5 5"/></svg>
@@ -402,31 +403,37 @@
   <div id="osra-work" hidden>
     <div class="oi-columns">
       <div>
-        <div class="oi-label">原图<button type="button" id="osra-replace">换一张</button></div>
-        <div class="oi-frame"><canvas id="osra-source" aria-label="原图，可拖动框选单个结构式"></canvas></div>
-        <div class="oi-caption">拖动框选单个分子<button type="button" id="osra-reset" hidden>恢复全图</button></div>
+        <div class="oi-label">① 框选一个分子
+          <div><button type="button" id="osra-zoom">放大</button><button type="button" id="osra-replace">换图</button></div>
+        </div>
+        <div class="oi-frame" id="osra-frame"><canvas id="osra-source" aria-label="拖动框选一个完整分子，松开后识别"></canvas></div>
+        <div class="oi-caption"><span>拖动框选，松开后识别。避开箭头和条件。</span><button type="button" id="osra-reset" hidden>取消选区</button></div>
       </div>
       <div>
-        <div class="oi-label">结构预览<span id="osra-method"></span></div>
-        <div class="oi-frame">
-          <img id="osra-preview" alt="根据 SMILES 绘制的结构" hidden>
-          <span id="osra-pending">等待识别</span>
+        <div class="oi-label">② 核对与修改 <span id="osra-method"></span></div>
+        <div class="oi-frame oi-canvas">
+          <iframe id="osra-drawing" title="JSME 分子结构编辑器" src="about:blank"></iframe>
         </div>
-        <div class="oi-caption">请对照原图检查识别结果</div>
+        <div class="oi-caption"><span id="osra-pending">可在右侧直接绘制</span><button type="button" id="osra-clear">清空画板</button></div>
       </div>
     </div>
-    <label class="oi-label" for="osra-smiles">SMILES <span>可编辑，修改后自动更新预览</span></label>
-    <input id="osra-smiles" maxlength="512" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="未识别时也可手动填写">
+    <div class="oi-formula">
+      <label for="osra-smiles">SMILES</label>
+      <input id="osra-smiles" maxlength="512" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="画板与此处同步，也可输入单个分子的 SMILES">
+    </div>
+    <div id="osra-queue" hidden>
+      <div class="oi-label"><b>已选分子</b><button id="osra-undo" type="button">撤回上一个</button></div>
+      <div id="osra-chain" aria-label="待插入的分子"></div>
+    </div>
   </div>
   <div id="osra-status" role="status" aria-live="polite"></div>
   <div class="oi-actions">
     <button type="button" class="btn outline" id="osra-draw">手动画</button>
     <button type="button" class="btn outline" id="osra-retry" hidden>重新识别</button>
+    <button type="button" class="btn outline" id="osra-assist" hidden title="仅用本机视觉模型复读当前单个分子">本机辅助识别</button>
+    <button type="button" class="btn outline" id="osra-next" disabled title="保留当前分子，在同一张图上继续框选">加入并继续 →</button>
     <button type="button" class="btn primary" id="osra-insert" disabled>确认插入</button>
   </div>
-</dialog>
-<dialog id="osra-editor" aria-label="手动修正结构式">
-  <iframe id="osra-drawing" title="手动画结构"></iframe>
 </dialog>
 
 <div id="draw-overlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;align-items:center;justify-content:center;">
@@ -558,14 +565,47 @@ function _syncSmilesOverlay(){
   _smilesOverlay.innerHTML=html||'&nbsp;';
   _smilesOverlay.scrollTop=_routeInput.scrollTop;
 }
+function insertRouteArrow(){
+  const pos=_routeInput.selectionEnd;
+  const left=_routeInput.value.slice(0,pos).trimEnd();
+  const right=_routeInput.value.slice(pos).trimStart();
+  _hideSmilesPreview(false);
+  _routeInput.focus();
+  if(!left){setMsg('先输入或画出起始分子，再插入箭头。',false);return;}
+  if(/(?:→|>>|->)$/.test(left)||/^(?:→|>>|->)/.test(right)){
+    const next=/^(?:→|>>|->)\s*/.exec(right);
+    const at=next ? _routeInput.value.length-right.length+next[0].length : pos;
+    _routeInput.setSelectionRange(at,at);
+    setMsg('已有箭头，请录入下一个分子。',true);
+    return;
+  }
+  _routeInput.value=left+'→'+right;
+  _routeInput.setSelectionRange(left.length+1,left.length+1);
+  _routeInput.dispatchEvent(new Event('input'));
+  setMsg('',false);
+}
+$('route-arrow').onclick=insertRouteArrow;
+function routeReady(text,deep){
+  const parts=text.split(/→|>>|->/);
+  if(parts.length===1) return true;
+  if(parts.some(p=>!p.trim())){
+    setMsg('箭头两端都需要分子，请补齐路线。',false);
+    return false;
+  }
+  if(deep && parts.length>2){
+    setMsg('深度设计只需要起点和终点。已有中间体请使用快速设计。',false);
+    return false;
+  }
+  return true;
+}
 function _insertSmilesAtCursor(smiles){
   const s=String(smiles||'').trim(); if(!s) return;
   const start=_routeInput.selectionStart||0;
   const end=_routeInput.selectionEnd||start;
   let before=_routeInput.value.slice(0,start);
   let after=_routeInput.value.slice(end);
-  if(before && !/[\s、，,。；;：:（(【\[]$/.test(before)) before+=' ';
-  if(after && !/^[\s、，,。；;：:）)】\]]/.test(after)) after=' '+after;
+  if(before && !/(?:→|>>|->)$/.test(before) && !/[\s、，,。；;：:（(【\[]$/.test(before)) before+=' ';
+  if(after && !/^(?:→|>>|->)/.test(after) && !/^[\s、，,。；;：:）)】\]]/.test(after)) after=' '+after;
   _routeInput.value=before+s+after;
   _knownSmiles.add(s);
   const pos=before.length+s.length;
@@ -737,6 +777,7 @@ async function sendFollowup(q){
 async function matchRoute(){
   const text=$('route').value.trim();
   if(!text){setMsg('请先输入路线。',false);return;}
+  if(!routeReady(text,false)) return;
   const hasArrow=/[→>]/.test(text);
 
   // 所有非箭头输入：有上一轮结果就基于它继续；没有就作为第一次设计
@@ -783,6 +824,7 @@ $('go').onclick=matchRoute;
 $('complete').onclick=async()=>{
   const text=$('route').value.trim();
   if(!text){setMsg('请先输入起点和目标。',false);return;}
+  if(!routeReady(text,true)) return;
   addChat('user',text);
   const bubble=addTyping();
   $('complete').disabled=true; $('complete').textContent='补全并匹配中…';

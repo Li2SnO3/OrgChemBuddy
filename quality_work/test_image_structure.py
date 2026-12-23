@@ -23,6 +23,70 @@ URL = "/api/mechanism/image-to-structure"
 
 
 class StructureTest(unittest.TestCase):
+    def test_undefined_group_is_edit_only(self):
+        from rdkit import Chem
+        draft = service.structure_preview("*CC(=O)O")
+        self.assertFalse(draft["ok"])
+        self.assertNotIn("smiles", draft)
+        self.assertIn("R 基", draft["error"])
+        mol = Chem.MolFromMolBlock(draft["draft_molblock"])
+        self.assertTrue(any(a.GetAtomicNum() == 0 for a in mol.GetAtoms()))
+
+    def test_assist_is_local_opt_in_and_never_inserts_r(self):
+        vision = agent_api.molecule_vision
+        files = {"file": ("crop.png", SAMPLE, "image/png")}
+        origin = "http://127.0.0.1:8383"
+        with TestClient(agent_api.app, base_url=origin, client=("127.0.0.1", 55555)) as client, \
+             patch.object(service, "image_to_smiles", return_value={"ok": False}), \
+             patch.object(vision, "available", return_value=True), \
+             patch("molecule_branches.read_chain", return_value=None), \
+             patch.object(vision, "_infer", return_value='{"formula":"RCH3","smiles":"*C"}') as model:
+            self.assertTrue(client.post(URL, files=files).json()["can_assist"])
+            url = URL + "?assist=true"
+            self.assertEqual(client.post(url, headers={"Origin": "http://example.org"},
+                                         files=files).status_code, 403)
+            model.assert_not_called()
+            out = client.post(url, headers={"Origin": origin}, files=files).json()
+            self.assertFalse(out["ok"])
+            self.assertIn("draft_molblock", out)
+            self.assertNotIn("smiles", out)
+            model.assert_called_once()
+            self.assertEqual(model.call_args.args[0].mode, "RGB")
+
+    def test_reject_incomplete_or_multiple_model_readings(self):
+        for raw in ('none', '{"formula":"RCOOR","smiles":"*C(=O)OC"}',
+                    '{"formula":"RCH3","smiles":"CC"}', '{"formula":"?","smiles":"C"}',
+                    '{"formula":"C→C","smiles":"CC"}', '{"formula":"CC","smiles":"C.C"}'):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                agent_api.molecule_vision._single(raw)
+
+    def test_editor_round_trip(self):
+        from rdkit import Chem
+        for smiles in ["c1ccccc1", "F/C=C/F", "O=[N+]([O-])c1ccccc1", "C[C@H](O)C(=O)O"]:
+            with self.subTest(smiles=smiles):
+                result = service.structure_preview(smiles)
+                mol = Chem.MolFromMolBlock(result["molblock"])
+                self.assertEqual(Chem.MolToSmiles(mol), result["smiles"])
+
+    def test_arrow_route_design_modes(self):
+        import fast_parse
+        import types
+        from unittest.mock import Mock
+        match = agent_api.mechanism_match_service
+        self.assertEqual(match.split_steps("CCO→CC=O→CC(=O)O"),
+                         [("CCO", "CC=O"), ("CC=O", "CC(=O)O")])
+        planner = Mock(return_value={})
+        with patch.dict(sys.modules, {"pipeline": types.SimpleNamespace(run_query=planner)}):
+            for invalid in ("CCO→", "→CCO", "CCO→CC=O→CC(=O)O"):
+                self.assertFalse(agent_api.complete_route(agent_api.CompleteRouteRequest(text=invalid))["ok"])
+            planner.assert_not_called()
+            agent_api.complete_route(agent_api.CompleteRouteRequest(text="CCO→CC(=O)O"))
+            planner.assert_called_once()
+            parsed = fast_parse.try_parse(planner.call_args.args[0])
+            self.assertEqual(parsed["preferred_reactants"], ["CCO"])
+            self.assertEqual(parsed["target_smiles"], "CC(=O)O")
+            self.assertEqual(parsed["step_count"], 5)
+
     def test_raw_scores_not_probabilities(self):
         for token, score in [(b" 2.19675", 2.19675), (b"\t-0.5", -0.5), (b"", None)]:
             self.assertEqual(service._read_output(b"C1=CC=CC=C1" + token + b"\r\n"),
@@ -103,7 +167,8 @@ class StructureTest(unittest.TestCase):
                 work = kwargs["cwd"]
                 seen.append(work)
                 self.assertNotIn("shell", kwargs)
-                self.assertEqual(args[1:], ["-f", "smi", "-p", "input.png"])
+                self.assertEqual(args[1:], ["-l", "spelling.txt", "-a", "superatom.txt",
+                                            "-f", "smi", "-p", "input.png"])
                 self.assertEqual(kwargs["env"]["MAGICK_CONFIGURE_PATH"], ".")
                 self.assertEqual((work / "magic.mgk").read_text(), "test")
                 self.assertTrue((work / "spelling.txt").exists())

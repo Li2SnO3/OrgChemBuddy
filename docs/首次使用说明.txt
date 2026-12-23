@@ -1,5 +1,5 @@
-OrgChemBuddy 便携版 v3.2.0 · 首次使用说明
-（原 OrgChemBuddy 正式更名为 OrgChemBuddy）
+OrgChemBuddy 便携版 v3.2.1 · 首次使用说明
+整张路线图请逐个框选分子，在右侧校对后点「加入并继续 →」。离线字典见 chemical-glossary.html。
 ================================================================
 
 一、这是什么
